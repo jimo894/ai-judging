@@ -4,11 +4,19 @@
 
 **所有预置业务问题、Agent、故障和价格均为模拟数据，不代表企业实测。** 企业接口通过通用 HTTP 协议接入，尚未完成真实企业联调。
 
+仓库地址：<https://gitee.com/jimo1/agentlens>（GitHub 镜像：<https://github.com/jimo894/ai-judging>）
+
 ## 本机直接运行
 
-首次使用请阅读 [从 GitHub 克隆并使用 AI 智能体运行项目](docs/从GitHub克隆并使用AI智能体运行项目.md)，包含环境准备、可复制的智能体提示词、启动验证和常见问题处理。
+首次使用请阅读 [从 Gitee 克隆并使用 AI 智能体运行项目](docs/从Gitee克隆并使用AI智能体运行项目.md)，包含环境准备、可复制的智能体提示词、启动验证和常见问题处理。
 
-从 GitHub 克隆的仓库包含源码，不包含构建产物；请先按下方“从源码构建”生成 JAR。已打包的提交 ZIP 包含 JAR，可直接启动。
+获取源码：
+
+```powershell
+git clone https://gitee.com/jimo1/agentlens.git
+```
+
+从 Gitee 克隆的仓库包含源码，不包含构建产物；请先按下方“从源码构建”生成 JAR。已打包的提交 ZIP 包含 JAR，可直接启动。
 
 已构建时，双击根目录 `start-demo.cmd`，或执行：
 
