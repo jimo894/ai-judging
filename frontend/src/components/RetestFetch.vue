@@ -67,7 +67,7 @@ function reset() {
       <label>复测 Agent
         <select v-model="agent" :disabled="!!target || running || pending || received" @change="task = null; message = ''">
           <option disabled value="">选择本项目的 Agent</option>
-          <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.name }} · {{ agentSource(a.adapter) }}</option>
+          <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.name }} · {{ agentSource(a.adapter) }} · v{{ a.version }} · {{ a.id }}</option>
         </select>
       </label>
       <button v-if="!received" type="button" class="button primary" :disabled="!agent || running || blocked" @click="fetchAnswer">
@@ -85,7 +85,7 @@ function reset() {
         <li v-if="task.started_at"><Check :size="14"/>开始调用 {{ clock(task.started_at) }}</li>
         <li v-if="task.finished_at" :class="{failed: !received}">{{ received ? '已收到回答' : '调用失败' }} · {{ task.duration_ms ?? '—' }} ms</li>
       </ol>
-      <p v-if="received">回答已填入下方，请人工判断并保存。</p>
+      <p v-if="received">{{agentSource(task?.source)}} · 回答已填入下方，请人工判断并保存。</p>
       <p v-if="task?.truncated" class="warning-text">回答已截断，请核对原文。</p>
     </div>
     <p v-if="message" class="error-box" role="alert">{{ message }}</p>

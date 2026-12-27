@@ -47,9 +47,17 @@ public class FailureVerificationService {
         }
     }
 
-    private static ObjectNode config(ObjectNode agent) {
+    private static ObjectNode legacyConfig(ObjectNode agent) {
         return obj("agent_id", agent.get("id"), "agent_name", agent.get("name"), "adapter", agent.get("adapter"),
             "variant", agent.get("variant"), "config_hash", hash(agent));
+    }
+
+    private static ObjectNode config(ObjectNode agent) {
+        var snapshot = legacyConfig(agent);
+        snapshot.set("document_hash",snapshot.get("config_hash"));
+        snapshot.put("config_hash",agent.path("config_hash").asText(hash(agent)))
+            .put("series_id",AgentSnapshots.series(agent)).put("version",AgentSnapshots.version(agent));
+        return snapshot;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -116,7 +124,8 @@ public class FailureVerificationService {
         Instant tested;
         if (call != null) {
             requireTarget(state, call);
-            check(agent.get("id").equals(call.get("agent_id")) && config(agent).equals(call.get("config_snapshot"))
+            check(agent.get("id").equals(call.get("agent_id")) && (config(agent).equals(call.get("config_snapshot"))
+                || legacyConfig(agent).equals(call.get("config_snapshot")))
                 && basis(record).equals(str(call, "basis_hash")) && !instant(str(call, "created_at")).isBefore(start),
                 409, "STALE_CALL", "调用目标、配置或判断依据不一致，请重新获取回答");
             tested = instant(str(call, "finished_at"));
@@ -134,7 +143,11 @@ public class FailureVerificationService {
         check(!tested.isBefore(start) && !tested.isAfter(Instant.now()), 400, "INVALID_TIME", "测试时间必须在本轮开始后且不晚于当前时间");
         retest.put("tested_at", tested.toString());
         String ignored = null;
-        if (!retest.hasNonNull("actual_version")) ignored = "UNVERIFIED_VERSION";
+        String actual = str(retest,"actual_version");
+        boolean identifier = actual.isBlank() || actual.equals(str(agent,"config_hash")) || actual.equals(hash(agent))
+            || actual.equals(str(agent,"model")) || (call != null && (actual.equals(str(call,"requested_model"))
+                || actual.equals(str(call,"returned_model"))));
+        if (identifier) ignored = "UNVERIFIED_VERSION";
         else if (!state.get("target_version").equals(retest.get("actual_version"))) ignored = "VERSION_MISMATCH";
         else if (state.hasNonNull("last_tested_at") && !tested.isAfter(instant(str(state, "last_tested_at")))) ignored = "LATE";
         if (ignored != null) {

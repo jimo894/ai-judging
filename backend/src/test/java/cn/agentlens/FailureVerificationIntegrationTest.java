@@ -197,6 +197,15 @@ class FailureVerificationIntegrationTest {
         progress("PENDING_VERIFICATION");
     }
 
+    @Test void aModelAliasOrConfigHashCannotVerifyAnAutomaticFix() throws Exception {
+        doReturn(obj("output","自动回答","returned_model","B","actual_version","B"))
+            .when(client).call(any(),any(),anyString(),anyInt());
+        assertThat(str(review(judge(fetch(target()),"PASS"),201),"verification_effect")).isEqualTo("UNVERIFIED_VERSION");
+        store.save(store.get(agent,"agent").put("config_hash","B"));
+        assertThat(str(review(manual("PASS"),201),"verification_effect")).isEqualTo("UNVERIFIED_VERSION");
+        progress("PENDING_VERIFICATION");
+    }
+
     @Test void missingVersionMismatchTimeoutAndLateAutomaticResultsNeverOverrideNewerEvidence() throws Exception {
         var valid = obj("output", "自动回答", "actual_version", "B");
         doReturn(obj("output", "自动回答"), obj("output", "自动回答", "actual_version", "A"), valid, valid)

@@ -12,9 +12,9 @@ import static cn.agentlens.Json.*;
 public class Platform {
     public final Store store;
     private final TransactionTemplate tx;
-    private final AgentClient client;
+    final AgentSnapshots snapshots;
     private final Accounts accounts;
-    public Platform(Store store,TransactionTemplate tx,AgentClient client,Accounts accounts){this.store=store;this.tx=tx;this.client=client;this.accounts=accounts;}
+    public Platform(Store store,TransactionTemplate tx,AgentSnapshots snapshots,Accounts accounts){this.store=store;this.tx=tx;this.snapshots=snapshots;this.accounts=accounts;}
     public ObjectNode project(String project,Authentication auth,String... roles) {
         ObjectNode p=store.get(project,"project");
         String role=p.path("members").path(auth.getName()).asText();
@@ -118,12 +118,7 @@ public class Platform {
     }
     public synchronized ObjectNode createAgent(JsonNode input,Authentication auth) {
         String project=required(input,"project_id");project(project,auth,"ADMIN");
-        String adapter=required(input,"adapter");check(Set.of("HTTP","MOCK",LocalQwen.ADAPTER).contains(adapter),400,"ADAPTER","接入类型无效");
-        int timeout=input.path("timeout_seconds").asInt(60);check(timeout>=1&&timeout<=60,400,"TIMEOUT","超时范围为 1–60 秒");
-        ObjectNode config=LocalQwen.isLocal(input) ? LocalQwen.preset(input,timeout) : obj("name",required(input,"name"),"adapter",adapter,"variant",input.path("variant").asText("B"),"endpoint",str(input,"endpoint"),"secret_ref",str(input,"secret_ref"),"timeout_seconds",timeout,"idempotent",input.path("idempotent").asBoolean(false),"capability",input.path("capability").asText("black_box"),"input_price",input.get("input_price"),"output_price",input.get("output_price"),"price_version",input.path("price_version").asText("unknown"),"currency","CNY");
-        config.put("project_id", project);
-        for(String k:List.of("input_price","output_price"))if(config.hasNonNull(k))check(config.path(k).isNumber()&&config.path(k).asDouble()>=0,400,"PRICE","价格必须为非负数字，单位为元/百万 Token");
-        client.validate(config);config.put("config_hash",hash(config));ObjectNode saved=store.insert("agent",project,config);audit(project,auth.getName(),"AGENT_CREATED",str(saved,"id"));return saved;
+        return snapshots.save(input,project,auth);
     }
     public synchronized ObjectNode createRun(JsonNode input,String key,Authentication auth) {
         String project=required(input,"project_id");project(project,auth,"ADMIN","DEVELOPER");
@@ -135,13 +130,9 @@ public class Platform {
         check(str(dataset,"status").equals("PUBLISHED"),409,"UNPUBLISHED","请先发布问题集版本");
         int budget=input.path("max_requests").asInt(dataset.path("cases").size()*2);check(budget>=1&&budget<=2000,400,"BUDGET","请求预算应在 1–2000 次之间");
         int retries=input.path("max_retries").asInt(0);check(retries>=0&&retries<=1,400,"RETRIES","首版最多重试 1 次");
-        ObjectNode manifest=obj("dataset_id",str(dataset,"id"),"dataset_hash",str(dataset,"content_hash"),"agent_id",str(agent,"id"),"agent_name",str(agent,"name"),"agent_config_hash",str(agent,"config_hash"),"evaluator_version",Evaluation.VERSION,"price_version",str(agent,"price_version"),"model_version","unknown","prompt_version","unknown","knowledge_version","unknown","limitations","外部模型、提示词和知识库版本未取得；首版为规则与人工评分，未启用模型裁判","source",AgentClient.source(agent),"max_requests",budget,"max_retries",retries);
-        if (LocalQwen.isLocal(agent)) {
-            for (String field : List.of("model", "temperature", "top_p", "max_tokens", "timeout_seconds", "context_limit"))
-                manifest.set(field, agent.get(field));
-            manifest.put("prompt_version", hash(agent.get("system_prompt"))).put("knowledge_version", "none")
-                .put("limitations", "本地千问单轮回复，未接入业务手册和工具。模型别名无法核实部署版本。");
-        }
+        ObjectNode manifest = AgentSnapshots.manifest(agent)
+            .put("dataset_id",str(dataset,"id")).put("dataset_hash",str(dataset,"content_hash"))
+            .put("evaluator_version",Evaluation.VERSION).put("max_requests",budget).put("max_retries",retries);
         return tx.execute(status->{
             ObjectNode run=store.insert("run",project,obj("name",input.path("name").asText(str(agent,"name")+" · 评测"),"dataset_id",str(dataset,"id"),"agent_id",str(agent,"id"),"status","QUEUED","manifest",manifest,"manifest_hash",hash(manifest),"idempotency_key",key,"request_hash",fingerprint,"requested_by",auth.getName(),"max_requests",budget,"max_retries",retries,"request_count",0,"cancel_requested",false));
             for(JsonNode c:dataset.path("cases"))store.insert("result",project,obj("run_id",str(run,"id"),"case_id",str(c,"case_id"),"case",c,"status","PENDING","attempts",arr(),"score",Evaluation.verdict("PENDING",null,"等待执行"),"score_history",arr()));
@@ -149,11 +140,14 @@ public class Platform {
         });
     }
     public List<ObjectNode> results(String runId) {ObjectNode r=store.get(runId,"run");return store.list("result",str(r,"project_id")).stream().filter(n->str(n,"run_id").equals(runId)).toList();}
+    private static ObjectNode metrics(ObjectNode run, List<ObjectNode> results) {
+        return Evaluation.metrics(results).put("currency",run.at("/manifest/currency").asText("CNY"));
+    }
     public synchronized ObjectNode runView(String id,Authentication auth) {
-        ObjectNode r=access(id,"run",auth);List<ObjectNode> results=results(id);r.set("metrics",Evaluation.metrics(results));r.set("results",M.valueToTree(results));return r;
+        ObjectNode r=access(id,"run",auth);List<ObjectNode> results=results(id);r.set("metrics",metrics(r,results));r.set("results",M.valueToTree(results));return r;
     }
     public synchronized List<ObjectNode> runs(String project,Authentication auth) {
-        project(project,auth);List<ObjectNode> runs=store.list("run",project);for(ObjectNode r:runs)r.set("metrics",Evaluation.metrics(results(str(r,"id"))));Collections.reverse(runs);return runs;
+        project(project,auth);List<ObjectNode> runs=store.list("run",project);for(ObjectNode r:runs)r.set("metrics",metrics(r,results(str(r,"id"))));Collections.reverse(runs);return runs;
     }
     public synchronized ObjectNode cancel(String id,Authentication auth) {
         ObjectNode r=access(id,"run",auth,"ADMIN","DEVELOPER");check(Set.of("QUEUED","RUNNING").contains(str(r,"status")),409,"STATE","此批次已结束");
@@ -185,7 +179,7 @@ public class Platform {
                 "regression_cause",change.equals("REGRESSED")?right.path("score").get("reason"):null));
         }
         int pairs=improved+regressed+same;
-        return obj("baseline",a,"candidate",b,"baseline_metrics",Evaluation.metrics(ar),"candidate_metrics",Evaluation.metrics(br),"improved",improved,"regressed",regressed,"unchanged",same,"incomparable",incomparable,"paired",pairs,"baseline_paired_rate",Evaluation.ratio(ap,pairs),"candidate_paired_rate",Evaluation.ratio(bp,pairs),"delta",pairs==0?null:(double)(bp-ap)/pairs,"rows",rows,"tags",comparisonTags(rows));
+        return obj("baseline",a,"candidate",b,"baseline_metrics",metrics(a,ar),"candidate_metrics",metrics(b,br),"improved",improved,"regressed",regressed,"unchanged",same,"incomparable",incomparable,"paired",pairs,"baseline_paired_rate",Evaluation.ratio(ap,pairs),"candidate_paired_rate",Evaluation.ratio(bp,pairs),"delta",pairs==0?null:(double)(bp-ap)/pairs,"rows",rows,"tags",comparisonTags(rows));
     }
     private List<ObjectNode> comparisonTags(ArrayNode rows) {
         // Use the already-authorized row payloads. One multi-tag case contributes to each tag.

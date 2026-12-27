@@ -254,7 +254,7 @@ public class FailureCaseApi {
             .put("reference_snapshot", str(record, "reference_answer")).put("criteria_snapshot", str(record, "pass_criteria"));
         ObjectNode call = validatedCall(record, body, auth, str(retest, "actual_output"));
         if (call != null) {
-            for (String key : List.of("agent_id", "agent_name", "source", "duration_ms", "finished_at", "actual_version")) retest.set(key, call.get(key));
+            for (String key : List.of("agent_id", "agent_name", "source", "duration_ms", "finished_at", "actual_version", "requested_model", "returned_model")) retest.set(key, call.get(key));
             AgentUsage.attach(retest, call);
             retest.put("call_id", str(call, "id")).put("id", RetestCalls.reviewId(call));
         }

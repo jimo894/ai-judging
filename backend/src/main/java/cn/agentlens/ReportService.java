@@ -32,7 +32,7 @@ public class ReportService {
         s.append("<table><tr><th>指标</th><th>基线</th><th>候选</th></tr>");
         for(String[] row:new String[][]{{"total","计划样本数"},{"pass","通过"},{"fail","失败"},{"unknown","未知"},{"pending","待评"},{"score_errors","评分异常"},{"call_errors","执行异常"},{"cancelled","取消"},{"attempt_count","实际请求次数"}})s.append("<tr><td>").append(row[1]).append("</td><td>").append(c.path("baseline_metrics").path(row[0])).append("</td><td>").append(c.path("candidate_metrics").path(row[0])).append("</td></tr>");
         for(String[] row:new String[][]{{"pass_rate","已判定通过率"},{"coverage","判定覆盖率"},{"all_pass_rate","全样本通过占比"},{"cost_coverage","成本数据覆盖率"}})s.append("<tr><td>").append(row[1]).append("</td><td>").append(rate(c.path("baseline_metrics").path(row[0]))).append("</td><td>").append(rate(c.path("candidate_metrics").path(row[0]))).append("</td></tr>");
-        for(String[] row:new String[][]{{"p50_ms","成功请求 P50 / ms"},{"p95_ms","成功请求 P95 / ms"},{"latency_samples","成功请求耗时样本数"},{"known_cost","已知成本 / CNY"}})s.append("<tr><td>").append(row[1]).append("</td><td>").append(value(c.path("baseline_metrics").path(row[0]))).append("</td><td>").append(value(c.path("candidate_metrics").path(row[0]))).append("</td></tr>");
+        for(String[] row:new String[][]{{"p50_ms","成功请求 P50 / ms"},{"p95_ms","成功请求 P95 / ms"},{"latency_samples","成功请求耗时样本数"},{"known_cost","已知成本 / 各侧配置币种"}})s.append("<tr><td>").append(row[1]).append("</td><td>").append(metric(c,"baseline",row[0])).append("</td><td>").append(metric(c,"candidate",row[0])).append("</td></tr>");
         s.append("</table><h2>02 · 案例与复核依据</h2><table><tr><th>案例</th><th>变化</th><th>基线</th><th>候选</th></tr>");
         int index=0;for(JsonNode row:c.path("rows")){
             s.append("<tr><td>").append(redacted?"案例 "+(++index):escape(str(row,"case_id"))+"<br>"+escape(str(row,"input"))).append("</td><td>").append(escape(str(row,"change"))).append("</td>");
@@ -40,8 +40,18 @@ public class ReportService {
             s.append("</tr>");
         }
         s.append("</table><h2>03 · 版本与适用限制</h2>");
-        for(String side:List.of("baseline","candidate")) {JsonNode r=c.path(side);ObjectNode manifest=((ObjectNode)r.path("manifest")).deepCopy();if(redacted)manifest.remove("agent_name");s.append("<h3>").append(side.equals("baseline")?"基线":"候选").append("</h3><p>批次：").append(escape(str(r,"id"))).append(" · manifest hash：").append(escape(str(r,"manifest_hash"))).append("</p><pre>").append(escape(manifest.toPrettyString())).append("</pre>");}
+        for(String side:List.of("baseline","candidate")) {JsonNode r=c.path(side);ObjectNode manifest=((ObjectNode)r.path("manifest")).deepCopy();if(redacted) {
+                manifest.remove("agent_name");
+                if ("EXTERNAL".equals(str(manifest,"source"))) manifest.remove(List.of("knowledge_version","tool_version"));
+                manifest.remove("price_version");
+            }
+            s.append("<h3>").append(side.equals("baseline")?"基线":"候选").append("</h3><p>批次：").append(escape(str(r,"id"))).append(" · manifest hash：").append(escape(str(r,"manifest_hash"))).append("</p><pre>").append(escape(manifest.toPrettyString())).append("</pre>");}
         s.append("<p>评分：确定性业务规则和人工复核；模型裁判未启用。无完整 trace 不判定工具正确性，无证据不宣称忠实度。成本缺失不按零计算，已知费用覆盖所有可计价尝试。规则通过率不能替代生产可用性结论。</p><p>修正建议：逐项复核退化与无法判断案例，明确业务依据后修改 Agent，使用相同问题集及规则新建批次复测。本报告固定导出时的评分记录，后续改判不改变该文件。</p><footer><small>AgentLens v0.1 · 本文件可离线打开，不包含外部脚本与资源。</small></footer></body></html>");return s.toString();
+    }
+    private String metric(JsonNode comparison, String side, String key) {
+        String amount = value(comparison.path(side+"_metrics").path(key));
+        if (!"known_cost".equals(key) || amount.equals("未知")) return amount;
+        return amount+" "+escape(comparison.path(side).path("manifest").path("currency").asText("CNY"));
     }
     private String value(JsonNode n){return n.isNull()||n.isMissingNode()?"未知":escape(n.asText());}
 }

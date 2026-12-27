@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.time.Duration;
-import java.util.Set;
+import java.nio.charset.StandardCharsets;
 import static cn.agentlens.AgentClient.CallFailure;
 import static cn.agentlens.Json.*;
 
@@ -31,14 +31,31 @@ final class LocalQwen {
     static boolean isLocal(JsonNode agent) { return ADAPTER.equals(str(agent, "adapter")); }
 
     static ObjectNode preset(JsonNode input, int timeout) {
-        var keys = Set.of("project_id", "adapter", "name", "model", "timeout_seconds");
-        input.fieldNames().forEachRemaining(key -> check(keys.contains(key), 400, "LOCAL_PRESET",
-            "本地千问只接受名称、预设模型和超时设置"));
         check(MODEL.equals(str(input, "model")), 400, "MODEL", "请选择本机已支持的千问模型");
         return obj("name", required(input, "name"), "adapter", ADAPTER, "model", MODEL, "context_limit", 8192,
-            "system_prompt", PROMPT, "temperature", 0, "top_p", 1, "max_tokens", 192,
+            "system_prompt", input.path("system_prompt").asText(PROMPT),
+            "temperature", parameter(input,"temperature",0,2), "top_p", parameter(input,"top_p",1,1),
+            "max_tokens", AgentSnapshots.integer(input,"max_tokens",192,8192),
             "timeout_seconds", timeout, "capability", "black_box", "idempotent", false,
             "price_version", "unknown", "currency", "CNY");
+    }
+
+    private static JsonNode parameter(JsonNode input, String key, int fallback, int max) {
+        if (!input.has(key)) return M.valueToTree(fallback);
+        var value = input.path(key);
+        check(value.isNumber() && value.asDouble() >= 0 && value.asDouble() <= max
+                && (!key.equals("top_p") || value.asDouble()>0),400,"DECODE","温度范围为 0–2，top_p 须大于 0 且不超过 1");
+        return value;
+    }
+
+    private static String system(String prompt, String handbook) {
+        return handbook.isEmpty() ? prompt : prompt + "\n\n【业务手册】\n" + handbook;
+    }
+
+    // Conservative byte upper bound for byte-level BPE plus chat template overhead.
+    static boolean fits(String prompt, String handbook, String input, int output) {
+        return system(prompt,handbook).getBytes(StandardCharsets.UTF_8).length
+            + input.getBytes(StandardCharsets.UTF_8).length + output + 128 <= 8192;
     }
 
     private void requireEnabled() throws CallFailure {
@@ -47,7 +64,9 @@ final class LocalQwen {
 
     ObjectNode generate(JsonNode agent, String question) throws CallFailure, InterruptedException {
         requireEnabled();
-        var messages = arr().add(obj("role", "system", "content", str(agent, "system_prompt")))
+        String prompt = str(agent,"system_prompt"), handbook = str(agent,"knowledge_text");
+        if (!fits(prompt,handbook,question,agent.path("max_tokens").asInt())) throw new CallFailure("CONTEXT_LIMIT",false);
+        var messages = arr().add(obj("role", "system", "content", system(prompt,handbook)))
             .add(obj("role", "user", "content", question));
         return chat.generate(endpoint, agent, messages).put("source", ADAPTER);
     }

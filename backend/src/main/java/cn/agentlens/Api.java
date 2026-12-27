@@ -28,7 +28,25 @@ public class Api {
     @PostMapping("/datasets/{id}/publish")ObjectNode publish(@PathVariable String id,Authentication a){return p.publish(id,a);}
     @PutMapping("/datasets/{id}/cases")ObjectNode saveCases(@PathVariable String id,@RequestBody JsonNode b,Authentication a){return p.saveDatasetCases(id,b,a);}
     @PostMapping("/datasets/{id}/fork")ObjectNode forkDataset(@PathVariable String id,Authentication a){return p.forkDataset(id,a);}
-    @GetMapping("/agents")List<ObjectNode> agents(@RequestParam String project_id,Authentication a){p.project(project_id,a);return p.store.list("agent",project_id);}
+    @GetMapping("/agents")List<ObjectNode> agents(@RequestParam String project_id,Authentication a){p.project(project_id,a);return p.store.list("agent",project_id).stream().map(AgentSnapshots::summary).toList();}
+    @GetMapping("/agents/{id}")
+    ObjectNode snapshot(@PathVariable String id, Authentication a) {
+        return AgentSnapshots.detail(p.access(id,"agent",a,"ADMIN"));
+    }
+    @GetMapping("/handbooks")
+    List<ObjectNode> handbooks(@RequestParam String project_id, Authentication a) {
+        p.project(project_id,a,"ADMIN");
+        return p.store.list("handbook",project_id).stream().map(n -> n.retain("id","name","series_id","version",
+            "parent_id","content_hash","created_at","created_by","status")).toList();
+    }
+    @GetMapping("/handbooks/{id}")
+    ObjectNode handbook(@PathVariable String id, Authentication a) { return p.access(id,"handbook",a,"ADMIN"); }
+    @PostMapping("/handbooks")
+    ObjectNode publishHandbook(@RequestBody JsonNode body, Authentication a) {
+        String project = required(body,"project_id");
+        p.project(project,a,"ADMIN");
+        return p.snapshots.publish(body,project,a);
+    }
     @PostMapping("/agents")ObjectNode agent(@RequestBody JsonNode b,Authentication a){return p.createAgent(b,a);}
     @GetMapping("/agents/{id}/health")
     ObjectNode agentHealth(@PathVariable String id, Authentication a) throws InterruptedException {
@@ -67,6 +85,7 @@ public class Api {
             Thread.currentThread().interrupt();
             error = "INTERRUPTED";
         } catch (Exception e) { error = "CONNECTION_OR_PROTOCOL_ERROR"; }
+        AgentUsage.price(record,agent);
         record.put("duration_ms", (System.nanoTime() - start) / 1e6).put("ok", error == null);
         if (error != null) record.put("error_code", error);
         // Keep only isolated test metadata. No trial text, score, run or retest is persisted.

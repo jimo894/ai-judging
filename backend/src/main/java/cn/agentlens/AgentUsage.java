@@ -32,6 +32,8 @@ final class AgentUsage {
         var usage = attempt.path("usage");
         if (usage.path("input_tokens").isNumber() && usage.path("output_tokens").isNumber()
                 && agent.hasNonNull("input_price") && agent.hasNonNull("output_price")) {
+            attempt.put("currency",agent.path("currency").asText("CNY"))
+                .put("price_version",agent.path("price_version").asText("unknown"));
             attempt.put("cost", (usage.get("input_tokens").asDouble() * agent.get("input_price").asDouble()
                 + usage.get("output_tokens").asDouble() * agent.get("output_price").asDouble()) / 1_000_000.0);
         }

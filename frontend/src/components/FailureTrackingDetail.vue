@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ClipboardList, RefreshCw } from 'lucide-vue-next'
 import { api, ApiError, type RecordData } from '../api'
+import { agentSource } from '../modules/agentSources'
 import { actions, agentName, categories, priorities, repairStates, stateColors, eventNames, categoryLabel, scenarioTags,
   type Action, type TrackingDetail, type VerificationTarget } from '../modules/failureTracking'
 
@@ -172,11 +173,11 @@ onMounted(() => { initialLoad = refresh() })
             <div class="target">
               <label>目标 Agent<select v-model="draft.agent" required>
                 <option disabled value="">请选择当前项目的 Agent</option>
-                <option v-for="agent in agents" :key="agent.id" :value="agent.id">{{ agent.name }} · {{ agent.id }}</option>
+                <option v-for="agent in agents" :key="agent.id" :value="agent.id">{{ agent.name }} · {{ agent.id }} · {{agentSource(agent.adapter)}} · v{{agent.version}}</option>
               </select></label>
               <label>目标版本<input v-model="draft.version" required maxlength="200" placeholder="填写可核对的版本标识"></label>
             </div>
-            <p v-if="selectedAgent" class="hint">{{ selectedAgent.adapter === 'MOCK' ? '此模拟 Agent 自动返回的版本为 ' + selectedAgent.variant + '。' : '自动验证需服务返回 agent_version 或 model_version。' }}实际版本须与目标版本完全一致。</p>
+            <p v-if="selectedAgent" class="hint">{{ selectedAgent.adapter === 'MOCK' ? '此模拟 Agent 自动返回的版本为 ' + selectedAgent.variant + '。' : selectedAgent.adapter === 'LOCAL_QWEN' ? '本地千问需服务明确报告部署版本，模型别名和配置摘要无法验证修复。' : '自动验证需服务返回 agent_version 或 model_version。' }}实际版本须与目标版本完全一致。</p>
             <label>修复说明<textarea v-model="draft.note" required maxlength="10000" rows="3" placeholder="说明修改了什么，以及需要复验的行为"></textarea></label>
           </template>
           <label v-else-if="editing === 'REOPEN'">重开理由<textarea v-model="draft.reason" required rows="3" maxlength="2000"></textarea></label>

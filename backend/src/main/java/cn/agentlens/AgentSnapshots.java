@@ -1,0 +1,197 @@
+package cn.agentlens;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
+import static cn.agentlens.Json.*;
+
+/** Only insert documents. A series starts at its first snapshot ID, including pre-versioning data. */
+@Service
+public class AgentSnapshots {
+    private final Store store;
+    private final AgentClient client;
+
+    public AgentSnapshots(Store store, AgentClient client) {
+        this.store = store;
+        this.client = client;
+    }
+
+    static String series(JsonNode n) { return n.path("series_id").asText(str(n, "id")); }
+    static int version(JsonNode n) { return n.path("version").asInt(1); }
+
+    static ObjectNode detail(ObjectNode n) {
+        return n.deepCopy().put("series_id", series(n)).put("version", version(n));
+    }
+
+    static ObjectNode summary(ObjectNode n) {
+        return detail(n).retain("id", "project_id", "series_id", "version", "parent_id", "adapter", "name",
+            "variant", "model", "timeout_seconds", "temperature", "top_p", "max_tokens", "capability",
+            "idempotent", "config_hash", "created_at", "created_by", "knowledge_id");
+    }
+
+    private static void fields(JsonNode in, Set<String> allowed) {
+        check(in.isObject(), 400, "VALIDATION", "请提供配置对象");
+        in.fieldNames().forEachRemaining(k -> check(allowed.contains(k), 400, "UNSUPPORTED_FIELD",
+            "包含当前接入方式不支持的字段，请检查配置"));
+    }
+
+    private static String text(JsonNode in, String key, int limit) {
+        check(in.path(key).isTextual() && str(in,key).length() <= limit, 400, "VALIDATION", "字段无效或过长：" + key);
+        return required(in,key);
+    }
+
+    private ObjectNode related(String id, String kind, String project) {
+        var n = store.get(id,kind);
+        check(project.equals(str(n,"project_id")),403,"PROJECT_ACCESS","关联版本必须属于当前项目");
+        return n;
+    }
+
+    // The locking read is the first DB read in the publishing transaction, including under MySQL REPEATABLE READ.
+    private ObjectNode parent(JsonNode in, String kind, String project) {
+        if (!in.has("parent_id")) return null;
+        var n = store.getForUpdate(text(in,"parent_id",100),kind);
+        check(project.equals(str(n,"project_id")),403,"PROJECT_ACCESS","父版本必须属于当前项目");
+        check(store.list(kind,project).stream().noneMatch(row -> series(row).equals(series(n)) && version(row)>version(n)),
+            409,"VERSION_CONFLICT","已有更新版本。草稿已保留，请复制修改内容并核对最新版本。");
+        return n;
+    }
+
+    private ObjectNode append(String kind, String project, ObjectNode data, ObjectNode parent, String user, String action) {
+        String id = id(kind);
+        data.put("id",id).put("series_id",parent == null ? id : series(parent))
+            .put("version",parent == null ? 1 : version(parent)+1).put("created_by",user);
+        data.set("parent_id",parent == null ? null : parent.get("id"));
+        store.insert(kind,project,data);
+        store.insert("audit",project,obj("actor",user,"action",action,"target",id));
+        return data;
+    }
+
+    @Transactional
+    public ObjectNode publish(JsonNode in, String project, Authentication auth) {
+        fields(in,Set.of("project_id","name","content","parent_id"));
+        var parent = parent(in,"handbook",project);
+        text(in,"content",10000);
+        String content = str(in,"content");
+        check(LocalQwen.fits(LocalQwen.PROMPT,content,"",1),400,"CONTEXT_LIMIT","手册超出本机上下文预算，请缩短后发布");
+        var data = obj("name",text(in,"name",100),"content",content,"content_hash",hash(in.get("content")),"status","PUBLISHED");
+        return append("handbook",project,data,parent,auth.getName(),"HANDBOOK_PUBLISHED");
+    }
+
+    @Transactional
+    public ObjectNode save(JsonNode in, String project, Authentication auth) {
+        var parent = parent(in,"agent",project);
+        String note = in.has("change_note") ? text(in,"change_note",500) : "首次创建";
+        check(parent == null || in.has("change_note"),400,"CHANGE_NOTE","请说明本次修改");
+        if (in.has("restore_from_id")) {
+            fields(in, Set.of("project_id","parent_id","restore_from_id","change_note"));
+            var source = related(text(in,"restore_from_id",100),"agent",project);
+            check(parent != null && series(source).equals(series(parent)) && version(source)<version(parent),
+                400,"INVALID_RESTORE","仅可从本系列更早的快照恢复");
+            client.validate(source);
+            source.remove(List.of("created_at","copied_from_id"));
+            source.put("restore_from_id",str(source,"id")).put("change_note",note);
+            return append("agent",project,source,parent,auth.getName(),"AGENT_RESTORED");
+        }
+        if (in.has("copied_from_id")) {
+            check(parent == null,400,"INVALID_COPY","复制配置应创建独立系列");
+            related(text(in,"copied_from_id",100),"agent",project);
+        }
+        var data = configuration(in,project);
+        client.validate(data);
+        data.put("config_hash",hash(data)).put("change_note",note);
+        if (in.has("copied_from_id")) data.set("copied_from_id",in.get("copied_from_id"));
+        return append("agent",project,data,parent,auth.getName(),parent == null ? "AGENT_CREATED" : "AGENT_VERSION_CREATED");
+    }
+
+    static int integer(JsonNode in, String k, int fallback, int max) {
+        if (!in.has(k)) return fallback;
+        var n = in.path(k);
+        check(n.isIntegralNumber() && n.canConvertToInt() && n.asInt()>=1 && n.asInt()<=max,
+            400,"VALIDATION",k+" 必须为 1 到 "+max+" 的整数");
+        return n.asInt();
+    }
+
+    private ObjectNode configuration(JsonNode in, String project) {
+        var allowed = new HashSet<>(Set.of("project_id","parent_id","copied_from_id","change_note","name","adapter",
+            "timeout_seconds","input_price","output_price","currency","price_version"));
+        String adapter = required(in,"adapter");
+        int timeout = integer(in,"timeout_seconds",60,60);
+        String name = text(in,"name",100);
+        ObjectNode data = obj("name",name,"adapter",adapter,"timeout_seconds",timeout);
+        switch (adapter) {
+            case LocalQwen.ADAPTER -> {
+                allowed.addAll(Set.of("model","temperature","top_p","max_tokens","system_prompt","knowledge_id"));
+                String content = "";
+                if (in.has("knowledge_id")) {
+                    var kb = related(text(in,"knowledge_id",100),"handbook",project);
+                    check("PUBLISHED".equals(str(kb,"status")),409,"UNPUBLISHED","请选择已发布的业务手册");
+                    content = str(kb,"content");
+                    data.put("knowledge_id",str(kb,"id")).put("knowledge_hash",str(kb,"content_hash"))
+                        .put("knowledge_text",content);
+                }
+                if (in.has("system_prompt")) text(in,"system_prompt",10000);
+                data.setAll(LocalQwen.preset(in,timeout));
+                check(LocalQwen.fits(str(data,"system_prompt"),content,"",data.path("max_tokens").asInt()),
+                    400,"CONTEXT_LIMIT","提示词、手册和输出上限超出上下文预算，请缩短后保存");
+            }
+            case "MOCK" -> {
+                allowed.add("variant");
+                data.put("variant",in.path("variant").asText("B")).put("capability","instrumented").put("idempotent",true);
+            }
+            case "HTTP" -> {
+                allowed.addAll(Set.of("endpoint","secret_ref","capability","idempotent","knowledge_version","knowledge_source","tool_version"));
+                check(!in.has("idempotent") || in.get("idempotent").isBoolean(),400,"VALIDATION","幂等声明无效");
+                String capability = in.path("capability").asText("black_box");
+                check(Set.of("instrumented","black_box").contains(capability),400,"VALIDATION","观测能力无效");
+                check(!in.has("secret_ref") || in.path("secret_ref").isTextual(),400,"SECRET_REF","密钥引用格式无效");
+                data.put("endpoint",text(in,"endpoint",2000)).put("secret_ref",str(in,"secret_ref"))
+                    .put("capability",capability).put("idempotent",in.path("idempotent").asBoolean());
+                if (in.has("knowledge_version") || in.has("knowledge_source"))
+                    data.put("knowledge_version",text(in,"knowledge_version",100)).put("knowledge_source",text(in,"knowledge_source",200));
+                if (in.has("tool_version")) data.put("tool_version",text(in,"tool_version",100));
+            }
+            default -> throw new ApiError(400,"ADAPTER","接入类型无效");
+        }
+        fields(in,allowed);
+        for (String key : List.of("input_price","output_price")) {
+            var price = in.path(key);
+            if (in.hasNonNull(key)) {
+                check(price.isNumber() && Double.isFinite(price.asDouble()) && price.asDouble()>=0 && price.asDouble()<=1e12,
+                    400,"PRICE","单价必须是 0 至 10¹² 的数字");
+                data.set(key,price);
+            }
+        }
+        String currency = in.path("currency").asText("CNY");
+        check(Set.of("CNY","USD","EUR").contains(currency),400,"CURRENCY","请选择支持的币种");
+        return data.put("currency",currency).put("price_version",in.has("price_version") ? text(in,"price_version",100) : "unknown")
+            .put("project_id",project);
+    }
+
+    static ObjectNode manifest(JsonNode a) {
+        var m = obj("agent_id",a.get("id"),"agent_name",a.get("name"),"agent_config_hash",a.get("config_hash"),
+            "series_id",series(a),"agent_version",version(a),"source",AgentClient.source(a),"adapter",a.get("adapter"),
+            "model_version","unknown","prompt_version","unknown","knowledge_version","unknown","tool_version","unknown",
+            "currency",a.path("currency").asText("CNY"),"price_version",a.path("price_version").asText("unknown"));
+        for (String k : List.of("timeout_seconds","capability","idempotent","input_price","output_price"))
+            m.set(k,a.get(k));
+        if (LocalQwen.isLocal(a)) {
+            for (String k : List.of("model","temperature","top_p","max_tokens","context_limit","knowledge_hash"))
+                m.set(k,a.get(k));
+            String promptHash = hash(a.get("system_prompt"));
+            m.put("requested_model",str(a,"model")).put("prompt_version",promptHash).put("prompt_hash",promptHash)
+                .put("knowledge_version",a.path("knowledge_id").asText("none")).put("tool_version","none")
+                .put("context_mode",a.has("knowledge_id") ? "FULL_TEXT_V1" : "PROMPT_ONLY")
+                .put("limitations","平台控制提示词与解码参数。模型别名无法核实部署版本，未接入订单工具。");
+        } else if ("MOCK".equals(str(a,"adapter"))) {
+            m.set("variant",a.get("variant"));
+            m.put("limitations","模拟客服与业务数据，仅用于演示。");
+        } else {
+            for (String k : List.of("tool_version","knowledge_version")) if (a.has(k)) m.set(k,a.get(k));
+            m.put("limitations","模型、提示词、知识库及工具由外部应用管理，登记版本未经平台核实。");
+        }
+        return m;
+    }
+}

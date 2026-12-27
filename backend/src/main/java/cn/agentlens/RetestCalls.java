@@ -156,6 +156,7 @@ class RetestCalls {
         catch (AgentClient.CallFailure failure) { AgentUsage.attach(call, failure.metadata); fail(call, failure.code); }
         catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); fail(call, "INTERRUPTED"); }
         catch (Exception failure) { fail(call, "CONNECTION_OR_PROTOCOL_ERROR"); }
+        AgentUsage.price(call,agent);
         call.put("duration_ms", (System.nanoTime() - start) / 1_000_000).put("finished_at", now());
         store.save(call);
     }

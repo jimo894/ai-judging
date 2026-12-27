@@ -71,6 +71,8 @@ export type TrackingEvent = {
 export type TrackingDetail = {
   tracking: Tracking; events: TrackingEvent[]; allowed_actions: Action[]; assignees: string[]
 }
+import { agentSource } from './agentSources'
 export function agentName(agents: RecordData[], id: string | null) {
-  return id ? agents.find(agent => agent.id === id)?.name || id : '未指定'
+  const a = agents.find(agent => agent.id === id)
+  return a ? a.name + ' · ' + agentSource(a.adapter) + ' · v' + a.version : id || '未指定'
 }

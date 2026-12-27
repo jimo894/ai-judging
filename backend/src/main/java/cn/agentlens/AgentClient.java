@@ -127,6 +127,8 @@ public class AgentClient {
         var out = obj("output", n.get("output"), "usage", AgentUsage.tokens(n.path("usage"), "input_tokens", "output_tokens"),
             "trace", n.path("trace").isArray() ? n.get("trace") : arr(), "trace_complete", n.path("trace_complete").asBoolean(),
             "source", source(config));
+        if (n.path("model").isTextual() && !str(n,"model").isBlank() && str(n,"model").length()<=200)
+            out.put("returned_model",str(n,"model").strip());
         for (String field : List.of("agent_version", "model_version")) {
             if (n.path(field).isTextual() && !str(n, field).isBlank() && str(n, field).length() <= 200) {
                 out.put("actual_version", str(n, field).strip());
@@ -143,7 +145,7 @@ public class AgentClient {
             case "AUTH_FAILED", "HTTP_401", "HTTP_403" -> "鉴权失败，请检查服务端访问授权。";
             case "RATE_LIMITED", "HTTP_429", "BUSY" -> "服务繁忙或限流，请稍后再试。";
             case "TIMEOUT" -> "调用超时，请缩短输入或检查服务负载。";
-            case "CONTEXT_LIMIT" -> "输入超出模型上下文，请缩短问题后重试。";
+            case "CONTEXT_LIMIT" -> "超出上下文预算，请缩短问题、提示词或业务手册后重试。";
             case "EMPTY_OUTPUT" -> "服务没有返回有效回答，请检查模型和输入。";
             case "SECRET_MISSING" -> "服务端缺少已绑定的密钥，请联系管理员配置。";
             case "SECRET_DENIED" -> "项目或接口未获密钥授权，请联系管理员检查绑定。";

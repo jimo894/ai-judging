@@ -32,6 +32,10 @@ final class ChatCompletions {
             "truncated", "length".equals(finish), "trace", arr(), "trace_complete", false,
             "usage", AgentUsage.tokens(root.path("usage"), "prompt_tokens", "completion_tokens"));
         // Model names and completion IDs are evidence of the reply, never a deployment version.
+        String deployment = label(root,"deployment_version");
+        if (deployment != null && !deployment.strip().equals(str(result,"returned_model"))
+                && !deployment.strip().equals(str(config,"model")) && !deployment.strip().equals(str(config,"config_hash")))
+            result.put("actual_version",deployment.strip());
         var content = choice.at("/message/content");
         if (content.isNull() || (content.isTextual() && content.asText().isBlank()))
             throw new CallFailure("EMPTY_OUTPUT", false, result);

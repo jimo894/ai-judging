@@ -100,7 +100,7 @@ class LocalQwenIntegrationTest {
         write("/agents","admin",config().put("endpoint",origin),400);
         write("/agents","admin",config().put("secret_ref","AGENT_SECRET_X"),400);
         write("/agents","admin",config().put("model","other"),400);
-        write("/agents","admin",config().put("system_prompt","MARK_LEAK"),400);
+        write("/agents","admin",config().put("system_prompt"," "),400);
         write(testPath(),"outsider",null,403);
         write(testPath(),"reviewer",null,403);
         write(testPath(),"developer",obj("input"," "),400);
@@ -141,6 +141,111 @@ class LocalQwenIntegrationTest {
         assertThat(item.hasNonNull("actual_version")).isFalse();
         assertThat(item.path("usage")).isEqualTo(obj("input_tokens",20,"output_tokens",3,"total_tokens",23));
     }
+    private JsonNode read(String path, String user, int statusCode) throws Exception {
+        return parse(mvc.perform(get("/api/v1"+path).with(httpBasic(user,"Demo2026!")))
+            .andExpect(status().is(statusCode)).andReturn().getResponse().getContentAsString(UTF_8));
+    }
+
+    @Test void immutableHandbookSnapshotPermissionsAndExactMessages() throws Exception {
+        var manual = obj("project_id",project,"name","运费","content","运费为十元。");
+        var book = write("/handbooks","admin",manual,200);
+        String kb = str(book,"id");
+        write("/handbooks","developer",manual,403);
+        read("/handbooks/"+kb,"reviewer",403);
+        var nextBook = write("/handbooks","admin",manual.put("parent_id",kb).put("content","修订后为十二元。"),200);
+        write("/handbooks","admin",manual,409);
+        assertThat(str(read("/handbooks/"+kb,"admin",200),"content")).isEqualTo("运费为十元。");
+        var input = config().put("system_prompt","客服指令").put("knowledge_id",kb)
+            .put("temperature",0.4).put("top_p",0.8).put("max_tokens",72)
+            .put("input_price",1).put("output_price",2).put("currency","USD").put("price_version","p1");
+        agent = platform.createAgent(input,admin);
+        String first = str(agent,"id");
+        read("/agents/"+first,"developer",403);
+        read("/agents/"+first,"outsider",403);
+        assertThat(str(read("/agents/"+first,"admin",200),"system_prompt")).isEqualTo("客服指令");
+        for (String url : List.of("/agents?project_id=","/audit?project_id=","/handbooks?project_id="))
+            assertThat(read(url+project,"admin",200).toString()).doesNotContain("客服指令","运费为十元","secret_ref","endpoint");
+        var other = input.deepCopy().put("project_id","project-demo");
+        write("/agents","admin",other,403);
+        write("/agents","admin",other.put("parent_id",first),403);
+        write("/agents","admin",input.deepCopy().put("knowledge_text","伪造"),400);
+        write("/agents","admin",input.deepCopy().put("tool_version","not-available"),400);
+        write("/agents","admin",input.deepCopy().put("top_p",0),400);
+        write("/agents","admin",input.deepCopy().put("temperature",2.1),400);
+        write("/agents","admin",input.deepCopy().put("max_tokens",1.2),400);
+        write("/agents","admin",input.deepCopy().put("system_prompt","长".repeat(3000)),400);
+        write("/agents","admin",input.deepCopy().put("output_price",-1),400);
+        var over = write(testPath(),"developer",obj("input","长".repeat(3000)),422);
+        assertThat(str(over,"error_code")).isEqualTo("CONTEXT_LIMIT");
+        assertThat(sent).isEmpty();
+
+        var run = run();
+        var change = input.deepCopy().put("parent_id",first).put("change_note","更新手册和解码")
+            .put("system_prompt","新指令").put("temperature",1).put("knowledge_id",str(nextBook,"id"));
+        write("/agents","developer",change,403);
+        var second = write("/agents","admin",change,200);
+        var restore = obj("project_id",project,"parent_id",second.get("id"),"restore_from_id",first,"change_note","恢复");
+        write("/agents","admin",restore.deepCopy().put("restore_from_id","agent-demo-A"),403);
+        var third = write("/agents","admin",restore,200);
+        assertThat(third.path("version").asInt()).isEqualTo(3);
+        assertThat(third.get("parent_id")).isEqualTo(second.get("id"));
+        assertThat(third.get("config_hash")).isEqualTo(agent.get("config_hash"));
+        var copy = write("/agents","admin",input.deepCopy().put("copied_from_id",first).put("name","副本"),200);
+        assertThat(copy.get("series_id")).isNotEqualTo(agent.get("series_id"));
+        assertThat(copy.path("version").asInt()).isEqualTo(1);
+        var m = completed(str(run,"id"),"run").path("manifest");
+        assertThat(m.path("agent_id").asText()).isEqualTo(first);
+        assertThat(m.get("knowledge_hash")).isEqualTo(book.get("content_hash"));
+        assertThat(m.get("prompt_hash").asText()).isEqualTo(hash(input.get("system_prompt")));
+        assertThat(m.path("currency").asText()).isEqualTo("USD");
+        assertThat(m.toString()).doesNotContain("客服指令","运费为十元","secret_ref","endpoint");
+        assertThat(sent).hasSize(1);
+        var body = sent.getFirst();
+        assertThat(body.at("/messages/0/content").asText()).isEqualTo("客服指令\n\n【业务手册】\n运费为十元。");
+        assertThat(body.at("/messages/1/content").asText()).isEqualTo("查订单");
+        assertThat(body.toString()).doesNotContain("MARK_","新指令","十二元");
+        for (String key : List.of("top_p","temperature","max_tokens")) assertThat(body.get(key)).isEqualTo(input.get(key));
+        assertThat(platform.results(str(run,"id")).getFirst().at("/attempts/0/cost").asDouble()).isEqualTo(0.000026);
+    }
+
+    @Test void competingEditsCannotForkTheHeadAndLegacySnapshotsRemainReadable() throws Exception {
+        var legacy = read("/agents/agent-demo-A","admin",200);
+        assertThat(str(legacy,"series_id")).isEqualTo("agent-demo-A");
+        assertThat(legacy.path("version").asInt()).isEqualTo(1);
+        var in = config().put("parent_id",str(agent,"id")).put("change_note","修改");
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            Callable<Integer> task = () -> {
+                try { platform.createAgent(in,admin); return 200; }
+                catch (ApiError e) { return e.status; }
+            };
+            var pair = pool.invokeAll(List.of(task,task));
+            assertThat(List.of(pair.getFirst().get(),pair.getLast().get())).containsExactlyInAnyOrder(200,409);
+        }
+        write("/agents","admin",in,409);
+        assertThat(platform.store.list("agent",project)).hasSize(2);
+    }
+
+    @Test void onlyExplicitDeploymentEvidenceCounts() throws Exception {
+        answer = reply("收到","stop").put("deployment_version","returned-alias").toString();
+        assertEvidence(write(testPath(),"developer",null,200));
+        answer = reply("收到","stop").put("deployment_version","build-42").toString();
+        assertThat(str(write(testPath(),"developer",null,200),"actual_version")).isEqualTo("build-42");
+    }
+
+    @Test void noHttpConnectionOrSecretReferenceInSummaries() throws Exception {
+        var http = obj("project_id",project,"name","业务系统","adapter","HTTP","endpoint",origin,
+            "secret_ref","AGENT_SECRET_TEST","knowledge_version","kb-3","knowledge_source","发布记录","tool_version","tool-3");
+        var isolated = new AgentSnapshots(platform.store,new AgentClient(origin,"",arr().add(http).toString()));
+        var saved = isolated.save(http,project,admin);
+        var manifest = AgentSnapshots.manifest(saved);
+        assertThat(str(manifest,"tool_version")).isEqualTo("tool-3");
+        assertThat(str(manifest,"knowledge_version")).isEqualTo("kb-3");
+        assertThat(manifest.toString()).doesNotContain(origin,"AGENT_SECRET_TEST","发布记录");
+        assertThat(read("/agents?project_id="+project,"developer",200).toString()).doesNotContain(origin,"AGENT_SECRET_TEST","发布记录");
+        assertThatThrownBy(() -> isolated.save(http.put("temperature",1),project,admin))
+            .isInstanceOf(ApiError.class).hasMessageContaining("不支持");
+    }
+
     private ObjectNode poisoned() {
         return obj("case_id","MARK_ID","input","查订单","demo_index",912345,"checks",obj("contains",List.of("MARK_CHECK")),
             "evidence",List.of("MARK_EVIDENCE"),"reference","MARK_REFERENCE","actual_answer","MARK_HISTORY",

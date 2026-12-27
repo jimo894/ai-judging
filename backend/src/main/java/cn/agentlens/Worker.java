@@ -86,7 +86,7 @@ public class Worker {
             ObjectNode r=store.get(resultId,"result");if(!str(r,"lease_token").equals(lease)||!str(r,"status").equals("RUNNING"))return;
             ObjectNode run=store.get(str(r,"run_id"),"run");ArrayNode attempts=(ArrayNode)r.path("attempts");ObjectNode a=(ObjectNode)attempts.get(attempts.size()-1);
             a.put("finished_at",now()).put("duration_ms",duration).put("status",error==null?"SUCCEEDED":"CALL_ERROR");
-            r.put("duration_ms",duration);
+            r.put("duration_ms",duration).put("source",AgentClient.source(agent));
             if (response != null) {
                 AgentUsage.attach(r,response);
                 AgentUsage.attach(a,response);

@@ -87,7 +87,7 @@ onMounted(load)
       <button v-if="cases.length" class="text-button" :disabled="submitting" @click="emit('clear')">清空选择</button>
       <select v-model="agent" aria-label="批量复测 Agent" :disabled="submitting || !agents.length">
         <option disabled value="">{{ agents.length ? '选择复测 Agent' : '请先配置 Agent' }}</option>
-        <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.name }} · {{ agentSource(a.adapter) }}</option>
+        <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.name }} · {{ agentSource(a.adapter) }} · v{{ a.version }} · {{ a.id }}</option>
       </select>
       <button class="button primary" :disabled="busy || loading || submitting || !cases.length || !agent || incompatible" @click="start">
         <Play :size="14"/>{{ submitting ? '正在提交…' : '开始批量复测' }}
