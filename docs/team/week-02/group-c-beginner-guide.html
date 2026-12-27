@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>把运行状态讲明白 · Group C 零基础动手讲义</title>
+<style>
+:root{color-scheme:light;--ink:#183839;--muted:#526868;--teal:#087f75;--line:#d4e3dc;--paper:#f6f7f1;--soft:#edf5f0}*{box-sizing:border-box}html{scroll-behavior:smooth}body{overflow-wrap:anywhere;margin:0;color:var(--ink);background:var(--paper);font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif}a{color:#08776d;text-underline-offset:4px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ce8b29;outline-offset:3px}.wrap{max-width:1220px;margin:auto;padding:28px 28px 80px}.topline{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;letter-spacing:1px;margin-bottom:22px}.hero{background:#123e3d;color:white;border-radius:22px;padding:46px;position:relative;overflow:hidden}.hero:after{content:"C";position:absolute;right:36px;top:10px;font:bold 180px Georgia,serif;color:#ffffff09;pointer-events:none}.eyebrow{color:#a8dfc8;font-size:12px;letter-spacing:2px;font-weight:750}h1{font-size:clamp(30px,4.5vw,48px);line-height:1.28;letter-spacing:-1px;margin:16px 0}h2{font-size:27px;line-height:1.5;margin:0 0 18px}h3{font-size:19px;line-height:1.6;margin:22px 0 9px}p{margin:9px 0}.hero p{color:#d4e9df;max-width:760px}.hero strong{color:white}.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.pills span{border:1px solid #47716a;border-radius:30px;padding:5px 14px;color:#e2f5eb;font-size:13px}.layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:28px;margin-top:28px}main{min-width:0}.side{align-self:start;position:sticky;top:20px}.side small{font-size:12px;color:var(--muted)}nav a{display:block;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:14px;margin:3px 0}nav a:hover{background:#e6eee7}.side-note{font-size:12px;color:var(--muted);padding:14px 10px;border-top:1px solid var(--line);margin-top:16px}section{background:white;border:1px solid var(--line);border-radius:17px;padding:32px;margin-bottom:22px;scroll-margin-top:20px}.section-tag{display:block;color:var(--teal);font-size:12px;font-weight:750;letter-spacing:1px;margin-bottom:9px}.lead{font-size:19px}.callout{padding:17px 20px;background:var(--soft);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;margin:18px 0}.warning{background:#fff4de;border-color:#c48b34}.small,.source{font-size:13px;color:var(--muted)}.source{overflow-wrap:anywhere}.grid2,.grid3{display:grid;gap:14px;margin:18px 0}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.mini{padding:18px;background:#f7f9f6;border:1px solid var(--line);border-radius:12px}.mini h3{margin:0 0 8px}.mini p{font-size:14px}.big-number{display:block;font:700 30px/1.2 Georgia,serif;color:var(--teal);margin-bottom:10px}ul,ol{padding-left:24px}li{margin:8px 0}.flow{display:grid;grid-template-columns:1fr auto 1.3fr auto 1fr;align-items:center;gap:10px;margin:22px 0}.flow div{padding:18px 12px;border:1px solid var(--line);border-radius:12px;background:#f5f9f6;text-align:center}.flow strong,.flow small{display:block}.flow small{font-size:12px;color:var(--muted)}.arrow{color:var(--teal);font-size:22px}code{font:13px/1.8 Consolas,"Microsoft YaHei",monospace;background:#eaf1ec;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{margin:16px 0 0;background:#122f31;color:#e0f2eb;padding:20px;border-radius:10px;font:13px/1.85 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none;color:inherit;padding:0}.table-scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#edf4ee;font-size:13px}details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:13px 0}summary{cursor:pointer;font-weight:650}details p{font-size:14px}button{background:white;color:var(--ink);border:1px solid #b5cec2;border-radius:8px;padding:8px 12px;font-size:14px}.primary{background:var(--teal);border-color:var(--teal);color:white}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.scenario-buttons button[aria-pressed="true"]{background:#123e3d;color:white;border-color:#123e3d}.lab{background:#f4f8f3;border:1px solid #c1d9ca;padding:22px;border-radius:13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fields label{font-size:13px;font-weight:650;display:block}select,input,textarea{width:100%;min-width:0;background:white;border:1px solid #b9cdc4;border-radius:7px;padding:9px;color:var(--ink)}label small{display:block;font-weight:400;color:var(--muted);font-size:12px}#lab-input{font-size:12px}.output{background:white;border:1px solid #c7dbcf;border-radius:11px;padding:22px;margin-top:18px}.output h3{margin:8px 0}.badge{display:inline-block;padding:3px 12px;border-radius:20px;background:#e9efeb;font-weight:650;font-size:14px}.badge.info{background:#dcefeb;color:#135d59}.badge.warning{background:#fff0d5;color:#84530d}.budget{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}.rule-trace{font-size:13px;color:var(--teal);margin-top:16px}.code-card{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}.command{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f4ef;border:1px solid var(--line);padding:12px;margin:9px 0;font:13px/1.8 Consolas,monospace;border-radius:8px}.checklist{list-style:none;padding:0}.checklist label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.checklist input{width:18px;height:18px;flex-shrink:0;margin-top:7px;accent-color:var(--teal)}.record{min-width:710px}.record input,.record select,.record textarea{font-size:12px;padding:7px}.record td:first-child{width:125px}.record td:last-child{width:240px}.record textarea{min-height:92px;resize:vertical}.pass{color:#0b7253}.fail{color:#a92c2c}.footer{color:var(--muted);font-size:12px;padding:0 8px}#suite-summary,#export-message{font-size:14px}noscript{display:block;padding:20px;background:#fff0d5}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:14px}.side{position:static}.side nav{display:flex;flex-wrap:wrap}.side-note,.side small{display:none}nav a{padding:6px 9px}.hero{padding:30px}section{padding:25px}}
+@media(max-width:560px){.wrap{padding:18px 12px 45px}.topline{font-size:10px}.hero{padding:27px 22px}.hero:after{right:0}h2{font-size:23px}h3{font-size:18px}section{padding:22px 17px}.grid2,.grid3,.fields{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.arrow{text-align:center;transform:rotate(90deg)}.flow div{padding:12px}.lab{padding:15px}.table-scroll{max-width:100%}th,td{padding:10px 8px}pre{padding:14px}.toolbar button{max-width:100%}}
+@media print{body{background:white;font-size:10pt}.wrap{padding:0;max-width:none}.hero{background:white;color:var(--ink);padding:22px;border:1px solid var(--line)}.hero p,.hero strong,.eyebrow{color:var(--ink)}.hero:after,.side,.toolbar,button{display:none!important}.layout{display:block}section{padding:20px;border-radius:0;break-inside:auto}.mini,.callout,tr,.output{break-inside:avoid}pre{background:#f1f4f1;color:#173839;font-size:9pt}.pills span{color:var(--ink)}.record{min-width:0;font-size:9pt}.record input,.record select,.record textarea{font-size:9pt}.table-scroll{overflow:visible}a{color:inherit}.fields{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+<div class="topline"><span>AGENTLENS / GROUP C / 2 PEOPLE</span><span>零基础动手版 · 2026.11.21</span></div>
+<header class="hero"><div class="eyebrow">从“看不懂”到“能讲清、能检查”</div><h1>给运行状态<br>配一位“翻译员”</h1><p>你们要做的是：把系统返回的四个字段，翻译成同学能理解的说明。<br><strong>读完能说出：输入是什么 → 怎样判断 → 页面显示什么 → 怎样证明没写错。</strong></p><div class="pills"><span>单文件 · 可离线转发</span><span>真实源码原型</span><span>可动手的状态实验室</span></div></header>
+<div class="layout"><aside class="side"><small>建议从上往下，约 30–45 分钟</small><nav aria-label="讲义目录"><a href="#mission">01 我们究竟做什么</a><a href="#basics">02 先懂六个词</a><a href="#flow">03 四个输入怎么走</a><a href="#lab">04 亲手切换状态</a><a href="#code">05 对照真实代码</a><a href="#verify">06 怎么验证才算数</a><a href="#record">07 填表、导出、自查</a><a href="#team">08 两人怎么讲与交</a></nav><p class="side-note">第一次只看正文和演示。<br>第二次再展开源码与命令。<br>不要求先学完 Java 或 Vue。</p></aside><main>
+<noscript>正文可直接阅读；交互演示、自检与记录导出需要浏览器启用 JavaScript。</noscript>
+<section id="mission"><span class="section-tag">01 / 一句话说清任务</span><h2>给“评测批次”增加说明卡片</h2><p class="lead">想象老师把 10 道题交给一个 AI 助手回答。平台负责发题、收答案和评分。你们负责告诉看页面的人：<strong>现在做到哪了？为什么停了？还有什么不能下结论？</strong></p><div class="grid3"><div class="mini"><span class="big-number">01</span><h3>接收信息</h3><p>拿到批次状态、已用请求次数、次数上限、是否请求取消。</p></div><div class="mini"><span class="big-number">02</span><h3>解释信息</h3><p>按约定规则，生成标题、说明文字和提示级别。</p></div><div class="mini"><span class="big-number">03</span><h3>展示信息</h3><p>在批次详情里显示“运行中”“等待收尾”“预算已用尽”等。</p></div></div><div class="callout"><strong>你们本周的 P0：</strong>做一个只展示的组件。它像快递进度的解释卡片：说明包裹处于哪一步；具体派送由后台完成。Worker 的调度、重试和取消执行逻辑不属于本次要改的内容。</div><p>当前项目中，<code>runStatus.ts</code>、<code>RunStatusGuide.vue</code> 和 <code>App.vue</code> 接入已经存在。你们可以直接按本页理解、核对和验证，不必重复创建一套同名实现。</p><details><summary>这一模块交付哪几个文件？</summary><ul><li><code>frontend/src/modules/runs/runStatus.ts</code>：翻译规则。</li><li><code>frontend/src/components/team-c/RunStatusGuide.vue</code>：说明卡片。</li><li><code>docs/team/week-02/group-c.html</code>：两人共同填写的交付记录。</li><li><code>frontend/src/App.vue</code>：现有页面给卡片传数据的位置，集成时与负责人核对。</li></ul><p>本页是补充教学讲义，文件名为 <code>group-c-beginner-guide.html</code>。</p></details></section>
+<section id="basics"><span class="section-tag">02 / 零基础起步</span><h2>先懂六个词，再看代码</h2><div class="table-scroll"><table><thead><tr><th>词</th><th>可以怎样理解</th><th>在本项目里</th></tr></thead><tbody><tr><td>Agent</td><td>被测的 AI 助手。</td><td>接收一道题，返回回答；本地 MOCK 是模拟助手。</td></tr><tr><td>案例 / 批次</td><td>一道题 / 一整份试卷。</td><td>一个 run 包含多个 result，一条 result 对应一条案例。</td></tr><tr><td>字段 / 对象</td><td>表格中的一格 / 装着这些格子的信息袋。</td><td>对象里有 status、requestCount 等字段。</td></tr><tr><td>函数</td><td>输入信息，按规则给出结果的小工具。</td><td>getRunStatusGuide 输入四个字段，输出文案。</td></tr><tr><td>组件 / props</td><td>可复用的页面小卡片 / 从外面递给卡片的资料。</td><td>父页面 App.vue 把当前批次资料递进来。</td></tr><tr><td>HTTP / JSON</td><td>前后端传消息的方式 / 消息使用的数据格式。</td><td>浏览器请求批次详情，后端返回一份 JSON 数据。</td></tr></tbody></table></div><h3>最容易混淆的是这三个问题</h3><div class="grid3"><div class="mini"><h3>整张试卷做到哪？</h3><p><strong>批次状态</strong><br><code>run.status</code><br>RUNNING：整批仍在处理。</p></div><div class="mini"><h3>这一题拿到回答了吗？</h3><p><strong>调用状态</strong><br><code>result.status</code><br>SUCCEEDED：调用成功。</p></div><div class="mini"><h3>回答答对了吗？</h3><p><strong>业务判定</strong><br><code>result.score</code><br>SCORED + passed=false：已评分，但未通过规则。</p></div></div><div class="callout warning"><strong>例子：</strong>题目要求回答包含“7天”，助手正常返回“30天”。调用可以是 SUCCEEDED，业务判定却是未通过。所有案例都成功返回时，批次可以是 COMPLETED，仍不能说答案全对。</div><details><summary>P1：TIMEOUT、CALL_ERROR、NEEDS_REVIEW 应放在哪一层？</summary><p><code>CALL_ERROR</code> 是单条案例的调用状态。<code>TIMEOUT</code> 在当前实现中是错误原因（error_code），不是批次状态；超时后可能先等待重试，重试条件不满足才停在 CALL_ERROR。</p><p><code>NEEDS_REVIEW</code> 是中断恢复后某条案例需要核对外部执行情况的状态。它与“回答对不对”的人工业务复核不同。以上内容是源码解释，本次没有实际制造超时或进程中断。</p><p class="source">依据：Worker.java 的 execute()、recover()；App.vue 的 statuses 与 scoreText()。</p></details></section>
+<section id="flow"><span class="section-tag">03 / 输入 → 处理 → 输出</span><h2>这张卡片只需要四个输入</h2><div class="flow" role="img" aria-label="父页面传入四个字段，说明函数按规则计算，组件显示状态说明和预算说明"><div><strong>输入</strong><small>App.vue 传来四个字段</small></div><span class="arrow">→</span><div><strong>处理</strong><small>getRunStatusGuide 按规则翻译</small></div><span class="arrow">→</span><div><strong>输出</strong><small>状态说明 + 预算说明</small></div></div><div class="table-scroll"><table><thead><tr><th>接口中的名字</th><th>组件里的名字</th><th>白话含义</th><th>例子</th></tr></thead><tbody><tr><td><code>status</code></td><td><code>status</code></td><td>整批处理到哪一步。</td><td>RUNNING</td></tr><tr><td><code>request_count</code></td><td><code>requestCount</code></td><td>已经安排的调用尝试次数。</td><td>2 次</td></tr><tr><td><code>max_requests</code></td><td><code>maxRequests</code></td><td>允许的调用尝试次数上限。</td><td>最多 5 次</td></tr><tr><td><code>cancel_requested</code></td><td><code>cancelRequested</code></td><td>是否已经请求取消。</td><td>true / false</td></tr></tbody></table></div><p>下划线名字来自后端，驼峰名字用于组件。模板里的 <code>:request-count</code> 对应组件的 <code>requestCount</code>。<strong>它们传递的是同一份信息；接错名字就可能拿到空值。</strong></p><h3>先按这张“判断小抄”理解</h3><ol><li><strong>已经结束了吗？</strong>先认 CANCELLED、COMPLETED_WITH_ERRORS、COMPLETED，显示最终状态。</li><li><strong>其余状态能认出来吗？</strong>不是 QUEUED / RUNNING，就提示“状态暂无法识别”。</li><li><strong>还没结束，而且请求取消了吗？</strong>true → “已请求取消 · 等待收尾”。</li><li><strong>其他情况：</strong>QUEUED → 排队中；RUNNING → 运行中。没传取消标记时，额外说明无法确认。</li><li><strong>另算预算：</strong>两项次数要是非负安全整数，且上限大于 0。已用 ≥ 上限就提示用尽；数据不合法时提示不完整。</li></ol><div class="callout"><strong>为什么终态先判断？</strong>CANCELLED + true 表示已经取消结束，但取消标记还在。如果先判断 true，就会永远显示“等待收尾”。</div><p class="small">次数不是金额，也不是题目完成率。一次失败后重试会再消耗一次请求；预算用尽时，已开始的调用可能仍在收尾。</p><details><summary>后端数据变化，页面为什么会跟着变？</summary><p>Worker 写入新状态 → 详情接口返回新 JSON → App.vue 更新 selectedRun → 组件 props 变化 → computed 重新计算 → 模板显示新文字。</p><p>当前父页面对活动批次设有约 2 秒的轮询。忙碌、请求进行中或网络失败都会影响刷新时间。computed 只是重新算文案，自己不会请求接口，也不知道数据库发生了什么。</p></details></section>
+<section id="lab"><span class="section-tag">04 / 先动手，后看源码</span><h2>状态实验室：改输入，看结果</h2><p>先点“运行中 → 请求取消 → 已取消”，观察标题如何变化。然后点“预算到上限”和“字段缺失”。</p><div class="callout warning"><strong>本页是教学模拟。</strong>运行的是当前 <code>runStatus.ts</code> 转成 JavaScript 后的规则快照；不连接后端、不创建批次。这里成功，只能证明展示规则在这些输入下符合预期。</div>
+<div class="toolbar scenario-buttons" role="group" aria-label="演示场景"><button type="button" data-scene="queued" aria-pressed="false">排队中</button><button type="button" data-scene="running" aria-pressed="true">① 运行中</button><button type="button" data-scene="cancelling" aria-pressed="false">② 请求取消</button><button type="button" data-scene="cancelled" aria-pressed="false">③ 已取消</button><button type="button" data-scene="completed" aria-pressed="false">正常完成</button><button type="button" data-scene="errors" aria-pressed="false">含异常完成</button><button type="button" data-scene="budget" aria-pressed="false">预算到上限</button><button type="button" data-scene="missing" aria-pressed="false">字段缺失</button><button type="button" data-scene="unknown" aria-pressed="false">未知状态</button></div>
+<div class="lab"><div class="fields"><label>批次状态 status<select id="status"><option value="QUEUED">QUEUED · 排队中</option><option value="RUNNING" selected>RUNNING · 运行中</option><option value="COMPLETED">COMPLETED · 已完成</option><option value="COMPLETED_WITH_ERRORS">COMPLETED_WITH_ERRORS · 含异常完成</option><option value="CANCELLED">CANCELLED · 已取消</option><option value="FUTURE_STATUS">FUTURE_STATUS · 未知</option><option value="__missing">未提供状态</option></select></label><label>是否请求取消 cancelRequested<select id="cancel"><option value="false">false · 明确没有请求取消</option><option value="true">true · 已请求取消</option><option value="missing">未传入</option><option value="null">null · 空值</option></select></label><label>已用次数 requestCount<input id="count" type="text" inputmode="decimal" value="2" autocomplete="off"><small>留空模拟缺失；可试 0、-1、0.5、abc。</small></label><label>上限 maxRequests<input id="limit" type="text" inputmode="decimal" value="5" autocomplete="off"><small>正常值大于 0；填 0 可检查兜底。</small></label></div><details><summary>查看本次传入的数据对象</summary><pre id="lab-input"></pre></details><div class="output" aria-live="polite" aria-atomic="true"><span class="small">你们的说明卡片会显示</span><h3><span id="state-title" class="badge"></span></h3><p id="state-description"></p><div class="budget"><strong id="budget-title"></strong><p id="budget-description"></p></div></div><p class="rule-trace" id="rule-trace"></p></div><h3>可以马上做的三个练习</h3><ol><li>把已用次数改成 0：应显示 0 / 5，不能误当作“没数据”。</li><li>把状态改成 COMPLETED，取消保持 true：应显示“已完成”。这是防御性输入，不代表当前后端正常生成这种组合。</li><li>把已用次数留空：应显示“请求预算信息不完整”，不能显示 undefined / 5。</li></ol><div class="toolbar"><button class="primary" id="run-suite" type="button">运行本页规则自检</button></div><p id="suite-summary" role="status">尚未运行本页自检。它不会自动填写你的真实项目验收表。</p><details><summary>查看规则自检的逐项结果</summary><div class="table-scroll"><table><thead><tr><th>检查项</th><th>预期</th><th>实际</th><th>结果</th></tr></thead><tbody id="suite-results"></tbody></table></div></details></section>
+<section id="code"><span class="section-tag">05 / 最多三段关键源码</span><h2>把模块拆成三个“小零件”</h2><p>下面三段来自当前项目文件。先读白话解释，再展开源码；不要求一次记住所有语法。本页的状态演示已经是可运行原型，工程里则由 Vue 组件显示。</p>
+<article class="code-card"><h3>① 父页面递资料：App.vue → props</h3><p class="source">frontend/src/App.vue · RunStatusGuide 导入及模板标签</p><p>import 是“把卡片拿进来”；标签是“把卡片放到页面上”。冒号表示传入变量的值，例如 selectedRun.request_count 的数字，而不是固定文字。selectedRun 就是当前选中的批次。</p><details><summary>展开真实源码 · 父页面接线</summary><pre><code>import RunStatusGuide from './components/team-c/RunStatusGuide.vue'
+
+&lt;!-- 下方标签摘自批次详情模板，位于 selectedRun 存在的分支。 --&gt;
+&lt;RunStatusGuide
+  :status="selectedRun.status"
+  :request-count="selectedRun.request_count"
+  :max-requests="selectedRun.max_requests"
+  :cancel-requested="selectedRun.cancel_requested" /&gt;</code></pre></details><p class="small">这段来自两个位置：import 在顶部；标签在批次详情模板里。现有项目已接好，不要把两处直接粘成同一段 Vue 模板。</p></article>
+<article class="code-card"><h3>② 函数做翻译：四个字段 → 两组说明</h3><p class="source">frontend/src/modules/runs/runStatus.ts · 完整文件快照</p><p>先看末尾的 getRunStatusGuide：它合并 describeStatus 的结果，并把 describeBudget 的结果放进 budget。前者负责批次标题，后者负责请求预算。函数只计算文字，不修改输入、不发送请求。</p><details><summary>展开真实源码 · 翻译规则（先理解规则，再读代码）</summary><pre><code>export type RunStatusLevel = 'neutral' | 'info' | 'warning'
+
+export interface RunStatusInput {
+  status?: string | null
+  requestCount?: number | null
+  maxRequests?: number | null
+  cancelRequested?: boolean | null
+}
+
+export interface RunStatusMessage {
+  title: string
+  description: string
+  level: RunStatusLevel
+}
+
+export interface RunStatusGuide extends RunStatusMessage {
+  budget: RunStatusMessage
+}
+
+function describeStatus(input: Readonly&lt;RunStatusInput&gt;): RunStatusMessage {
+  // 终态先于取消标记：已经结束的批次不再显示“等待收尾”。
+  switch (input.status) {
+    case 'CANCELLED':
+      return {
+        title: '已取消',
+        description: '本批次已结束。取消不代表此前完成的调用结果被删除，请查看案例结果。',
+        level: 'neutral',
+      }
+    case 'COMPLETED_WITH_ERRORS':
+      return {
+        title: '已完成 · 含执行异常',
+        description: '本批次已结束，存在执行状态不是“调用成功”的案例，请查看具体执行状态和原因。这不等于全部业务失败。',
+        level: 'warning',
+      }
+    case 'COMPLETED':
+      return {
+        title: '已完成',
+        description: '本批次已结束，各案例的调用执行成功；回答是否符合要求，请查看业务判定。',
+        level: 'neutral',
+      }
+  }
+
+  if (input.status !== 'QUEUED' &amp;&amp; input.status !== 'RUNNING') {
+    const status = typeof input.status === 'string' ? input.status.trim() : ''
+    return {
+      title: '状态暂无法识别',
+      description: status
+        ? `当前状态为“${status}”，暂无法解释其含义，请刷新后查看。`
+        : '当前未提供批次状态，请刷新后查看。',
+      level: 'warning',
+    }
+  }
+
+  if (input.cancelRequested === true) {
+    return {
+      title: '已请求取消 · 等待收尾',
+      description: '系统将停止为待执行案例发起新调用；已经开始的调用可能继续收尾，已完成结果会保留。请以批次最终状态为准。',
+      level: 'warning',
+    }
+  }
+
+  const cancellationNote = input.cancelRequested === false
+    ? ''
+    : ' 当前未提供有效的取消请求标记，无法确认是否已请求取消。'
+  return input.status === 'QUEUED'
+    ? {
+        title: '排队中',
+        description: '批次处于排队状态，等待后台调度处理。取消请求或请求预算用尽可能阻止调用。' + cancellationNote,
+        level: 'info',
+      }
+    : {
+        title: '运行中',
+        description: '批次正在处理，可能仍有待执行、调用中或等待重试的案例；运行中不等于业务通过。' + cancellationNote,
+        level: 'info',
+      }
+}
+
+function isRequestCount(value: unknown): value is number {
+  return typeof value === 'number' &amp;&amp; Number.isSafeInteger(value) &amp;&amp; value &gt;= 0
+}
+
+function describeBudget(input: Readonly&lt;RunStatusInput&gt;): RunStatusMessage {
+  const { requestCount, maxRequests, status } = input
+  if (!isRequestCount(requestCount) || !isRequestCount(maxRequests) || maxRequests === 0) {
+    return {
+      title: '请求预算信息不完整',
+      description: '暂无法显示完整的请求预算使用情况。',
+      level: 'warning',
+    }
+  }
+
+  const exhausted = requestCount &gt;= maxRequests
+  // 只有确认仍在排队或运行时，才说明后续调用与收尾行为。
+  const pendingNote = exhausted &amp;&amp; (status === 'QUEUED' || status === 'RUNNING')
+    ? ' 待执行案例不会再发起调用；已有调用可能仍在收尾。'
+    : ''
+  return {
+    title: exhausted ? '请求预算已用尽' : '请求预算',
+    description: `已使用 ${requestCount} / ${maxRequests} 次请求预算。重试也会消耗次数；这不是金额或案例完成进度。${pendingNote}`,
+    level: exhausted ? 'warning' : 'neutral',
+  }
+}
+
+/** 只解释批次字段；不推断单条调用状态或业务判定，不修改输入。 */
+export function getRunStatusGuide(input: Readonly&lt;RunStatusInput&gt; = {}): RunStatusGuide {
+  return { ...describeStatus(input), budget: describeBudget(input) }
+}
+</code></pre></details></article>
+<div class="table-scroll"><table><thead><tr><th>源码写法</th><th>白话解释</th></tr></thead><tbody><tr><td><code>interface RunStatusInput</code></td><td>列出输入袋子可以装哪些字段；问号表示可以没传。</td></tr><tr><td><code>string / number / boolean</code></td><td>文本 / 数字 / true 或 false；null 表示空值。</td></tr><tr><td><code>switch / case / return</code></td><td>看状态落在哪一种情况，返回对应说明。</td></tr><tr><td><code>=== true</code></td><td>只有真的布尔值 true 才算请求取消，字符串“true”不能代替。</td></tr><tr><td><code>...describeStatus(input)</code></td><td>把状态的 title、description、level 放进返回对象。</td></tr><tr><td><code>Readonly</code></td><td>提醒 TypeScript：这里不应改输入；运行自查仍要检查输入是否被修改。</td></tr></tbody></table></div>
+<article class="code-card"><h3>③ 卡片显示：props → computed → template</h3><p class="source">frontend/src/components/team-c/RunStatusGuide.vue · 完整文件快照</p><p>defineProps 定义接收的资料；computed 根据最新资料调用翻译函数；模板中的双花括号把标题与说明放到页面上。level 只控制提示样式，不是新的批次状态。</p><details><summary>展开真实源码 · 展示组件</summary><pre><code>&lt;script setup lang="ts"&gt;
+import { computed } from 'vue'
+import { getRunStatusGuide, type RunStatusInput } from '../../modules/runs/runStatus'
+
+// Vue 默认会把未传入的 Boolean prop 转为 false；这里保留缺失信息。
+const props = withDefaults(defineProps&lt;RunStatusInput&gt;(), {
+  cancelRequested: undefined,
+})
+
+const guide = computed(() =&gt; getRunStatusGuide({
+  status: props.status,
+  requestCount: props.requestCount,
+  maxRequests: props.maxRequests,
+  cancelRequested: props.cancelRequested,
+}))
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;section class="panel" aria-label="运行状态说明"&gt;
+    &lt;div class="panel-heading"&gt;
+      &lt;div&gt;
+        &lt;h2&gt;
+          &lt;span class="pill" :class="guide.level"&gt;{{ guide.title }}&lt;/span&gt;
+        &lt;/h2&gt;
+        &lt;p&gt;{{ guide.description }}&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="panel-heading"&gt;
+      &lt;div&gt;
+        &lt;h2&gt;
+          &lt;span class="pill" :class="guide.budget.level"&gt;{{ guide.budget.title }}&lt;/span&gt;
+        &lt;/h2&gt;
+        &lt;p&gt;{{ guide.budget.description }}&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/template&gt;
+</code></pre></details></article>
+<div class="callout"><strong>这里为什么保留 undefined？</strong>“未传取消字段”和“明确 false”是两回事。withDefaults 里的 cancelRequested: undefined 保留这种区别；否则 Vue 的布尔属性转换可能掩盖缺失字段。</div><h3>如果让队友从零写，按这个顺序练</h3><ol><li>先写五种批次状态对应的中文表，不急着写 Vue。</li><li>函数加入“终态优先”和“未知状态”的分支，再加入取消逻辑。</li><li>单独写预算说明；补上 0、空值、负数和上限等于已用次数的情况。</li><li>组件接收四字段，用 computed 调函数，把返回文字显示出来。</li><li>父页面接真实字段，再按正常、异常、边界场景检查。</li></ol><p class="small">这是学习实现顺序。现有文件已包含这些步骤；练习时可先口述一段，再与源码比较，避免覆盖已有改动。</p></section>
+
+
+<section id="verify"><span class="section-tag">06 / 照着做，就知道检查什么</span><h2>验证要分成三层</h2><div class="grid3"><div class="mini"><h3>A · 文字算对了吗？</h3><p>本页切输入、运行规则自检。<br><strong>能证明：</strong>函数对这些输入的解释。<br><strong>记录来源：</strong>本页模拟。</p></div><div class="mini"><h3>B · 真页面接对了吗？</h3><p>项目页面 + 接口数据一起看。<br><strong>能证明：</strong>四个字段传对了，页面会更新。<br><strong>记录来源：</strong>真实项目。</p></div><div class="mini"><h3>C · 后台真这样运行吗？</h3><p>实际创建、取消批次，保留请求及最终结果。<br><strong>能证明：</strong>这次操作实际发生了什么。<br><strong>记录来源：</strong>真实项目 + 本地 MOCK。</p></div></div><p><strong>“只看代码觉得会这样”写成「仅阅读推断」；尚未操作写成「未运行」。</strong>本地 MOCK 可以验证真实平台流程，但不能称为外部商业 Agent 实测。</p><h3>准备：先看到当前源码的页面</h3><ol><li><strong>使用独立演示环境。</strong>账号要有 ADMIN 或 DEVELOPER 权限，能够新建、取消评测。让负责集成的同学准备独立内存数据库，避免把练习记录混入日常数据。</li><li><strong>打开当前源码前端。</strong>进入“评测批次”，点开一条记录，找到“运行状态说明”。如果只有旧页面，检查启动的是否为旧打包版本。源码前端默认地址为 http://127.0.0.1:5173。</li><li><strong>按 F12，打开“网络 / Network”。</strong>点击“Fetch/XHR”，勾选“保留日志 / Preserve log”。筛选 runs，再进入批次详情。选中 GET /api/v1/runs/实际ID，查看“响应 / Response”。找到四个字段，和卡片文字一一对照。保存批次 ID、四字段、时间和截图。</li></ol>
+<details><summary>给负责集成的同学：启动独立演示环境与自动检查命令</summary><p>以下是复现方案，<strong>本次没有执行后端启动或整组项目验收</strong>。前提：Java 21+、Node 22.12+ 或 24、依赖已安装，8080 / 5173 端口空闲。若已有服务占端口，先确认其归属，不要直接停止不明服务。</p><p><strong>终端 A：按当前源码编译并启动后台，使用独立内存库。</strong>若本地 Maven 目录不存在，按项目 README 安装 Maven 后，用 mvn.cmd 替换下面的 Maven 路径。</p><code class="command">Set-Location 'D:\国创赛竞赛材料\agent-eval-platform'
+$env:DB_URL='jdbc:h2:mem:groupcpractice;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1'
+$env:DEMO_ENABLED='true'
+$env:WORKER_ENABLED='true'
+$env:MOCK_DELAY_MS='1000'
+$env:DEMO_PASSWORD='Demo2026!'
+$env:SERVER_PORT='8080'
+&amp; .\.tools\apache-maven-3.9.9\bin\mvn.cmd -f backend/pom.xml spring-boot:run</code><p>首次 Maven 执行可能需下载依赖；失败时保留错误，不能算测试通过。内存库在服务进程退出后消失，停止前先保存证据。</p><p><strong>终端 B：启动前端。</strong>若尚无 node_modules，先在 frontend 执行 npm.cmd ci。</p><code class="command">Set-Location 'D:\国创赛竞赛材料\agent-eval-platform\frontend'
+npm.cmd run dev</code><p>访问前端实际打印的地址；默认 http://127.0.0.1:5173，/api 代理到 8080。新内存库的演示账号为 admin / Demo2026!，仅适用于上述演示配置。</p><p><strong>终端 C：先查类型，再选对应测试。</strong></p><code class="command">Set-Location 'D:\国创赛竞赛材料\agent-eval-platform\frontend'
+.\node_modules\.bin\vue-tsc.cmd --noEmit
+.\node_modules\.bin\playwright.cmd test tests/run-status.spec.ts -g 'pure explanation'
+$env:PLAYWRIGHT_BASE_URL='http://127.0.0.1:5173'
+$env:RUN_STATUS_DEMO_PASSWORD='Demo2026!'
+.\node_modules\.bin\playwright.cmd test tests/run-status.spec.ts</code><p>纯函数测试不需启动服务。整组脚本需要前后端运行、Edge 可用，且使用隔离演示数据；它会实际创建、发布、运行和取消测试数据。证据写入项目 <code>.tools/run-status-evidence/</code>，同名文件可能被下轮覆盖；运行后另存一份带日期的记录。</p><p>类型检查报错 → 定位代码；登录失败 → 查环境及账号；连接失败 → 查服务及端口；断言失败 → 对照预期、实际响应和页面。保存你实际执行的命令和退出结果。</p></details>
+<h3>场景一 · 正常：调用成功不等于回答正确</h3><ol><li>在“评测数据集”导入下方单行 JSONL，命名“C组练习-单题”，审核并发布。它是测试样例，不是业务真实标准。</li><li>“新建评测”选择该问题集、预置 MOCK A（agent-demo-A），最大请求次数 5、额外重试次数 0，提交。</li><li>等批次结束，检查详情接口及页面。<strong>预期：</strong>status=COMPLETED、request_count=1、max_requests=5、cancel_requested=false；案例 status=SUCCEEDED，score.state=SCORED，score.passed=false。</li><li>卡片应显示“已完成”，提醒查看业务判定；预算应是 1 / 5。保存返回数据和同一批次页面截图。</li></ol><code class="command">{"case_id":"C-001","input":"退货期限？","reference":"7天内退货","checks":{"contains":["7天"]},"tags":["常规问答"],"demo_index":1}</code><p class="small">该样例取自现有 run-status.spec.ts 的 smallDataset(1) 场景。若预置 MOCK 配置被改过，先核对配置，不要强行写成通过。</p>
+<h3>场景二 · 异常：预算用尽，但整批结束了</h3><ol><li>新建批次，选择原始 25 条预置已发布问题集（dataset-demo-v1）和 MOCK B，最大请求次数设为 1，额外重试次数设为 0。</li><li>等待结束，打开 GET 详情响应。<strong>预期：</strong>status=COMPLETED_WITH_ERRORS，request_count=1，max_requests=1；其余 24 条未调用案例的 error_code 为 REQUEST_BUDGET，状态为 CANCELLED。</li><li>页面显示“已完成 · 含执行异常”和“请求预算已用尽”，不能显示“全部通过”，结束后不能还提示已有调用仍在收尾。</li><li>记录 attempts 总数应为 1。若原问题集不是 25 条，将未调用预期改为实际总数减 1，并说明数据版本。</li></ol><p class="small">这里的“异常”包括未能成功调用的案例，不只指网络报错。个别案例 CANCELLED 不会让整批自动变成 CANCELLED；还要看批次取消标记。</p>
+<h3>场景三 · 边界：等于上限、0、缺失和终态优先</h3><ol><li>回到本页实验室，输入 RUNNING / 5 / 5 / false：预期“运行中” + “请求预算已用尽”。</li><li>已用改为 0：预期 0 / 5；清空已用：预期“请求预算信息不完整”。</li><li>选择 CANCELLED / 2 / 5 / true：预期“已取消”，没有“等待收尾”。未知状态 + true 仍应提示无法识别。</li><li>记录为“已运行，来源：本页模拟”。要证明真实 Vue 页面也能正确兜底，运行现有脚本中 <code>simulated API inputs</code> 测试（它拦截响应，不修改数据库）。</li></ol>
+<h3>再补一项验收重点 · 取消与收尾</h3><ol><li>在隔离环境使用 25 条预置问题集 + MOCK B，预算 50、不重试，MOCK 延迟至少 600 ms（上述启动示例为 1000 ms）。</li><li>等至少一条案例成功、仍有案例执行中时，点“取消运行”。保存 POST /api/v1/runs/实际ID/cancel 的响应。</li><li>预期响应 cancel_requested=true；随后若仍为 RUNNING，卡片显示“已请求取消 · 等待收尾”。记录此时 request_count=N、已完成案例的 ID 和 output、仍 RUNNING 的案例 ID。</li><li>等到最终 CANCELLED。预期 request_count 仍为 N，已有结果保留，取消标记仍可为 true，卡片显示“已取消”。对比执行中的案例是否随后收尾。</li></ol><div class="callout warning">如果点击太晚、没抓到在途调用，记录“未观察到该中间态”，增加 MOCK 延迟后重新建批次。不能改数据库造状态，也不能把本页模拟截图当作真实取消证据。已有调用“可能”继续收尾，不保证每次看到固定数量。</div>
+<details><summary>选做：验证“重试也消耗请求次数”</summary><p>把单题 JSONL 的 demo_index 改成 24，导入新问题集并发布；使用 MOCK B，预算 2，额外重试次数 1。原有脚本预期：request_count=2、该案例 attempts 长度为 2，最终 CALL_ERROR / HTTP_503，批次 COMPLETED_WITH_ERRORS。它验证本地可重试故障，不是外部网络超时。</p></details>
+<h3>遇到不一致，按这个顺序找原因</h3><div class="table-scroll"><table><thead><tr><th>现象</th><th>先检查</th></tr></thead><tbody><tr><td>真实数据正常，卡片却说预算缺失</td><td>App.vue 是否把 request_count 传给 request-count；不要误以为后端字段也是 requestCount。</td></tr><tr><td>后台已结束，页面还在运行中</td><td>请求是否成功、是否查看同一批次 ID、selectedRun 是否更新。computed 不自行查后端。</td></tr><tr><td>点击取消后仍有结果回来</td><td>是否为已开始的调用；先对比取消响应和最终 request_count，再判断错误。</td></tr><tr><td>没有“新建评测 / 取消运行”按钮</td><td>先查当前项目角色及批次是否活动；查看者不能据此认定组件坏了。</td></tr><tr><td>请求 1 / 1，已处理却是 25 / 25</td><td>未调用案例是否因预算耗尽被结束。处理完成数与调用尝试数不同。</td></tr></tbody></table></div></section>
+<section id="record"><span class="section-tag">07 / 证据和结论一起留下</span><h2>别只写“能用”，填出实际结果</h2><p>填写下表后点击导出，得到 Markdown 记录。<strong>表格不会自动保存，关闭或刷新前请导出。</strong>导出不会把未运行项变成通过；选择通过或失败时，需要填写实际观察。</p><div class="fields"><label>记录人<input id="rec-author" placeholder="两位同学姓名"></label><label>环境与版本<input id="rec-env" placeholder="例如：源码前端5173 / 隔离内存库 / MOCK / 日期或提交号"></label></div><div class="table-scroll"><table class="record"><thead><tr><th>场景 / 预期</th><th>执行情况</th><th>证据来源</th><th>结论</th><th>实际结果与证据位置</th></tr></thead><tbody id="record-rows"></tbody></table></div><div class="toolbar"><button class="primary" type="button" id="export-record">导出验证记录 .md</button><button type="button" id="print-page">打印 / 另存为 PDF</button></div><p id="export-message" role="status">当前记录尚未导出。</p>
+<h3>最后审查改动：diff 看什么？</h3><p>diff 就是“修改前后对照”。在项目根目录运行 <code>git status --short</code> 和 <code>git diff --stat</code>，再逐个看相关文件。<strong>新建但未跟踪的文件不在普通 git diff 中，必须另外打开看。</strong>当前工作区有其他模块改动，不能全算作 C 组成果，也不能批量撤销。</p><ul class="checklist"><li><label><input type="checkbox">范围：只把本组负责的新增 / 接入列入提交说明，没有顺手修改 Worker 调度。</label></li><li><label><input type="checkbox">字段：四字段名字、数字和布尔类型正确，没有用字符串“false”代替 false。</label></li><li><label><input type="checkbox">空值：0 不被吞掉；null、未传、非法次数和未知状态都有明确说明。</label></li><li><label><input type="checkbox">优先级：终态 + true 不再等待收尾；预算用尽不擅自改写批次状态。</label></li><li><label><input type="checkbox">边界：卡片不改 props、不发取消请求、不推断业务通过、不绕过现有权限。</label></li><li><label><input type="checkbox">证据：每个“通过”都有观察，模拟与真实运行分开，未做项明确保留。</label></li><li><label><input type="checkbox">交付：正常、异常、边界各至少一项记录；两人都能独立讲清输入、处理、输出。</label></li></ul><p class="small">勾选仅帮助人工检查，不代表自动测试通过。导出包含勾选状态，未勾项保留为待检查。</p></section>
+<section id="team"><span class="section-tag">08 / 分工、复述、交付</span><h2>一个人追字段，一个人讲场景；两人都要讲一次</h2><div class="grid2"><div class="mini"><h3>你 / 基础较熟的同学</h3><p>从接口追到 App.vue，再追到 props；解释 computed；协助准备隔离环境与核对改动。</p></div><div class="mini"><h3>刚入门的队友</h3><p>先用中文写状态表；操作九个场景；做正常 / 异常 / 边界验证并记录；再解释函数和卡片的关系。</p></div></div><h3>互相提问：不看答案说一遍</h3><details><summary>1. RUNNING 能证明答案正确吗？</summary><p>不能。它只说整批仍在处理。要看案例业务评分；即使 COMPLETED 也不代表全部业务通过。</p></details><details><summary>2. COMPLETED_WITH_ERRORS 是全部业务失败吗？</summary><p>不是。当前 Worker 在全部案例结束后，发现至少一条执行状态不是 SUCCEEDED，会使用该终态（取消标记为 true 时优先用 CANCELLED）。它不等于所有回答不合格。</p></details><details><summary>3. 为什么 2 / 5 不能叫“完成 40%”？</summary><p>它是调用尝试预算，重试也计数；未调用案例也可能结束。题目完成数量由另一组统计字段提供。</p></details><details><summary>4. 为什么已取消还可能带着 true？</summary><p>后端终态写入不一定清除取消标记。前端先认终态，避免把“已经结束”显示成“还在收尾”。</p></details><details><summary>5. 为什么父页面要轮询，computed 还不够吗？</summary><p>轮询负责取新数据；computed 负责把收到的数据算成文字。后者不会直接读取后端。</p></details><details><summary>6. 本页自检全通过，能说后台取消没问题吗？</summary><p>不能。本页只检查规则快照。后台取消需实际请求取消、观察在途调用和最终状态，保存同一批次证据。</p></details>
+<h3>一分钟讲解稿</h3><div class="callout"><p>我们负责运行状态说明卡片。它接收批次状态、已用请求次数、请求上限和取消标记四个字段。</p><p>纯函数先识别已结束状态，再处理未知状态和取消请求，另外生成预算说明。Vue 组件通过 props 接收数据，用 computed 计算，再显示文字。</p><p>我们重点区分整批进度、单条调用和业务评分；请求次数不是金额；请求取消后，在途调用可能继续收尾。</p><p>验证时先用模拟输入检查正常、异常和边界，再用真实项目核对字段、取消和预算。<strong>这里补充你们实际完成的验证、证据位置和未完成项。</strong></p></div>
+<details><summary>PR / MR 描述模板：按实际 diff 和记录填写</summary><p><strong>问题：</strong>哪些状态容易被误解？说明一个实际例子。</p><p><strong>改动：</strong>实际新增 / 修改哪些本组文件？四字段如何进入组件？</p><p><strong>验证：</strong>逐项写环境、操作 / 命令、实际结果和证据位置；区分模拟、真实平台 + MOCK、仅阅读推断。</p><p><strong>未解决：</strong>列出未运行场景、外部 Agent / 超时 / 中断恢复是否验证，以及环境限制。</p><p>只有讲义变更时，标题应描述讲义更新，不能写成“本次实现全部运行模块”。旧讲义的“已通过”不能复制为你们本轮结论。</p></details>
+<h3>我的贡献与 AI 的帮助怎么写？</h3><p><strong>由本人填写：</strong>我读了什么、改了什么、亲手验证了什么、能独立讲哪段代码。两人分别填写姓名和实际完成内容。</p><p><strong>本次 AI 辅助：</strong>读取两份旧讲义与当前源码，重组零基础教学顺序，嵌入真实规则快照，制作演示和验证表。没有代替两位同学确认个人掌握度，也没有在本轮执行真实批次取消、预算和外部 Agent 测试。</p></section>
+<section id="sources"><span class="section-tag">阅读依据与本页检查</span><h2>讲义里的事实从哪里来</h2><p>源码核对日期：2026-11-21。以下路径相对于 <code>agent-eval-platform/</code>。转发单个 HTML 时，正文、源码快照、演示和导出仍可离线使用；原项目文件需回到项目中查阅。</p><ul class="source"><li>frontend/src/modules/runs/runStatus.ts：文案规则和参数类型。</li><li>frontend/src/components/team-c/RunStatusGuide.vue：props、computed 与实际模板。</li><li>frontend/src/App.vue：四字段绑定、openRun、cancelRun、轮询与权限。</li><li>backend/src/main/java/cn/agentlens/Worker.java：tick、execute、recover、finish。</li><li>backend/src/main/java/cn/agentlens/Platform.java：createRun、cancel；Api.java：真实详情及取消路由。</li><li>frontend/tests/run-status.spec.ts：单题样例、预算 / 重试 / 取消复现步骤。</li><li>frontend/playwright.config.ts、frontend/vite.config.ts、backend/src/main/resources/application.yml：测试与启动配置。</li><li>原 group-c-explainer.html、微信副本 group-c-explainer(1).html 与 group-c.html：旧讲解和历史记录；旧有“通过”未作为本轮实测结果。</li></ul><p id="delivery-verification" class="callout">本页交付检查（2026-11-21）：Edge 离线浏览器检查通过；9 个演示场景、24 / 24 项规则自检、表单边界、验证记录导出与打印展开检查通过。1440 / 768 / 390 / 320 像素宽度下无整页横向溢出，未发现脚本错误或外部网络请求。本轮未启动后端，未重跑真实批次、取消、预算和整组工程测试。</p><p class="source">演示取自 2026-11-21 的规则文件快照；后续项目规则变化时，请同步更新本页源码与演示。</p></section>
+<p class="footer">GROUP C · 先讲清，再实现；先看证据，再下结论。<br>教学版 / 单文件离线 HTML / 2026-11-21</p></main></div></div>
+<script>
+const ruleModule={exports:{}};
+(function(exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getRunStatusGuide = getRunStatusGuide;
+function describeStatus(input) {
+    // 终态先于取消标记：已经结束的批次不再显示“等待收尾”。
+    switch (input.status) {
+        case 'CANCELLED':
+            return {
+                title: '已取消',
+                description: '本批次已结束。取消不代表此前完成的调用结果被删除，请查看案例结果。',
+                level: 'neutral',
+            };
+        case 'COMPLETED_WITH_ERRORS':
+            return {
+                title: '已完成 · 含执行异常',
+                description: '本批次已结束，存在执行状态不是“调用成功”的案例，请查看具体执行状态和原因。这不等于全部业务失败。',
+                level: 'warning',
+            };
+        case 'COMPLETED':
+            return {
+                title: '已完成',
+                description: '本批次已结束，各案例的调用执行成功；回答是否符合要求，请查看业务判定。',
+                level: 'neutral',
+            };
+    }
+    if (input.status !== 'QUEUED' && input.status !== 'RUNNING') {
+        const status = typeof input.status === 'string' ? input.status.trim() : '';
+        return {
+            title: '状态暂无法识别',
+            description: status
+                ? `当前状态为“${status}”，暂无法解释其含义，请刷新后查看。`
+                : '当前未提供批次状态，请刷新后查看。',
+            level: 'warning',
+        };
+    }
+    if (input.cancelRequested === true) {
+        return {
+            title: '已请求取消 · 等待收尾',
+            description: '系统将停止为待执行案例发起新调用；已经开始的调用可能继续收尾，已完成结果会保留。请以批次最终状态为准。',
+            level: 'warning',
+        };
+    }
+    const cancellationNote = input.cancelRequested === false
+        ? ''
+        : ' 当前未提供有效的取消请求标记，无法确认是否已请求取消。';
+    return input.status === 'QUEUED'
+        ? {
+            title: '排队中',
+            description: '批次处于排队状态，等待后台调度处理。取消请求或请求预算用尽可能阻止调用。' + cancellationNote,
+            level: 'info',
+        }
+        : {
+            title: '运行中',
+            description: '批次正在处理，可能仍有待执行、调用中或等待重试的案例；运行中不等于业务通过。' + cancellationNote,
+            level: 'info',
+        };
+}
+function isRequestCount(value) {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+function describeBudget(input) {
+    const { requestCount, maxRequests, status } = input;
+    if (!isRequestCount(requestCount) || !isRequestCount(maxRequests) || maxRequests === 0) {
+        return {
+            title: '请求预算信息不完整',
+            description: '暂无法显示完整的请求预算使用情况。',
+            level: 'warning',
+        };
+    }
+    const exhausted = requestCount >= maxRequests;
+    // 只有确认仍在排队或运行时，才说明后续调用与收尾行为。
+    const pendingNote = exhausted && (status === 'QUEUED' || status === 'RUNNING')
+        ? ' 待执行案例不会再发起调用；已有调用可能仍在收尾。'
+        : '';
+    return {
+        title: exhausted ? '请求预算已用尽' : '请求预算',
+        description: `已使用 ${requestCount} / ${maxRequests} 次请求预算。重试也会消耗次数；这不是金额或案例完成进度。${pendingNote}`,
+        level: exhausted ? 'warning' : 'neutral',
+    };
+}
+/** 只解释批次字段；不推断单条调用状态或业务判定，不修改输入。 */
+function getRunStatusGuide(input = {}) {
+    return { ...describeStatus(input), budget: describeBudget(input) };
+}
+
+})(ruleModule.exports);
+const getRunStatusGuide=ruleModule.exports.getRunStatusGuide;
+const $=id=>document.getElementById(id);
+const base={status:'RUNNING',requestCount:2,maxRequests:5,cancelRequested:false};
+const scenes={queued:{...base,status:'QUEUED',requestCount:0},running:{...base},cancelling:{...base,cancelRequested:true},cancelled:{...base,status:'CANCELLED',cancelRequested:true},completed:{...base,status:'COMPLETED'},errors:{...base,status:'COMPLETED_WITH_ERRORS'},budget:{...base,requestCount:5},missing:{status:'RUNNING'},unknown:{...base,status:'FUTURE_STATUS',cancelRequested:true}};
+function inputFromForm(){const v={};if($('status').value!=='__missing')v.status=$('status').value;for(const [id,key] of [['count','requestCount'],['limit','maxRequests']]){const raw=$(id).value.trim();if(raw!=='')v[key]=Number(raw);}const c=$('cancel').value;if(c!=='missing')v.cancelRequested=c==='null'?null:c==='true';return v;}
+function render(){const input=inputFromForm();const out=getRunStatusGuide(input);$('lab-input').textContent=JSON.stringify(input,(k,v)=>typeof v==='number'&&!Number.isFinite(v)?String(v)+'（非法数字）':v,2);$('state-title').textContent=out.title;$('state-title').className='badge '+out.level;$('state-description').textContent=out.description;$('budget-title').textContent=out.budget.title;$('budget-description').textContent=out.budget.description;const terminal=['CANCELLED','COMPLETED','COMPLETED_WITH_ERRORS'].includes(input.status);const known=['QUEUED','RUNNING'].includes(input.status);$('rule-trace').textContent='判断路线：'+(terminal?'① 命中终态，直接使用最终状态。':!known?'② 未知 / 缺失状态，提示无法识别。':input.cancelRequested===true?'③ 活动状态 + true，等待收尾。':'④ 显示排队 / 运行；缺失取消标记时补充说明。')+' 预算独立判断。';}
+function setScene(key){const s=scenes[key];$('status').value=s.status??'__missing';$('count').value=s.requestCount??'';$('limit').value=s.maxRequests??'';$('cancel').value=s.cancelRequested===undefined?'missing':String(s.cancelRequested);document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===key)));render();}
+document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>setScene(b.dataset.scene)));
+['status','cancel','count','limit'].forEach(id=>$(id).addEventListener('input',()=>{document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed','false'));render();}));
+const tests=[
+['排队','排队中',()=>getRunStatusGuide(scenes.queued).title],['运行','运行中',()=>getRunStatusGuide(base).title],['已请求取消','已请求取消 · 等待收尾',()=>getRunStatusGuide(scenes.cancelling).title],['取消终态','已取消',()=>getRunStatusGuide(scenes.cancelled).title],['正常完成','已完成',()=>getRunStatusGuide(scenes.completed).title],['含异常完成','已完成 · 含执行异常',()=>getRunStatusGuide(scenes.errors).title],
+['完成 + true（防御输入）','已完成',()=>getRunStatusGuide({...base,status:'COMPLETED',cancelRequested:true}).title],['含异常完成 + true（防御输入）','已完成 · 含执行异常',()=>getRunStatusGuide({...base,status:'COMPLETED_WITH_ERRORS',cancelRequested:true}).title],['未知状态 + true','状态暂无法识别',()=>getRunStatusGuide(scenes.unknown).title],['缺少全部字段','状态暂无法识别',()=>getRunStatusGuide().title],
+['取消标记未传',true,()=>getRunStatusGuide({status:'RUNNING'}).description.includes('无法确认是否已请求取消')],['取消标记为 null',true,()=>getRunStatusGuide({...base,cancelRequested:null}).description.includes('无法确认是否已请求取消')],['0 次应保留',true,()=>getRunStatusGuide({...base,requestCount:0}).budget.description.includes('已使用 0 / 5')],['恰好等于上限','请求预算已用尽',()=>getRunStatusGuide(scenes.budget).budget.title],['超过上限（防御输入）','请求预算已用尽',()=>getRunStatusGuide({...base,requestCount:6}).budget.title],
+['上限为 0','请求预算信息不完整',()=>getRunStatusGuide({...base,maxRequests:0}).budget.title],['计数缺失','请求预算信息不完整',()=>getRunStatusGuide({status:'RUNNING',maxRequests:5}).budget.title],['计数为 null','请求预算信息不完整',()=>getRunStatusGuide({...base,requestCount:null}).budget.title],['负数','请求预算信息不完整',()=>getRunStatusGuide({...base,requestCount:-1}).budget.title],['小数','请求预算信息不完整',()=>getRunStatusGuide({...base,requestCount:0.5}).budget.title],['非数字','请求预算信息不完整',()=>getRunStatusGuide({...base,requestCount:NaN}).budget.title],
+['终态不提示仍在收尾',false,()=>getRunStatusGuide({...base,status:'COMPLETED',requestCount:5}).budget.description.includes('仍在收尾')],['不修改输入',true,()=>{const i=Object.freeze({...base});const before=JSON.stringify(i);getRunStatusGuide(i);return JSON.stringify(i)===before;}],['返回对象不共享',true,()=>{const a=getRunStatusGuide(base);a.budget.title='改动';return getRunStatusGuide(base).budget.title==='请求预算';}]
+];
+function runSuite(){const rows=[];$('suite-results').replaceChildren();for(const [name,expected,fn] of tests){let actual;try{actual=fn();}catch(e){actual='错误：'+e.message;}const passed=actual===expected;rows.push({name,expected,actual,passed});const tr=document.createElement('tr');for(const text of [name,String(expected),String(actual),passed?'通过':'失败']){const td=document.createElement('td');td.textContent=text;tr.append(td);}tr.lastChild.className=passed?'pass':'fail';$('suite-results').append(tr);}const count=rows.filter(r=>r.passed).length;$('suite-summary').textContent='本页模拟自检：'+count+' / '+rows.length+' 项通过。仅验证文案规则快照，不代表真实项目联调通过。';window.lastSuite=rows;return rows;}
+$('run-suite').addEventListener('click',runSuite);
+const records=[['正常','COMPLETED + SUCCEEDED，但业务未通过','真实项目 + 本地 MOCK'],['异常 / 预算','1 / 1；含执行异常；未调用原因为 REQUEST_BUDGET','真实项目 + 本地 MOCK'],['边界 / 展示','0 保留、缺失兜底、终态优先','本页模拟'],['取消 / 收尾','最终 CANCELLED；计数不再增加；已有结果保留','真实项目 + 本地 MOCK'],['页面接入','四字段对应正确，收到新值后说明更新','真实项目 + 本地 MOCK'],['类型检查','vue-tsc --noEmit 成功退出','本地工程检查']];
+function selectNode(values,label){const s=document.createElement('select');s.setAttribute('aria-label',label);for(const v of values){const o=document.createElement('option');o.value=v;o.textContent=v;s.append(o);}return s;}
+records.forEach(([name,expected,source],index)=>{const tr=document.createElement('tr');tr.dataset.record=String(index);const title=document.createElement('td');const strong=document.createElement('strong');strong.textContent=name;const p=document.createElement('p');p.className='small';p.textContent=expected;title.append(strong,p);tr.append(title);const controls=[selectNode(['未运行','已运行','仅阅读推断'],name+'执行情况'),selectNode([source,...['本页模拟','模拟接口响应','真实项目 + 本地 MOCK','本地工程检查','源码阅读'].filter(x=>x!==source)],name+'证据来源'),selectNode(['待判断','通过','失败','未观察到'],name+'结论')];controls.forEach(s=>{const td=document.createElement('td');td.append(s);tr.append(td);});const td=document.createElement('td');const area=document.createElement('textarea');area.setAttribute('aria-label',name+'实际结果与证据');area.placeholder='填写实际字段、批次ID、观察到的文字、截图/日志路径；没做就保留未运行。';td.append(area);tr.append(td);$('record-rows').append(tr);});
+function exportRecord(){const list=[];for(const tr of $('record-rows').rows){const [execution,source,result]=[...tr.querySelectorAll('select')].map(x=>x.value);const note=tr.querySelector('textarea').value.trim();const spec=records[Number(tr.dataset.record)];if((result==='通过'||result==='失败')&&(execution!=='已运行'||!note)){$('export-message').textContent='请补全“'+spec[0]+'”：通过 / 失败必须对应已运行，并填写实际结果与证据；否则保留待判断。';return;}list.push({spec,execution,source,result,note});}const lines=['# Group C 验证记录','','记录人：'+($('rec-author').value.trim()||'未填写'),'环境与版本：'+($('rec-env').value.trim()||'未填写'),'导出时间：'+new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'（北京时间）','','说明：执行情况和结果由记录人填写；本页自检不自动计为真实项目通过。',''];for(const r of list){lines.push('## '+r.spec[0],'','预期：'+r.spec[1],'执行情况：'+r.execution,'证据来源：'+r.source,'结论：'+r.result,'实际结果与证据：'+(r.note||'未填写'),'');}lines.push('## diff 与交付自查','');document.querySelectorAll('.checklist input').forEach(c=>lines.push('- ['+(c.checked?'x':' ')+'] '+c.parentElement.textContent.trim()));lines.push('','## 本页模拟规则自检','',window.lastSuite?window.lastSuite.filter(r=>r.passed).length+' / '+window.lastSuite.length+' 项通过；这是离线快照规则检查。':'未运行','','真实后端、外部 Agent、超时和中断恢复：仅以本人实际证据为准。');const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/markdown;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Group-C-验证记录.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$('export-message').textContent='已发起下载，请确认浏览器已保存 Group-C-验证记录.md；本页填写内容仍不会自动持久保存。';}
+$('export-record').addEventListener('click',exportRecord);$('print-page').addEventListener('click',()=>window.print());
+let printStates=[];window.addEventListener('beforeprint',()=>{printStates=[...document.querySelectorAll('details')].map(d=>[d,d.open]);printStates.forEach(([d])=>d.open=true);});window.addEventListener('afterprint',()=>printStates.forEach(([d,open])=>d.open=open));
+setScene('running');
+</script></body></html>
+

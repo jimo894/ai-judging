@@ -14,22 +14,67 @@ import static cn.agentlens.Json.*;
 @RequestMapping("/api/v1")
 public class Api {
     private final Platform p;private final ReportService reports;private final AgentClient client;private int port;
-    public Api(Platform p,ReportService reports,AgentClient client){this.p=p;this.reports=reports;this.client=client;}
+    private final Accounts accounts;
+    public Api(Platform p,ReportService reports,AgentClient client,Accounts accounts){this.p=p;this.reports=reports;this.client=client;this.accounts=accounts;}
     @EventListener public void server(WebServerInitializedEvent event){port=event.getWebServer().getPort();}
     @GetMapping("/health")ObjectNode health(){return obj("status","UP","version","0.1.0");}
-    @GetMapping("/me")ObjectNode me(Authentication a){return obj("username",a.getName(),"projects",p.projects(a));}
+    @GetMapping("/me")ObjectNode me(Authentication a){return obj("username",a.getName(),"system_role",accounts.get(a.getName()).path("system_role"),"projects",p.projects(a));}
     @GetMapping("/projects")List<ObjectNode> projects(Authentication a){return p.projects(a);}
     @PostMapping("/projects")ObjectNode project(@RequestBody JsonNode b,Authentication a){return p.createProject(b,a);}
     @PostMapping("/projects/{id}/members")ObjectNode member(@PathVariable String id,@RequestBody JsonNode b,Authentication a){return p.member(id,b,a);}
+    @DeleteMapping("/projects/{id}/members/{username}")ObjectNode removeMember(@PathVariable String id,@PathVariable String username,Authentication a){return p.removeMember(id,username,a);}
     @GetMapping("/datasets")List<ObjectNode> datasets(@RequestParam String project_id,Authentication a){p.project(project_id,a);return p.store.list("dataset",project_id);}
     @PostMapping("/datasets/import")ObjectNode importData(@RequestBody JsonNode b,Authentication a){return p.importDataset(b,a);}
     @PostMapping("/datasets/{id}/publish")ObjectNode publish(@PathVariable String id,Authentication a){return p.publish(id,a);}
+    @PutMapping("/datasets/{id}/cases")ObjectNode saveCases(@PathVariable String id,@RequestBody JsonNode b,Authentication a){return p.saveDatasetCases(id,b,a);}
+    @PostMapping("/datasets/{id}/fork")ObjectNode forkDataset(@PathVariable String id,Authentication a){return p.forkDataset(id,a);}
     @GetMapping("/agents")List<ObjectNode> agents(@RequestParam String project_id,Authentication a){p.project(project_id,a);return p.store.list("agent",project_id);}
     @PostMapping("/agents")ObjectNode agent(@RequestBody JsonNode b,Authentication a){return p.createAgent(b,a);}
-    @PostMapping("/agents/{id}/test")ObjectNode test(@PathVariable String id,Authentication a)throws Exception{
-        ObjectNode agent=p.access(id,"agent",a,"ADMIN","DEVELOPER");long start=System.nanoTime();
-        try{ObjectNode response=client.call(agent,obj("case_id","connection-test","input","连接测试","reference","模拟连接测试成功"),Json.id("test"),port);return obj("ok",true,"duration_ms",(System.nanoTime()-start)/1e6,"has_trace",!response.path("trace").isEmpty(),"has_usage",response.path("usage").isObject(),"source",str(response,"source"));}
-        catch(Exception e){throw new ApiError(422,"CONNECTION_FAILED","连接失败：请检查接口允许列表、密钥、超时及返回协议");}
+    @GetMapping("/agents/{id}/health")
+    ObjectNode agentHealth(@PathVariable String id, Authentication a) throws InterruptedException {
+        var agent = p.access(id, "agent", a, "ADMIN", "DEVELOPER");
+        check(LocalQwen.isLocal(agent), 400, "ADAPTER", "仅本地千问支持独立健康检查");
+        try {
+            client.localHealth();
+            return obj("ok", true, "status", "READY", "generated", false);
+        } catch (AgentClient.CallFailure e) {
+            throw new ApiError(422, e.code, AgentClient.advice(e.code));
+        }
+    }
+
+    @PostMapping("/agents/{id}/test")
+    ResponseEntity<ObjectNode> test(@PathVariable String id, @RequestBody(required=false) JsonNode body, Authentication a) {
+        var agent = p.access(id, "agent", a, "ADMIN", "DEVELOPER");
+        if (body != null) check(body.isObject() && body.size() == 1 && body.path("input").isTextual()
+                && !str(body, "input").isBlank() && str(body, "input").length() <= 10000,
+            400, "VALIDATION", "请提供一条 1 至 10000 字的问题");
+        var input = obj("case_id", "connection-test", "input", body == null ? "连接测试" : str(body, "input"));
+        if ("MOCK".equals(str(agent, "adapter"))) input.put("reference", "模拟连接测试成功");
+        var record = obj("id", Json.id("test"), "purpose", "CONNECTION_TEST", "agent_id", id,
+            "created_by", a.getName(), "source", AgentClient.source(agent), "started_at", now());
+        if (LocalQwen.isLocal(agent)) record.set("requested_model", agent.get("model"));
+        long start = System.nanoTime();
+        ObjectNode response = null;
+        String error = null;
+        try {
+            response = client.call(agent, input, str(record, "id"), port);
+            AgentUsage.attach(record, response);
+            record.put("has_trace", !response.path("trace").isEmpty()).put("has_usage", response.path("usage").isObject());
+        } catch (AgentClient.CallFailure e) {
+            error = e.code;
+            AgentUsage.attach(record, e.metadata);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            error = "INTERRUPTED";
+        } catch (Exception e) { error = "CONNECTION_OR_PROTOCOL_ERROR"; }
+        record.put("duration_ms", (System.nanoTime() - start) / 1e6).put("ok", error == null);
+        if (error != null) record.put("error_code", error);
+        // Keep only isolated test metadata. No trial text, score, run or retest is persisted.
+        p.store.insert("agent_test", str(agent, "project_id"), record);
+        var result = record.deepCopy().put("request_id", str(record, "id"));
+        if (error != null) return ResponseEntity.unprocessableEntity().body(result
+            .put("code", "CONNECTION_FAILED").put("message", AgentClient.advice(error)));
+        return ResponseEntity.ok(result.put("output", str(response, "output")));
     }
     @GetMapping("/runs")List<ObjectNode> runs(@RequestParam String project_id,Authentication a){return p.runs(project_id,a);}
     @PostMapping("/runs")ResponseEntity<ObjectNode> run(@RequestBody JsonNode b,@RequestHeader(value="Idempotency-Key",required=false)String key,Authentication a){return ResponseEntity.accepted().body(p.createRun(b,key,a));}

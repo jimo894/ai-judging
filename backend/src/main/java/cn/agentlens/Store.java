@@ -19,6 +19,12 @@ public class Store {
         ObjectNode n=find(id).orElseThrow(()->new ApiError(404,"NOT_FOUND","记录不存在"));
         check(str(n,"kind").equals(kind),404,"NOT_FOUND","记录不存在"); return n;
     }
+    /** Lock a stable parent row for the duration of the caller's transaction, without editing it. */
+    public ObjectNode getForUpdate(String id, String kind) {
+        return jdbc.query("SELECT body FROM documents WHERE id=? AND kind=? FOR UPDATE",
+            (rs, i) -> (ObjectNode) parse(rs.getString(1)), id, kind).stream().findFirst()
+            .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "记录不存在"));
+    }
     public List<ObjectNode> list(String kind,String project) {
         return jdbc.query("SELECT body FROM documents WHERE kind=? AND project_id=? ORDER BY created_at,id",(rs,i)->(ObjectNode)parse(rs.getString(1)),kind,project);
     }

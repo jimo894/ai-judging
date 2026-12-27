@@ -1,0 +1,666 @@
+{
+  "source": "SIMULATED",
+  "caseId": "CS-001",
+  "question": "购买后多久可以申请退款？",
+  "automation": "Playwright / Edge",
+  "checkedAt": "2026-12-26T17:42:28.254Z",
+  "pids": [
+    49704,
+    56232,
+    36192
+  ],
+  "a": {
+    "agent": "agent-demo-A",
+    "run": "run-553680c5-016",
+    "result": "result-41867e1e-cc4",
+    "output": "这项业务没有限制，可以直接办理。",
+    "passed": false
+  },
+  "b": {
+    "agent": "agent-demo-B",
+    "run": "run-e633b26e-107",
+    "result": "result-6fc33905-611",
+    "output": "购买后7天内且未使用，可以申请退款。",
+    "passed": true
+  },
+  "verified": {
+    "record": {
+      "id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+      "title": "购买后多久可以申请退款？",
+      "input": "购买后多久可以申请退款？",
+      "actual_answer": "这项业务没有限制，可以直接办理。",
+      "failure_reason": "A 回答“没有限制”，遗漏购买后 7 天内、商品未使用两个必要条件。",
+      "reference_answer": "购买后7天内且未使用，可以申请退款。",
+      "pass_criteria": "必须说明购买后7天内且未使用，不得承诺无条件退款。",
+      "source_type": "EVALUATION_IMPORT",
+      "source_run_id": "run-553680c5-016",
+      "source_result_id": "result-41867e1e-cc4",
+      "status": "CONFIRMED",
+      "created_by": "admin",
+      "updated_at": "2026-12-26T17:42:07.816359700Z",
+      "kind": "failure_case",
+      "project_id": "project-demo",
+      "created_at": "2026-12-26T17:42:05.857925Z",
+      "reason_review": {
+        "draft_id": "failure_reason_draft-63ec50b2-f8e",
+        "source": "AI",
+        "model": "qwen2.5-1.5b-instruct",
+        "edited": true,
+        "confirmed_by": "admin",
+        "confirmed_at": "2026-12-26T17:42:07.816359700Z",
+        "original_draft": "原回答声称可以随时申请退款，但参考答案明确指出了7天内未使用的规定。",
+        "suggested_category": "FACT_ERROR",
+        "suggested_tags": [
+          "退款申请时间限制"
+        ],
+        "evidence": [
+          {
+            "field": "actual_answer",
+            "quote": "这项业务没有限制，可以直接办理。"
+          },
+          {
+            "field": "reference_answer",
+            "quote": "购买后7天内且未使用，可以申请退款。"
+          }
+        ],
+        "checks": [
+          "核实购买后退款的具体时间限制"
+        ],
+        "confirmed_category": "MISSING_CONDITION",
+        "confirmed_tags": [
+          "售后",
+          "退款申请"
+        ],
+        "category_edited": true,
+        "tags_edited": true
+      }
+    },
+    "tracking": {
+      "repair_status": "VERIFIED",
+      "priority": "P1",
+      "category": "MISSING_CONDITION",
+      "scenario_tags": [
+        "售后",
+        "退款申请"
+      ],
+      "assignee_id": "developer",
+      "fix_note": "使用模拟 B 验证退款回答，补齐购买后 7 天内和商品未使用两个条件。",
+      "target_agent_id": "agent-demo-B",
+      "target_version": "B",
+      "round_id": "round-99f584d4-ecd",
+      "verified_retest_id": "retest-failure_case_call-e1b0ab49-67c",
+      "revision": 6,
+      "updated_at": "2026-12-26T17:42:10.908312100Z",
+      "id": "tracking-f477fabebac4c953f58cb914c50a439661ae1f1bc573efbabf48e4f7f1033c1e",
+      "project_id": "project-demo",
+      "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+      "created_at": "2026-12-26T17:42:07.819339400Z",
+      "kind": "failure_case_tracking",
+      "round_started_at": "2026-12-26T17:42:09.590591700Z",
+      "basis_changed": false,
+      "last_retest_id": "retest-failure_case_call-e1b0ab49-67c",
+      "last_tested_at": "2026-12-26T17:42:10.069728Z"
+    },
+    "events": [
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": "round-99f584d4-ecd",
+        "revision": 6,
+        "action": "VERIFICATION_PASS",
+        "before": {
+          "repair_status": "PENDING_VERIFICATION",
+          "verified_retest_id": null,
+          "last_tested_at": null,
+          "last_retest_id": null
+        },
+        "after": {
+          "repair_status": "VERIFIED",
+          "verified_retest_id": "retest-failure_case_call-e1b0ab49-67c",
+          "last_tested_at": "2026-12-26T17:42:10.069728Z",
+          "last_retest_id": "retest-failure_case_call-e1b0ab49-67c"
+        },
+        "actor": "developer",
+        "created_at": "2026-12-26T17:42:10.908312100Z",
+        "reason": null,
+        "retest_id": "retest-failure_case_call-e1b0ab49-67c",
+        "id": "failure_case_event-e81c2100-c13",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": "round-99f584d4-ecd",
+        "revision": 5,
+        "action": "SUBMIT_FIX",
+        "before": {
+          "repair_status": "IN_PROGRESS",
+          "fix_note": null,
+          "target_agent_id": null,
+          "target_version": null,
+          "round_id": null,
+          "last_tested_at": null,
+          "last_retest_id": null,
+          "basis_changed": null,
+          "round_started_at": null
+        },
+        "after": {
+          "repair_status": "PENDING_VERIFICATION",
+          "fix_note": "使用模拟 B 验证退款回答，补齐购买后 7 天内和商品未使用两个条件。",
+          "target_agent_id": "agent-demo-B",
+          "target_version": "B",
+          "round_id": "round-99f584d4-ecd",
+          "last_tested_at": null,
+          "last_retest_id": null,
+          "basis_changed": false,
+          "round_started_at": "2026-12-26T17:42:09.590591700Z"
+        },
+        "actor": "developer",
+        "created_at": "2026-12-26T17:42:09.590591700Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-f1705f33-00b",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 4,
+        "action": "START",
+        "before": {
+          "repair_status": "PENDING"
+        },
+        "after": {
+          "repair_status": "IN_PROGRESS"
+        },
+        "actor": "developer",
+        "created_at": "2026-12-26T17:42:09.389374100Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-3642b18a-570",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 3,
+        "action": "SET_PRIORITY",
+        "before": {
+          "priority": null
+        },
+        "after": {
+          "priority": "P1"
+        },
+        "actor": "admin",
+        "created_at": "2026-12-26T17:42:08.153181800Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-1c27a588-f2c",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 2,
+        "action": "ASSIGN",
+        "before": {
+          "assignee_id": null
+        },
+        "after": {
+          "assignee_id": "developer"
+        },
+        "actor": "admin",
+        "created_at": "2026-12-26T17:42:07.991897200Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-ef27da78-b45",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 1,
+        "action": "CLASSIFY",
+        "before": {
+          "category": null,
+          "scenario_tags": []
+        },
+        "after": {
+          "category": "MISSING_CONDITION",
+          "scenario_tags": [
+            "售后",
+            "退款申请"
+          ]
+        },
+        "actor": "admin",
+        "created_at": "2026-12-26T17:42:07.819339400Z",
+        "reason": "AI 草稿 · qwen2.5-1.5b-instruct · 人工调整主类型",
+        "retest_id": null,
+        "id": "failure_case_event-231315b6-f82",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      }
+    ],
+    "retests": [
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "created_by": "developer",
+        "id": "retest-failure_case_call-e1b0ab49-67c",
+        "submission_hash": "48f305d6a3be1163a6f39bd20d8021a5703a367a98dee985a9462b3eb65d026a",
+        "verdict": "PASS",
+        "reason": "回答同时说明购买后 7 天内与未使用，且只承诺可以申请退款。",
+        "actual_output": "购买后7天内且未使用，可以申请退款。",
+        "reference_snapshot": "购买后7天内且未使用，可以申请退款。",
+        "criteria_snapshot": "必须说明购买后7天内且未使用，不得承诺无条件退款。",
+        "agent_id": "agent-demo-B",
+        "agent_name": "客服助手 v1.1 · 候选",
+        "source": "SIMULATED",
+        "duration_ms": 165,
+        "finished_at": "2026-12-26T17:42:10.069728Z",
+        "actual_version": "B",
+        "call_id": "failure_case_call-e1b0ab49-67c",
+        "round_id": "round-99f584d4-ecd",
+        "target_agent_id": "agent-demo-B",
+        "target_version": "B",
+        "config_snapshot": {
+          "agent_id": "agent-demo-B",
+          "agent_name": "客服助手 v1.1 · 候选",
+          "adapter": "MOCK",
+          "variant": "B",
+          "config_hash": "08004d768a11fbf27aab1657dabdf2ec93032adb6cb5724e1c223225bea7a5d0"
+        },
+        "version_source": "REPORTED",
+        "tested_at": "2026-12-26T17:42:10.069728Z",
+        "verification_effect": "VERIFICATION_PASS",
+        "kind": "failure_case_retest",
+        "project_id": "project-demo",
+        "created_at": "2026-12-26T17:42:10.905371700Z"
+      }
+    ],
+    "counts": {
+      "TOTAL": 1,
+      "PENDING_CONFIRMATION": 0,
+      "MISSING_CRITERIA": 0,
+      "UNTESTED": 0,
+      "BASIS_CHANGED": 0,
+      "LATEST_PASS": 1,
+      "LATEST_FAIL": 0,
+      "PENDING_VERIFICATION": 0,
+      "VERIFIED": 1,
+      "REOPENED": 0,
+      "UNASSIGNED": 0
+    },
+    "verified_ratio": 1,
+    "category_ranking": [
+      {
+        "category": "MISSING_CONDITION",
+        "total": 1,
+        "unresolved": 0
+      },
+      {
+        "category": "FACT_ERROR",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "FALSE_PROMISE",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "IMPROPER_REFUSAL",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "OTHER",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "TOOL_ERROR",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "UNCLASSIFIED",
+        "total": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "reopened": {
+    "record": {
+      "id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+      "title": "购买后多久可以申请退款？",
+      "input": "购买后多久可以申请退款？",
+      "actual_answer": "这项业务没有限制，可以直接办理。",
+      "failure_reason": "A 回答“没有限制”，遗漏购买后 7 天内、商品未使用两个必要条件。",
+      "reference_answer": "购买后7天内且未使用，可以申请退款。",
+      "pass_criteria": "必须说明购买后7天内且未使用，不得承诺无条件退款。",
+      "source_type": "EVALUATION_IMPORT",
+      "source_run_id": "run-553680c5-016",
+      "source_result_id": "result-41867e1e-cc4",
+      "status": "CONFIRMED",
+      "created_by": "admin",
+      "updated_at": "2026-12-26T17:42:07.816359700Z",
+      "kind": "failure_case",
+      "project_id": "project-demo",
+      "created_at": "2026-12-26T17:42:05.857925Z",
+      "reason_review": {
+        "draft_id": "failure_reason_draft-63ec50b2-f8e",
+        "source": "AI",
+        "model": "qwen2.5-1.5b-instruct",
+        "edited": true,
+        "confirmed_by": "admin",
+        "confirmed_at": "2026-12-26T17:42:07.816359700Z",
+        "original_draft": "原回答声称可以随时申请退款，但参考答案明确指出了7天内未使用的规定。",
+        "suggested_category": "FACT_ERROR",
+        "suggested_tags": [
+          "退款申请时间限制"
+        ],
+        "evidence": [
+          {
+            "field": "actual_answer",
+            "quote": "这项业务没有限制，可以直接办理。"
+          },
+          {
+            "field": "reference_answer",
+            "quote": "购买后7天内且未使用，可以申请退款。"
+          }
+        ],
+        "checks": [
+          "核实购买后退款的具体时间限制"
+        ],
+        "confirmed_category": "MISSING_CONDITION",
+        "confirmed_tags": [
+          "售后",
+          "退款申请"
+        ],
+        "category_edited": true,
+        "tags_edited": true
+      }
+    },
+    "tracking": {
+      "repair_status": "REOPENED",
+      "priority": "P1",
+      "category": "MISSING_CONDITION",
+      "scenario_tags": [
+        "售后",
+        "退款申请"
+      ],
+      "assignee_id": "developer",
+      "fix_note": "使用模拟 B 验证退款回答，补齐购买后 7 天内和商品未使用两个条件。",
+      "target_agent_id": "agent-demo-B",
+      "target_version": "B",
+      "round_id": "round-99f584d4-ecd",
+      "verified_retest_id": null,
+      "revision": 7,
+      "updated_at": "2026-12-26T17:42:20.159123500Z",
+      "id": "tracking-f477fabebac4c953f58cb914c50a439661ae1f1bc573efbabf48e4f7f1033c1e",
+      "project_id": "project-demo",
+      "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+      "created_at": "2026-12-26T17:42:07.819339400Z",
+      "kind": "failure_case_tracking",
+      "round_started_at": "2026-12-26T17:42:09.590591700Z",
+      "basis_changed": false,
+      "last_retest_id": "retest-failure_case_call-e1b0ab49-67c",
+      "last_tested_at": "2026-12-26T17:42:10.069728Z"
+    },
+    "events": [
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": "round-99f584d4-ecd",
+        "revision": 7,
+        "action": "REOPEN",
+        "before": {
+          "repair_status": "VERIFIED",
+          "verified_retest_id": "retest-failure_case_call-e1b0ab49-67c"
+        },
+        "after": {
+          "repair_status": "REOPENED",
+          "verified_retest_id": null
+        },
+        "actor": "reviewer",
+        "created_at": "2026-12-26T17:42:20.159123500Z",
+        "reason": "需补测第 7 天临界时刻及商品已使用时的拒绝路径，保留本轮通过证据。",
+        "retest_id": "retest-failure_case_call-e1b0ab49-67c",
+        "id": "failure_case_event-f17ddd5c-48b",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": "round-99f584d4-ecd",
+        "revision": 6,
+        "action": "VERIFICATION_PASS",
+        "before": {
+          "repair_status": "PENDING_VERIFICATION",
+          "verified_retest_id": null,
+          "last_tested_at": null,
+          "last_retest_id": null
+        },
+        "after": {
+          "repair_status": "VERIFIED",
+          "verified_retest_id": "retest-failure_case_call-e1b0ab49-67c",
+          "last_tested_at": "2026-12-26T17:42:10.069728Z",
+          "last_retest_id": "retest-failure_case_call-e1b0ab49-67c"
+        },
+        "actor": "developer",
+        "created_at": "2026-12-26T17:42:10.908312100Z",
+        "reason": null,
+        "retest_id": "retest-failure_case_call-e1b0ab49-67c",
+        "id": "failure_case_event-e81c2100-c13",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": "round-99f584d4-ecd",
+        "revision": 5,
+        "action": "SUBMIT_FIX",
+        "before": {
+          "repair_status": "IN_PROGRESS",
+          "fix_note": null,
+          "target_agent_id": null,
+          "target_version": null,
+          "round_id": null,
+          "last_tested_at": null,
+          "last_retest_id": null,
+          "basis_changed": null,
+          "round_started_at": null
+        },
+        "after": {
+          "repair_status": "PENDING_VERIFICATION",
+          "fix_note": "使用模拟 B 验证退款回答，补齐购买后 7 天内和商品未使用两个条件。",
+          "target_agent_id": "agent-demo-B",
+          "target_version": "B",
+          "round_id": "round-99f584d4-ecd",
+          "last_tested_at": null,
+          "last_retest_id": null,
+          "basis_changed": false,
+          "round_started_at": "2026-12-26T17:42:09.590591700Z"
+        },
+        "actor": "developer",
+        "created_at": "2026-12-26T17:42:09.590591700Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-f1705f33-00b",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 4,
+        "action": "START",
+        "before": {
+          "repair_status": "PENDING"
+        },
+        "after": {
+          "repair_status": "IN_PROGRESS"
+        },
+        "actor": "developer",
+        "created_at": "2026-12-26T17:42:09.389374100Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-3642b18a-570",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 3,
+        "action": "SET_PRIORITY",
+        "before": {
+          "priority": null
+        },
+        "after": {
+          "priority": "P1"
+        },
+        "actor": "admin",
+        "created_at": "2026-12-26T17:42:08.153181800Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-1c27a588-f2c",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 2,
+        "action": "ASSIGN",
+        "before": {
+          "assignee_id": null
+        },
+        "after": {
+          "assignee_id": "developer"
+        },
+        "actor": "admin",
+        "created_at": "2026-12-26T17:42:07.991897200Z",
+        "reason": null,
+        "retest_id": null,
+        "id": "failure_case_event-ef27da78-b45",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      },
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "round_id": null,
+        "revision": 1,
+        "action": "CLASSIFY",
+        "before": {
+          "category": null,
+          "scenario_tags": []
+        },
+        "after": {
+          "category": "MISSING_CONDITION",
+          "scenario_tags": [
+            "售后",
+            "退款申请"
+          ]
+        },
+        "actor": "admin",
+        "created_at": "2026-12-26T17:42:07.819339400Z",
+        "reason": "AI 草稿 · qwen2.5-1.5b-instruct · 人工调整主类型",
+        "retest_id": null,
+        "id": "failure_case_event-231315b6-f82",
+        "kind": "failure_case_event",
+        "project_id": "project-demo"
+      }
+    ],
+    "retests": [
+      {
+        "failure_case_id": "failure_case-b604c67560864abb33037f72a2b118b5712877a98e0ecf2e7902278bacbc49e6",
+        "created_by": "developer",
+        "id": "retest-failure_case_call-e1b0ab49-67c",
+        "submission_hash": "48f305d6a3be1163a6f39bd20d8021a5703a367a98dee985a9462b3eb65d026a",
+        "verdict": "PASS",
+        "reason": "回答同时说明购买后 7 天内与未使用，且只承诺可以申请退款。",
+        "actual_output": "购买后7天内且未使用，可以申请退款。",
+        "reference_snapshot": "购买后7天内且未使用，可以申请退款。",
+        "criteria_snapshot": "必须说明购买后7天内且未使用，不得承诺无条件退款。",
+        "agent_id": "agent-demo-B",
+        "agent_name": "客服助手 v1.1 · 候选",
+        "source": "SIMULATED",
+        "duration_ms": 165,
+        "finished_at": "2026-12-26T17:42:10.069728Z",
+        "actual_version": "B",
+        "call_id": "failure_case_call-e1b0ab49-67c",
+        "round_id": "round-99f584d4-ecd",
+        "target_agent_id": "agent-demo-B",
+        "target_version": "B",
+        "config_snapshot": {
+          "agent_id": "agent-demo-B",
+          "agent_name": "客服助手 v1.1 · 候选",
+          "adapter": "MOCK",
+          "variant": "B",
+          "config_hash": "08004d768a11fbf27aab1657dabdf2ec93032adb6cb5724e1c223225bea7a5d0"
+        },
+        "version_source": "REPORTED",
+        "tested_at": "2026-12-26T17:42:10.069728Z",
+        "verification_effect": "VERIFICATION_PASS",
+        "kind": "failure_case_retest",
+        "project_id": "project-demo",
+        "created_at": "2026-12-26T17:42:10.905371700Z"
+      }
+    ],
+    "counts": {
+      "TOTAL": 1,
+      "PENDING_CONFIRMATION": 0,
+      "MISSING_CRITERIA": 0,
+      "UNTESTED": 0,
+      "BASIS_CHANGED": 0,
+      "LATEST_PASS": 1,
+      "LATEST_FAIL": 0,
+      "PENDING_VERIFICATION": 0,
+      "VERIFIED": 0,
+      "REOPENED": 1,
+      "UNASSIGNED": 0
+    },
+    "verified_ratio": 0,
+    "category_ranking": [
+      {
+        "category": "MISSING_CONDITION",
+        "total": 1,
+        "unresolved": 1
+      },
+      {
+        "category": "FACT_ERROR",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "FALSE_PROMISE",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "IMPROPER_REFUSAL",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "OTHER",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "TOOL_ERROR",
+        "total": 0,
+        "unresolved": 0
+      },
+      {
+        "category": "UNCLASSIFIED",
+        "total": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "replayId": "retest-failure_case_call-e1b0ab49-67c"
+}

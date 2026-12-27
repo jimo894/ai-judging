@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-15",
+  "browserTests": 3,
+  "database": "jdbc:h2:file:D:/国创赛竞赛材料/agent-eval-platform/.tools/failure-cases-acceptance-1797344391919/database;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0",
+  "caseId": "failure_case-c44b233c-3b0",
+  "sql": "id        : failure_case-c44b233c-3b0\nkind      : failure_case\nproject_id: project-demo\nbody      : {\"title\":\"人工录入失败案例-1797344407149\",\"input\":\"收到商品10天还能退货吗？\\n商品已经使用。\",\"actual_answer\":\"  收到商品30天内均可退货。\\n<script>无需其他条件</script>  \",\"failure_reason\":null,\"source_type\":\"MANUAL\",\"reference_answer\":\"人工确认：此示例订单不符合退货条件。\",\"status\":\"CONFIRMED\",\"created_by\":\"admin\",\"updated_at\":\"2026-12-15T14:20:08.522862900Z\",\"id\":\"failure_case-c44b233c-3b0\",\"kind\":\"failure_case\",\"project_id\":\"project-demo\",\"created_at\":\"2026-12-15T14:20:08.149943200Z\"}\r\n(1 row, 28 ms)\r\n",
+  "beforeRestart": {
+    "title": "人工录入失败案例-1797344407149",
+    "input": "收到商品10天还能退货吗？\n商品已经使用。",
+    "actual_answer": "  收到商品30天内均可退货。\n<script>无需其他条件</script>  ",
+    "failure_reason": null,
+    "source_type": "MANUAL",
+    "reference_answer": "人工确认：此示例订单不符合退货条件。",
+    "status": "CONFIRMED",
+    "created_by": "admin",
+    "updated_at": "2026-12-15T14:20:08.522862900Z",
+    "id": "failure_case-c44b233c-3b0",
+    "kind": "failure_case",
+    "project_id": "project-demo",
+    "created_at": "2026-12-15T14:20:08.149943200Z"
+  },
+  "afterRestart": {
+    "title": "人工录入失败案例-1797344407149",
+    "input": "收到商品10天还能退货吗？\n商品已经使用。",
+    "actual_answer": "  收到商品30天内均可退货。\n<script>无需其他条件</script>  ",
+    "failure_reason": null,
+    "source_type": "MANUAL",
+    "reference_answer": "人工确认：此示例订单不符合退货条件。",
+    "status": "CONFIRMED",
+    "created_by": "admin",
+    "updated_at": "2026-12-15T14:20:08.522862900Z",
+    "id": "failure_case-c44b233c-3b0",
+    "kind": "failure_case",
+    "project_id": "project-demo",
+    "created_at": "2026-12-15T14:20:08.149943200Z"
+  },
+  "restartPersistence": true
+}

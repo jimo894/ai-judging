@@ -1,0 +1,329 @@
+{
+  "date": "2026-11-16",
+  "scope": "Group C P0 run status guide",
+  "environment": {
+    "frontend": "Vue/Vite at 127.0.0.1:15176",
+    "backend": "Spring Boot at 127.0.0.1:18084",
+    "database": "jdbc:h2:mem:runstatusacceptance;MODE=MySQL;DB_CLOSE_DELAY=-1",
+    "agent": "local MOCK, delay 600 ms",
+    "normalDatabaseUsed": false,
+    "directDatabaseStateChanges": false
+  },
+  "validation": {
+    "vueTypeCheck": "passed",
+    "backendOfflineCompile": "passed; classes up to date",
+    "dedicatedTests": {
+      "total": 5,
+      "passed": 5,
+      "execution": "first run: 4 passed; new script API paths/parameters corrected; targeted A/B rerun: 1 passed",
+      "fullBackendTestSuiteRun": false,
+      "fullExistingBrowserSuiteRun": false
+    },
+    "pure": {
+      "terminalCombinations": 9,
+      "invalidCountCases": 5,
+      "inputOwnership": "passed",
+      "independentReturnObjects": "passed"
+    },
+    "display": {
+      "status": "passed",
+      "scenarios": [
+        {
+          "label": "queued",
+          "input": {
+            "status": "QUEUED",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "排队中",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "running",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "运行中",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "completed",
+          "input": {
+            "status": "COMPLETED",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "已完成",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "errors",
+          "input": {
+            "status": "COMPLETED_WITH_ERRORS",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "已完成 · 含执行异常",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "cancel-request",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": true
+          },
+          "title": "已请求取消 · 等待收尾",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "cancelled",
+          "input": {
+            "status": "CANCELLED",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": true
+          },
+          "title": "已取消",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "terminal-priority",
+          "input": {
+            "status": "COMPLETED",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": true
+          },
+          "title": "已完成",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "zero",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 0,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "运行中",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "limit",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 5,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "运行中",
+          "budget": "请求预算已用尽",
+          "result": "passed"
+        },
+        {
+          "label": "over-limit-display-only",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 6,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "运行中",
+          "budget": "请求预算已用尽",
+          "result": "passed"
+        },
+        {
+          "label": "terminal-limit",
+          "input": {
+            "status": "COMPLETED",
+            "requestCount": 5,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "已完成",
+          "budget": "请求预算已用尽",
+          "result": "passed"
+        },
+        {
+          "label": "unknown",
+          "input": {
+            "status": "NEW_STATUS",
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": true
+          },
+          "title": "状态暂无法识别",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "missing-status",
+          "input": {
+            "requestCount": 2,
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "状态暂无法识别",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "missing-cancel",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 2,
+            "maxRequests": 5
+          },
+          "title": "运行中",
+          "budget": "请求预算",
+          "result": "passed"
+        },
+        {
+          "label": "missing-count",
+          "input": {
+            "status": "RUNNING",
+            "maxRequests": 5,
+            "cancelRequested": false
+          },
+          "title": "运行中",
+          "budget": "请求预算信息不完整",
+          "result": "passed"
+        },
+        {
+          "label": "missing-limit",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 2,
+            "cancelRequested": false
+          },
+          "title": "运行中",
+          "budget": "请求预算信息不完整",
+          "result": "passed"
+        },
+        {
+          "label": "zero-limit",
+          "input": {
+            "status": "RUNNING",
+            "requestCount": 2,
+            "maxRequests": 0,
+            "cancelRequested": false
+          },
+          "title": "运行中",
+          "budget": "请求预算信息不完整",
+          "result": "passed"
+        }
+      ],
+      "reactiveSequence": [
+        "RUNNING,false",
+        "RUNNING,true",
+        "CANCELLED,true"
+      ],
+      "mobileWidth": 390,
+      "horizontalOverflow": false,
+      "pageErrors": [],
+      "evidenceType": "intercepted API response; no backend state changes"
+    },
+    "live": {
+      "completion": {
+        "id": "run-b2e0514e-c45",
+        "status": "COMPLETED",
+        "resultStatus": "SUCCEEDED",
+        "score": {
+          "id": "score-96cf62d0-bfe",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：7天",
+          "evaluator_version": "business-rules-v1",
+          "source": "RULE",
+          "created_at": "2026-11-16T12:14:18.713194100Z"
+        },
+        "requestCount": 1
+      },
+      "budget": {
+        "id": "run-88a801fa-32c",
+        "status": "COMPLETED_WITH_ERRORS",
+        "requestCount": 1,
+        "maxRequests": 1,
+        "blockedCases": 24
+      },
+      "retry": {
+        "id": "run-e48ebcbd-0a8",
+        "status": "COMPLETED_WITH_ERRORS",
+        "requestCount": 2,
+        "attempts": 2,
+        "error": "HTTP_503"
+      },
+      "cancellation": {
+        "id": "run-0a6e5044-c5d",
+        "cancelAccepted": true,
+        "inFlightObserved": 2,
+        "preserved": 4,
+        "requestCountAtCancel": 6,
+        "requestCountAtFinish": 6,
+        "final": "CANCELLED",
+        "inFlightFinalStatuses": [
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ]
+      },
+      "demo": {
+        "status": "passed",
+        "baselineId": "run-00e0e22a-ebd",
+        "candidateId": "run-f67bc613-580",
+        "counts": {
+          "improved": 6,
+          "regressed": 1,
+          "unchanged": 15,
+          "incomparable": 3
+        },
+        "demoDatasetUnchanged": true,
+        "datasetHash": "babc1c0154f0f912bdf2975a462654679467bf517415c755fdb037532b51c92b",
+        "requestCount": 25,
+        "mobileWidth": 390,
+        "horizontalOverflow": false
+      }
+    },
+    "htmlDocuments": {
+      "localLinks": "passed",
+      "images": "passed",
+      "fiveQuestionSections": "passed",
+      "interactiveCancelSequence": "passed",
+      "expandableAnswers": "passed",
+      "mobileWidth": 390,
+      "horizontalOverflow": false,
+      "scriptErrors": [],
+      "visualReview": "desktop and mobile screenshots reviewed"
+    },
+    "protectedFilesUnchanged": [
+      "backend/src/main/java/cn/agentlens/Worker.java",
+      "backend/src/main/java/cn/agentlens/Evaluation.java",
+      "backend/src/main/java/cn/agentlens/Platform.java",
+      "frontend/src/style.css",
+      "frontend/src/api.ts",
+      "frontend/src/modules/runs/runStatus.ts",
+      "frontend/src/components/team-c/RunStatusGuide.vue"
+    ]
+  },
+  "notVerified": [
+    "external production Agent",
+    "real network timeout",
+    "process crash recovery",
+    "members actual division of work and oral explanations"
+  ]
+}

@@ -12,9 +12,10 @@ import static cn.agentlens.Json.*;
 
 @Component
 public class Seed implements ApplicationRunner {
-    private final Store store;private final boolean demo;private final JdbcTemplate jdbc;
-    public Seed(Store store,JdbcTemplate jdbc,@Value("${agentlens.demo}")boolean demo){this.store=store;this.jdbc=jdbc;this.demo=demo;}
+    private final Store store;private final boolean demo;private final JdbcTemplate jdbc;private final Accounts accounts;private final String password;
+    public Seed(Store store,JdbcTemplate jdbc,Accounts accounts,@Value("${agentlens.demo}")boolean demo,@Value("${agentlens.password}")String password){this.store=store;this.jdbc=jdbc;this.demo=demo;this.accounts=accounts;this.password=password;}
     @Override public void run(ApplicationArguments args)throws Exception{
+        accounts.seed(password);
         if(jdbc.queryForObject("SELECT COUNT(*) FROM schema_history WHERE version='001'",Integer.class)==0)jdbc.update("INSERT INTO schema_history(version,description) VALUES('001','Persistent document snapshots for single-instance demo')");
         if(store.find("project-demo").isPresent())return;
         store.insert("project","project-demo",obj("id","project-demo","name","星云科技 · 客服知识库","description","客服 Agent 版本回归评测","members",obj("admin","ADMIN","developer","DEVELOPER","reviewer","REVIEWER")));

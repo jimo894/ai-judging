@@ -1,0 +1,399 @@
+{
+  "backend": {
+    "passed": 71,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "cn.agentlens.AccountIntegrationTest",
+        "passed": 7,
+        "cases": [
+          "administratorCreatesAccountWithoutGrantingProjectAccess",
+          "passwordChangeRevokesOtherBrowsersAndLogoutDoesNot",
+          "cookieMutationsAndLoginRequireCsrf",
+          "reseedingDoesNotResetExistingPasswords",
+          "ownProjectDoesNotGrantPlatformAdminAndMembershipCanBeRevoked",
+          "validationLockoutAndSessionRotation",
+          "registrationSessionRefreshLogoutAndPasswordPrivacy"
+        ]
+      },
+      {
+        "name": "cn.agentlens.AccountPersistenceTest",
+        "passed": 1,
+        "cases": [
+          "accountAndChangedPasswordSurviveReopeningFileDatabase"
+        ]
+      },
+      {
+        "name": "cn.agentlens.DatasetEditorTest",
+        "passed": 5,
+        "cases": [
+          "collectsErrorsAcrossFieldsAndRowsWithoutPartialSave",
+          "enforcesCountTypesAndProjectPermissions",
+          "addEditDeletePersistAndProduceAudit",
+          "publishedIsImmutableAndForkHasIndependentCases",
+          "demoComparisonRemainsSixOneFifteenThree"
+        ]
+      },
+      {
+        "name": "cn.agentlens.EvaluationTest",
+        "passed": 3,
+        "cases": [
+          "hashIgnoresObjectFieldOrder",
+          "toolCorrectnessRequiresCompleteTrace",
+          "unknownAndErrorsNeverCountAsBusinessFailures"
+        ]
+      },
+      {
+        "name": "cn.agentlens.FailureAnalyticsIntegrationTest",
+        "passed": 5,
+        "cases": [
+          "beijingDayFiltersCasesOnlyAndBothEndpointsAgree",
+          "submissionTiesMatchHistoryAndChangedEvidenceIsNeverCurrent",
+          "eachCardFindsItsCaseAndDoesNotExposeAnswers",
+          "invalidFiltersAndPaginationReturnBadRequest",
+          "onlyAuthorizedProjectAndManualEvidenceContribute"
+        ]
+      },
+      {
+        "name": "cn.agentlens.FailureCaseIntegrationTest",
+        "passed": 20,
+        "cases": [
+          "answerFetchUsesStoredInputAndRequiresSeparateManualDecision",
+          "importUsesStoredEvidenceAndRequiresHumanConfirmation",
+          "createListDetailEditReallyPersistToDatabase",
+          "draftMustBeReviewedAndCannotReplaceNewerEvidence",
+          "checksProjectAndRoleAndMissingRecords",
+          "retestHistoryFollowsCaseProjectPermissions",
+          "criteriaAreOptionalAndIndependentOfOriginalEvidence",
+          "editingReferenceAllowsUnknownReasonAndCanClearAnExistingReason",
+          "batchKeepsOrderSurvivesOneErrorAndRequiresIndividualReview",
+          "optionalFailureReasonsPersistAsNull",
+          "retestRequiresConfirmationCriteriaAndCompleteHumanDecision",
+          "agentErrorDoesNotCountAsFailedRetest",
+          "concurrentCollectionCreatesOnlyOneCase",
+          "invalidFieldsDoNotCreateOrPartiallyUpdateRows",
+          "analystReceivesOnlyEvidenceAndRejectsInvalidReplies",
+          "retestsKeepOriginalEvidenceAndEachReviewsOwnCriteria",
+          "retestAdviceIsBoundToReviewerAnswerAndCriteria(RetestCalls, FailureVerificationService, FailureTrackingService)",
+          "onlyProjectWritersCanCollectActualFailedAnswers",
+          "serverGeneratesMetadataAndPreservesOriginalAnswer",
+          "invalidSelectionDoesNotStartAnyCalls"
+        ]
+      },
+      {
+        "name": "cn.agentlens.FailureClassificationIntegrationTest",
+        "passed": 6,
+        "cases": [
+          "proposalHasNoEffectUntilConfirmedAndReclassificationMovesExactlyOneCase",
+          "staleConfirmationCannotOverwriteTrackingAndEventFailureRollsEverythingBack",
+          "onlyAnAuthorizedCompleteTraceMaySupplyToolFailureEvidence",
+          "faultyOutputIsRejectedAndUserCanClassifyWithoutAssistant",
+          "rankingDrillAndSummaryUseSameScopeIncludingLegacyAndUnknownTypes",
+          "oldReasonOnlyConfirmationNeverReplacesAnExistingCategory"
+        ]
+      },
+      {
+        "name": "cn.agentlens.FailureTrackingIntegrationTest",
+        "passed": 6,
+        "cases": [
+          "assignmentPriorityClassificationFixAndResubmissionPreserveOriginalAndDeltas",
+          "concurrentFirstWritesAndStaleEditsCannotOverwrite",
+          "eventInsertFailureRollsBackState",
+          "verifiedFixtureRequiresReasonAndReopenedCasesSortFirst",
+          "rolesMembershipAndInputsAreEnforcedOnTheServer",
+          "defaultsAreVirtualAndHistoryDoesNotCloseARepair"
+        ]
+      },
+      {
+        "name": "cn.agentlens.FailureVerificationIntegrationTest",
+        "passed": 9,
+        "cases": [
+          "eventFailureRollsBackReviewAndProgressAndCaseEdit",
+          "ordinaryHistoryAndInvalidDeclarationsCannotCloseTheRound",
+          "humanDecisionOverridesSuggestionAndRegressionReopensOnlyOnce",
+          "eventDatesAreIndependentOfCaseCreationAndUseBeijingMidnight",
+          "concurrentRepeatCommitsExactlyOneRetestAndEvent",
+          "missingVersionMismatchTimeoutAndLateAutomaticResultsNeverOverrideNewerEvidence",
+          "snapshotRejectsOldOrdinarySwitchedAndReconfiguredCalls",
+          "basisUpdatesStartNewRoundsWhileMetadataKeepsEvidence",
+          "externalVersionComesFromResponseOnly"
+        ]
+      },
+      {
+        "name": "cn.agentlens.PlatformIntegrationTest",
+        "passed": 5,
+        "cases": [
+          "requestBudgetAndCancellationPersist",
+          "completeWorkflowAndReportSnapshot",
+          "traceDeduplicationConflictAndMissingParent",
+          "endpointAllowlistRejectsMetadata",
+          "projectIsolationAndImmutableDataset"
+        ]
+      },
+      {
+        "name": "cn.agentlens.RegressionAnalysisTest",
+        "passed": 4,
+        "cases": [
+          "comparisonGatesStillReturn422",
+          "legacyEmptyTagsMissingReasonAndEmptyComparisonUseDefaults",
+          "realDemoCountsSingleTagTotalsAndHtmlReportRemainCompatible",
+          "multiTagCountsPairedDenominatorsAndStableSort"
+        ]
+      }
+    ]
+  },
+  "playwright": {
+    "stats": {
+      "startTime": "2026-12-26T17:35:17.579Z",
+      "duration": 233725.536,
+      "expected": 37,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "suites": [
+      {
+        "name": "accounts.spec.ts",
+        "cases": [
+          {
+            "title": "open registration, refresh, own project, password change and logout",
+            "status": "passed",
+            "duration_ms": 5870
+          },
+          {
+            "title": "administrator creates an account and adds a real project member",
+            "status": "passed",
+            "duration_ms": 7114
+          },
+          {
+            "title": "registration validation, duplicate account and session revocation across tabs",
+            "status": "passed",
+            "duration_ms": 4167
+          }
+        ]
+      },
+      {
+        "name": "collect-failure.spec.ts",
+        "cases": [
+          {
+            "title": "从批次列表和详情收录业务失败，重复收录提示并保留原案例",
+            "status": "passed",
+            "duration_ms": 13779
+          }
+        ]
+      },
+      {
+        "name": "datasets.spec.ts",
+        "cases": [
+          {
+            "title": "template draft: add, edit rules, inline JSON validation, save, refresh and delete",
+            "status": "passed",
+            "duration_ms": 9420
+          },
+          {
+            "title": "published rules are read only; fork preserves original and is editable",
+            "status": "passed",
+            "duration_ms": 7767
+          }
+        ]
+      },
+      {
+        "name": "demo.spec.ts",
+        "cases": [
+          {
+            "title": "A/B execution, regression evidence, immutable report and responsive layout",
+            "status": "passed",
+            "duration_ms": 30921
+          },
+          {
+            "title": "reviewer cannot create a run and outsider only sees own project",
+            "status": "passed",
+            "duration_ms": 1575
+          }
+        ]
+      },
+      {
+        "name": "failure-analytics.spec.ts",
+        "cases": [
+          {
+            "title": "真实收录与复测的六条样例逐卡核对，详情返回保留条件，切换项目清空",
+            "status": "passed",
+            "duration_ms": 5712
+          },
+          {
+            "title": "空状态、分页、筛选和请求重试",
+            "status": "passed",
+            "duration_ms": 2470
+          }
+        ]
+      },
+      {
+        "name": "failure-cases.spec.ts",
+        "cases": [
+          {
+            "title": "真实表单新增 → HTTP/数据库 → 列表 → 详情 → 编辑 → 刷新后保留",
+            "status": "passed",
+            "duration_ms": 2571
+          },
+          {
+            "title": "保存失败保留表单，允许重试和取消",
+            "status": "passed",
+            "duration_ms": 1502
+          },
+          {
+            "title": "旧案例缺失新字段时可展示，编辑表单兼容空值",
+            "status": "passed",
+            "duration_ms": 1483
+          },
+          {
+            "title": "手动复测先通过后失败，刷新保留原始回答和判断依据，连续失败不误报",
+            "status": "passed",
+            "duration_ms": 2772
+          },
+          {
+            "title": "标准更新后旧表单被拒，保留草稿并重新判断，历史依据独立",
+            "status": "passed",
+            "duration_ms": 2256
+          },
+          {
+            "title": "自动获取仅回填回答，显示调用过程并等待人工保存",
+            "status": "passed",
+            "duration_ms": 2943
+          },
+          {
+            "title": "调用失败允许重试，不写入失败判定",
+            "status": "passed",
+            "duration_ms": 2569
+          },
+          {
+            "title": "批量复测只处理勾选项，异常后继续，刷新可逐条判定",
+            "status": "passed",
+            "duration_ms": 5168
+          },
+          {
+            "title": "起草失败原因后可放弃、修改并确认，刷新保留人工结果",
+            "status": "passed",
+            "duration_ms": 5785
+          },
+          {
+            "title": "AI 复测建议不自动保存，切换回答后失效，人工调整与原建议均可回看",
+            "status": "passed",
+            "duration_ms": 3868
+          }
+        ]
+      },
+      {
+        "name": "failure-classification.spec.ts",
+        "cases": [
+          {
+            "title": "本机模型分类需有原文依据，人工修改后才进入排行",
+            "status": "passed",
+            "duration_ms": 3005
+          },
+          {
+            "title": "草稿不计数，人工改类后排行、未解决数与明细相符，筛选可保留",
+            "status": "passed",
+            "duration_ms": 5271
+          },
+          {
+            "title": "确认草稿遇到跟踪冲突会保留填写，重新核对后才保存",
+            "status": "passed",
+            "duration_ms": 3581
+          },
+          {
+            "title": "手动流程可独立完成分派、分类及验证",
+            "status": "passed",
+            "duration_ms": 3094
+          }
+        ]
+      },
+      {
+        "name": "failure-tracking.spec.ts",
+        "cases": [
+          {
+            "title": "分派、优先级、确认分类及修复时间线刷新后可核对，筛选和原始案例保持独立",
+            "status": "passed",
+            "duration_ms": 4176
+          },
+          {
+            "title": "两个窗口冲突返回 409，刷新跟踪保留修复表单和已保存的优先级",
+            "status": "passed",
+            "duration_ms": 4000
+          },
+          {
+            "title": "评审者只能确认分类，查看者只读，移动端能直接打开详情",
+            "status": "passed",
+            "duration_ms": 4276
+          }
+        ]
+      },
+      {
+        "name": "failure-verification.spec.ts",
+        "cases": [
+          {
+            "title": "同一目标验证失败、重新提交、通过后打开证据，再次失败重开并更新看板",
+            "status": "passed",
+            "duration_ms": 4656
+          },
+          {
+            "title": "普通复测更换 Agent 不重开已验证的目标，可按版本查看并定位旧证据",
+            "status": "passed",
+            "duration_ms": 3578
+          },
+          {
+            "title": "批量逐条绑定版本，异常与版本不匹配不关单，修改依据重新开始",
+            "status": "passed",
+            "duration_ms": 4556
+          }
+        ]
+      },
+      {
+        "name": "regression.spec.ts",
+        "cases": [
+          {
+            "title": "live regression comparison shows distinct A/B evidence, tags, incomparable reasons and HTML report",
+            "status": "passed",
+            "duration_ms": 22702
+          },
+          {
+            "title": "legacy comparison without tags and missing candidate renders safe defaults",
+            "status": "passed",
+            "duration_ms": 1470
+          }
+        ]
+      },
+      {
+        "name": "run-status.spec.ts",
+        "cases": [
+          {
+            "title": "pure explanation preserves final states, missing values and input ownership",
+            "status": "passed",
+            "duration_ms": 41
+          },
+          {
+            "title": "simulated API inputs render states, cancellation, boundaries and legacy missing fields",
+            "status": "passed",
+            "duration_ms": 6803
+          },
+          {
+            "title": "live completed calls can fail business rules; budget and retry consume actual attempts",
+            "status": "passed",
+            "duration_ms": 8462
+          },
+          {
+            "title": "live cancel preserves results and lets in-flight calls finish",
+            "status": "passed",
+            "duration_ms": 4985
+          },
+          {
+            "title": "live A/B demo remains unchanged with the integrated guide",
+            "status": "passed",
+            "duration_ms": 22093
+          }
+        ]
+      }
+    ]
+  }
+}

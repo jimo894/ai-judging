@@ -16,7 +16,8 @@
 | POST /datasets/{id}/publish | 无 | 发布并固定 content_hash |
 | GET /agents?project_id=… | 项目 | Agent 配置快照，不含真实密钥 |
 | POST /agents | 见下方配置 | 管理员创建不可覆盖的新快照 |
-| POST /agents/{id}/test | 无 | 实际请求连接测试，返回耗时和可用能力 |
+| GET /agents/{id}/health | 无 | 本地千问健康检查，管理员或开发者，不触发生成 |
+| POST /agents/{id}/test | 无请求体或仅 input | 管理员或开发者，实际调用一次，返回回答和计量 |
 | GET /runs?project_id=… | 项目 | 批次列表和后端计算指标 |
 | POST /runs | project_id,dataset_id,agent_id,name?,max_requests,max_retries? | 202；管理员/开发者；必须有 Idempotency-Key 请求头 |
 | GET /runs/{id} | 无 | manifest、状态、指标和案例结果 |
@@ -48,7 +49,25 @@ case_id、input 必填；checks 可使用 contains/not_contains 字符串数组�
 {"project_id":"project-demo","name":"企业客服 v1","adapter":"HTTP","endpoint":"http://10.0.0.8:9000/agent","secret_ref":"AGENT_SECRET_CUSTOMER","timeout_seconds":30,"idempotent":false,"capability":"black_box","input_price":null,"output_price":null,"price_version":"unknown"}
 ```
 
-adapter 为 HTTP 或 MOCK，MOCK 的 variant 为 A/B。price 为 CNY/百万 Token，未知为 null。HTTP 来源必须加入服务器精确 origin 允许列表；只支持固定 IPv4，服务不跟随重定向。secret_ref 引用服务器环境变量，不传输真实密钥配置到前端。
+adapter 支持 LOCAL_QWEN、HTTP 和 MOCK。MOCK 的 variant 为 A/B。price 为 CNY/百万 Token，未知为 null。HTTP 来源必须加入服务器精确 origin 允许列表，只支持固定 IPv4，服务不跟随重定向。
+
+使用 secret_ref 的 HTTP 配置还需在服务端 `AGENT_HTTP_BINDINGS` 中设置 JSON 数组，例如 `[{"project_id":"project-demo","endpoint":"http://10.0.0.8:9000/agent","secret_ref":"AGENT_SECRET_CUSTOMER"}]`。引用须匹配 `AGENT_SECRET_[A-Z0-9_]+`，实际值只从服务端环境读取。创建和每次调用均匹配项目与完整目标 URL。已有带密钥配置请补齐绑定，未绑定或缺少密钥时拒绝调用。无密钥配置无需绑定。
+
+### 本地千问与单条试问
+
+管理员通过 POST /agents 创建固定预设。除下列字段外拒绝额外参数，超时可省略，范围 1 至 60 秒。
+
+```json
+{"project_id":"project-demo","name":"单轮客服","adapter":"LOCAL_QWEN","model":"qwen2.5-1.5b-instruct","timeout_seconds":30}
+```
+
+本地模型的连接由服务端单独指定，默认关闭。每次 POST 仅发送 model、messages、temperature=0、top_p=1、max_tokens=192、stream=false。messages 仅有固定客服系统指令和本次用户输入。解析 choices[0].message.content，不生成推测的 trace，trace_complete=false。
+
+试问 POST /agents/{id}/test 接受 `{"input":"我想查快递，但记不得单号了。"}`，限非空文本，最多 10000 字符。无请求体沿用「连接测试」。保留 ok、duration_ms、has_trace、has_usage、source，增加 output、request_id、purpose 和 usage。来源为 LOCAL_QWEN、SIMULATED 或 EXTERNAL。聊天响应还包括 requested_model、returned_model、provider_request_id、finish_reason、truncated。length 时保留部分原文并显示截断。模型别名不写入 actual_version。
+
+usage 映射 input_tokens、output_tokens、total_tokens，未报告的字段保持未知。仅在输入和输出均已知时可推导总量。试问元数据写入独立 agent_test 文档，purpose=CONNECTION_TEST，不计入评测 EVALUATION 或复测 RETEST。健康检查成功时返回 `{"ok":true,"status":"READY","generated":false}`。
+
+试问失败仍为 HTTP 422 和 code=CONNECTION_FAILED，message 给出排查建议，error_code 细分 LOCAL_DISABLED、OFFLINE、AUTH_FAILED、RATE_LIMITED、BUSY、TIMEOUT、CONTEXT_LIMIT、EMPTY_OUTPUT、INVALID_RESPONSE、RESPONSE_TOO_LARGE 等。通用 HTTP 保留 HTTP_状态码。响应不含原始上游错误体，失败不提供模拟回答。
 
 ## 平台发给企业 Agent 的请求
 
@@ -56,7 +75,7 @@ adapter 为 HTTP 或 MOCK，MOCK 的 variant 为 A/B。price 为 CNY/百万 Toke
 {"request_id":"result-唯一ID","case_id":"ORDER-001","input":"查询订单 A001","session_id":"result-唯一ID","context":{}}
 ```
 
-POST JSON，`Idempotency-Key` 等于 request_id，同逻辑案例重试时保持不变；可选 Authorization: Bearer 从 secret_ref 取得。不同 case 独立会话。首版不实现流式响应。
+POST JSON，`Idempotency-Key` 等于 request_id，同逻辑案例重试时保持不变。可选 Bearer 凭据从 secret_ref 取得。不同 case 独立会话。当前未批准任何企业上下文字段，context 固定为空对象，禁止透传嵌套数据。只有 MOCK 专用路径可接收 demo_case。首版不实现流式响应。
 
 ## 企业 Agent 返回
 

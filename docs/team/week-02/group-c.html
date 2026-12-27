@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Group C · 运行状态说明模块交付记录</title>
+  <style>
+    :root{color-scheme:light;--ink:#173149;--muted:#526779;--line:#dce5ea;--green:#087b76;--paper:#f4f7f9}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif}a{color:#086d83;text-underline-offset:4px}main{max-width:1120px;margin:auto;padding:40px 24px 70px}header{background:#143344;color:white;border-radius:20px;padding:38px}header p{color:#d2e4ea;max-width:780px}h1{font-size:clamp(27px,4vw,40px);line-height:1.3;margin:14px 0}h2{font-size:24px;margin:0 0 16px}h3{font-size:18px;margin:0 0 10px}p{margin:10px 0}.eyebrow{font-size:12px;letter-spacing:2px;font-weight:700;color:#a8e0d9}.status{display:inline-block;background:#dff5ec;color:#14634e;border-radius:24px;padding:4px 13px;font-size:13px;font-weight:700}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.card,section{background:white;border:1px solid var(--line);border-radius:14px;padding:26px}.card strong{display:block;font-size:29px;color:var(--green)}.card span,.muted{color:var(--muted);font-size:14px}section{margin-top:22px;scroll-margin-top:18px}nav{display:flex;flex-wrap:wrap;gap:12px 24px;padding:18px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}th{background:#eef5f6;color:#244854}code{background:#edf3f6;border-radius:4px;padding:2px 5px;font:13px/1.8 Consolas,monospace;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d40;color:#e1eef6;border-radius:10px;padding:18px;font:13px/1.8 Consolas,monospace}pre code{background:none;color:inherit;padding:0}.note{border-left:4px solid var(--green);padding:12px 18px;background:#eff8f5}.pending{border-left-color:#b57d23;background:#fff8e9}.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}.flow span{padding:9px 13px;background:#edf5f5;border-radius:8px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gallery figure{margin:0}.gallery img{width:100%;height:270px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:10px}.gallery figcaption{font-size:13px;color:var(--muted);padding-top:7px}li{margin:7px 0}button{font:inherit;border:1px solid #a9c9cf;color:var(--ink);background:white;border-radius:8px;padding:7px 14px;cursor:pointer}.footer{margin-top:26px;color:var(--muted);font-size:13px}@media(max-width:700px){main{padding:18px 14px 40px}header,section,.card{padding:22px}.cards,.gallery{grid-template-columns:1fr}.cards{gap:10px}.card strong{font-size:24px}th,td{padding:9px;min-width:100px}}@media print{body{background:white;font-size:11pt}main{max-width:none;padding:0}header{background:white;color:#173149;border:1px solid var(--line)}header p,.eyebrow{color:#526779}nav,button{display:none}section{break-inside:auto}.card,figure,tr{break-inside:avoid}a{color:inherit}.gallery img{height:220px}}
+  </style>
+</head>
+<body><main>
+  <header><div class="eyebrow">GROUP C / WEEK 02 / DELIVERY RECORD</div><h1>让运行状态说清楚</h1><p>Agent 与运行组 · 运行状态说明组件。解释批次进度、取消请求和请求预算，帮助同伴区分执行状态与业务判定。</p><span class="status">P0 代码接入与本轮验收已完成</span><p>核验日期：2026-11-16 · 团队成员署名及现场讲解仍待本人完成。</p></header>
+  <div class="cards"><div class="card"><strong>5 组通过</strong><span>1 组纯函数 + 4 组浏览器验收；修正新增脚本后累计全部通过。</span></div><div class="card"><strong>17 个场景</strong><span>模拟接口输入覆盖状态、取消、预算边界和旧数据缺字段。</span></div><div class="card"><strong>独立内存库</strong><span>真实接口与 Worker 执行；Agent 使用本地 MOCK，非外部企业实测。</span></div></div>
+  <nav aria-label="文档目录"><a href="#scope">交付范围</a><a href="#implementation">实现说明</a><a href="#verification">验收证据</a><a href="#reproduce">复现方法</a><a href="#team">分工与学习记录</a><a href="group-c-explainer.html">打开五问讲解材料 →</a></nav>
+  <section id="scope"><h2>01 · 本次交付</h2><div class="table-wrap"><table><thead><tr><th>文件</th><th>作用与结果</th></tr></thead><tbody>
+    <tr><td><a href="../../../frontend/src/modules/runs/runStatus.ts">runStatus.ts</a></td><td>已有纯函数，接收四个字段，返回主状态及预算说明。保留终态优先、未知值与缺失字段处理。</td></tr>
+    <tr><td><a href="../../../frontend/src/components/team-c/RunStatusGuide.vue">RunStatusGuide.vue</a></td><td>已有 Vue 展示组件，props → computed → 模板，复用 panel、panel-heading、pill。</td></tr>
+    <tr><td><a href="../../../frontend/src/App.vue">App.vue</a></td><td>本轮新增一行导入和一处组件标签，放在批次详情状态条后、统计卡片前。</td></tr>
+    <tr><td><a href="../../../frontend/tests/run-status.spec.ts">run-status.spec.ts</a></td><td>新增可重复运行的纯函数及浏览器验收，不修改原有测试断言。</td></tr>
+    <tr><td>group-c.html / <a href="group-c-explainer.html">group-c-explainer.html</a></td><td>本交付记录及独立讲解材料；包含事实依据、验证结果、练习与五问回答。</td></tr>
+  </tbody></table></div><p class="note">本轮未修改 Worker、Evaluation、Platform、api.ts 或全局 style.css。测试只通过正常接口创建、发布、运行和取消测试数据；未直接修改数据库状态。正常的 data/agentlens.mv.db 未被本轮测试服务使用。</p></section>
+  <section id="implementation"><h2>02 · 实现与字段来源</h2><div class="flow" aria-label="数据流"><span>Worker 更新批次</span> → <span>详情接口 JSON</span> → <span>App.selectedRun</span> → <span>组件 props</span> → <span>computed 调用纯函数</span> → <span>页面说明</span></div>
+    <div class="table-wrap"><table><thead><tr><th>接口字段</th><th>组件 prop</th><th>来源与含义</th></tr></thead><tbody><tr><td>status</td><td>status</td><td>创建为 QUEUED；Worker 安排调用时写 RUNNING，所有案例结束后写终态。</td></tr><tr><td>request_count</td><td>requestCount</td><td>创建为 0；每安排一次调用尝试，在提交线程池前加 1。重试同样消耗次数。</td></tr><tr><td>max_requests</td><td>maxRequests</td><td>来自创建批次请求，后端校验为 1～2000；本组件仅解释已返回的值。</td></tr><tr><td>cancel_requested</td><td>cancelRequested</td><td>创建为 false；有效取消请求设为 true；终态后标记可能仍保留。</td></tr></tbody></table></div>
+    <p>字段初始化和取消入口本轮为验证接口而补读确认：Platform.java 的 createRun()、cancel()；调度依据：Worker.java 的 tick()、execute()、finish()。前端接收依据：App.vue 的 openRun() 与 2 秒轮询。</p>
+    <pre><code>&lt;RunStatusGuide
+  :status="selectedRun.status"
+  :request-count="selectedRun.request_count"
+  :max-requests="selectedRun.max_requests"
+  :cancel-requested="selectedRun.cancel_requested"
+/&gt;</code></pre>
+    <h3>解释规则的顺序</h3><ol><li>先判断 CANCELLED、COMPLETED_WITH_ERRORS、COMPLETED。终态不再显示“等待收尾”。</li><li>未知或缺失批次状态，明确提示无法识别，不擅自推断成功。</li><li>只有 QUEUED / RUNNING 且取消标记为 true，才显示“已请求取消 · 等待收尾”。</li><li>其余已知活动状态显示排队或运行；取消标记缺失时额外说明“无法确认是否已请求取消”。</li><li>请求预算独立展示，不覆盖批次标题，不充当金额或案例完成百分比。</li></ol>
+    <p>组件用 <code>withDefaults(..., { cancelRequested: undefined })</code> 保留缺失信息，避免 Vue 把未传入的 Boolean prop 自动变成 false。说明函数不发请求、不修改输入；组件不推进后端状态。</p>
+  </section>
+  <section id="verification"><h2>03 · 已验证的结果</h2><p>证据分为两类：模拟输入验证展示规则；真实运行验证接口、调度与页面之间的配合。真实运行使用原有 Spring Boot 应用和 Worker、独立 H2 内存库、本地 MOCK Agent（每次延迟 600 ms）。</p>
+    <div class="table-wrap"><table><thead><tr><th>项目</th><th>方法</th><th>实际结果</th></tr></thead><tbody>
+      <tr><td>类型与后端启动准备</td><td>vue-tsc --noEmit；离线 Maven compile</td><td>通过。后端类已是最新，未执行发布构建脚本。</td></tr>
+      <tr><td>终态优先与纯函数</td><td>3 个终态 × 3 种取消标记；冻结输入；修改一次返回值再调用</td><td>9 种组合均不返回等待收尾；输入不变；返回对象互不共享；5 种非法计数均有兜底。</td></tr>
+      <tr><td>展示规则与旧数据</td><td>浏览器拦截详情响应，17 组输入</td><td>全部通过。0 被保留；缺字段不出现 undefined；未知状态不误判；完成且预算用尽不提示继续收尾。</td></tr>
+      <tr><td>响应式更新</td><td>同一详情页，轮询收到 RUNNING/false → RUNNING/true → CANCELLED/true</td><td>标题依次为运行中、等待收尾、已取消，无需手动刷新页面。</td></tr>
+      <tr><td>执行成功与业务失败</td><td>导入 1 条检查“7天”的测试用例，使用 MOCK A 执行</td><td>批次 COMPLETED；案例 SUCCEEDED；业务 score.passed=false。页面正确提醒查看业务判定。</td></tr>
+      <tr><td>请求预算</td><td>25 条案例，预算 1 次，不重试</td><td>实际请求 1 次，24 条案例记录 REQUEST_BUDGET，批次 COMPLETED_WITH_ERRORS。</td></tr>
+      <tr><td>有限重试</td><td>MOCK 故障用例返回 HTTP 503；允许 1 次重试，预算 2</td><td>实际请求 2 次，attempts 长度 2，最终 CALL_ERROR / HTTP_503，批次含异常完成。</td></tr>
+      <tr><td>取消与在途收尾</td><td>运行中点击现有取消按钮，读取实际响应和最终结果</td><td>取消后观察到 2 条 RUNNING 案例随后成功收尾；4 条此前完成的回答保留；请求计数保持 6；最终 CANCELLED。</td></tr>
+      <tr><td>A/B 演示兼容</td><td>正常创建并完成 A、B 两批次，再请求已有对比接口</td><td>改善 6 / 退化 1 / 维持 15 / 不可比 3；演示数据集 25 条内容与 hash 未变化。</td></tr>
+      <tr><td>页面检查</td><td>桌面 1440 px、手机 390 px；截图检查及溢出断言</td><td>说明组件可见，窄屏没有页面横向溢出；模拟展示测试未出现浏览器脚本错误。</td></tr>
+    </tbody></table></div>
+    <p><a href="evidence/run-status-verification.json">查看机器可读的验收摘要（含运行 ID 与场景）</a> · <a href="../../../frontend/tests/run-status.spec.ts">查看断言脚本</a></p>
+    <div class="gallery"><figure><a href="evidence/live-completed-business-failed.png"><img src="evidence/live-completed-business-failed.png" alt="真实运行：批次已完成，但单条案例业务判定失败" loading="lazy"></a><figcaption>真实运行 · 调用完成与业务通过分别展示。点击查看原图。</figcaption></figure><figure><a href="evidence/live-budget.png"><img src="evidence/live-budget.png" alt="真实运行：请求预算一比一，批次含异常完成" loading="lazy"></a><figcaption>真实运行 · 预算 1 次，用完后不再调用剩余案例。</figcaption></figure><figure><a href="evidence/live-cancelled.png"><img src="evidence/live-cancelled.png" alt="真实运行：取消后进入已取消终态" loading="lazy"></a><figcaption>真实运行 · 取消后已结束，已有结果保留。</figcaption></figure><figure><a href="evidence/live-demo-mobile.png"><img src="evidence/live-demo-mobile.png" alt="390像素手机宽度下的真实批次说明" loading="lazy"></a><figcaption>真实运行 · 手机宽度展示。完整证据保存在同目录。</figcaption></figure></div>
+    <p class="note pending"><strong>验证边界：</strong>没有验证外部商业 Agent、真实网络超时或进程崩溃恢复；没有重跑全项目后端测试与旧浏览器测试全集。本轮 5 组专用测试已累计通过（首次 4 组通过，新增脚本修正接口参数后，第 5 组重验通过）。测试结果不能证明所有后端场景都已覆盖。</p>
+  </section>
+  <section id="reproduce"><h2>04 · 怎样复现</h2><ol><li>使用隔离演示环境。后端数据源使用 <code>jdbc:h2:mem:runstatusacceptance;MODE=MySQL;DB_CLOSE_DELAY=-1</code>；启用演示数据和 Worker；MOCK 延迟设为 600 ms 或更长。不要指向日常项目数据库。</li><li>启动当前源码前端，让其 /api 代理指向该测试后端。本轮使用后端 18084、前端 15176；临时配置在验证结束后移除。</li><li>在 frontend 目录运行以下命令。测试账号使用演示 admin；若隔离环境密码不同，先设置 RUN_STATUS_DEMO_PASSWORD。无需修改任何数据库记录。</li></ol>
+    <pre><code>$env:PLAYWRIGHT_BASE_URL='http://127.0.0.1:15176'
+.\node_modules\.bin\vue-tsc.cmd --noEmit
+.\node_modules\.bin\playwright.cmd test tests/run-status.spec.ts</code></pre>
+    <p>测试脚本把运行证据写到项目 <code>.tools/run-status-evidence/</code>，本次选定证据已复制到文档旁的 evidence 目录，便于共享。单独验证第 5 组可追加 <code>-g 'live A/B'</code>。正常测试会创建一次性测试数据，不要对正式使用的数据库执行整组脚本。</p>
+    <h3>现场演示顺序</h3><ol><li>打开批次详情，指出状态说明和请求预算各自的位置。</li><li>展示“调用成功但业务失败”的真实记录，讲清三个层次。</li><li>展示低预算批次，解释请求 1 / 1 与已处理 25 / 25 为什么可以同时出现。</li><li>运行一个新批次并取消，说明请求取消与终态的区别；短暂状态若错过，不伪造截图。</li><li>用模拟预览展示未知状态、缺字段等兜底，并明确告诉观众这是展示规则测试。</li></ol>
+  </section>
+  <section id="team"><h2>05 · 两人协作与 AI 辅助记录</h2><p class="note pending">此文档由 AI 辅助整理，不能代替两位成员的共同审阅。姓名、实际分工和个人讲解完成情况需要本人填写，当前不宣称已完成两人现场验收。</p>
+    <div class="table-wrap"><table><thead><tr><th>成员</th><th>建议负责内容（请核实实际分工）</th><th>本人确认</th></tr></thead><tbody><tr><td>成员 1：________</td><td>追踪真实字段、父子组件接入、核对状态变化；讲解 props 与 computed。</td><td>日期：________<br>已独立讲解：□</td></tr><tr><td>成员 2：________</td><td>整理说明表、执行验证、核对证据；讲解取消与请求预算。</td><td>日期：________<br>已独立讲解：□</td></tr></tbody></table></div>
+    <h3>本次 AI 协作过程</h3><ol><li>先读 Worker 与 App 的指定入口，用代码定位解释字段来源，不立即生成整套功能。</li><li>先确认“字段组合 → 文案 → 注意事项”规则，再实现纯函数，避免把业务判定与执行状态混在一起。</li><li>再实现只展示的 Vue 组件，通过 props 和 computed 接入，保留 Boolean 字段缺失的语义。</li><li>实际验收发现新增脚本的对比参数名、数据集读取路径与接口定义不符；核对 Api.java 后修正脚本，重验通过，没有改业务代码迁就测试。</li><li>将已验证、未验证和需要成员本人完成的事项分开记录；不通过改数据库状态制造截图。</li></ol>
+    <p>学习检查：两人互相讲解对方负责的一段代码；不看答案先回答 <a href="group-c-explainer.html">五个验收问题</a>，再用源码和实际记录核对。</p>
+  </section>
+  <p class="footer">交付记录 · 2026-11-16 · 可离线浏览。建议将本 HTML、讲解 HTML 与 evidence 文件夹一起交付。</p><button type="button" onclick="window.print()">打印 / 另存为 PDF</button>
+</main></body></html>

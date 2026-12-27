@@ -1,6 +1,13 @@
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
   error:
     include-message: never
 spring:
@@ -15,6 +22,13 @@ spring:
     serialization:
       indent-output: false
 agentlens:
+  local-qwen:
+    endpoint: ${AGENT_LOCAL_QWEN_ENDPOINT:}
+  http-bindings: ${AGENT_HTTP_BINDINGS:[]}
+  reason:
+    endpoint: ${REASON_AI_ENDPOINT:}
+    model: ${REASON_AI_MODEL:}
+    key: ${REASON_AI_KEY:}
   demo: ${DEMO_ENABLED:true}
   password: ${DEMO_PASSWORD:Demo2026!}
   allowed-origins: ${AGENT_ALLOWED_ORIGINS:}

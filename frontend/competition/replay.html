@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>AgentLens ｜ CS-001 退款条件复测</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122338;--dim:#52647a;--accent:#224bd9;--line:#dae2ed;--tint:#eaf0ff}
+body{margin:0;background:#f4f7fb;color:var(--ink);font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+header,footer,.row,.brand,nav button{display:flex;align-items:center;gap:14px}
+header,footer,.row{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line);padding:14px 4vw}
+.brand b{font:bold 23px Arial;letter-spacing:-.9px}
+.logo{background:var(--accent);border-radius:10px;padding:6px;width:34px;height:34px}
+.muted,small,footer{color:var(--dim);font-size:13px}
+button{cursor:pointer;color:inherit;font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 16px;background:white}
+button:hover{background:var(--tint)}
+button:focus-visible{outline:3px solid #4c85fa;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+main{max-width:1600px;margin:auto;padding:clamp(16px,3vh,40px) 4vw;display:grid;grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr);gap:3vw}
+aside{padding:6px 0}
+.overline,nav span{font:600 13px/1.5 Consolas,monospace;letter-spacing:1px;color:var(--accent)}
+h1{font-size:clamp(22px,1.8vw,31px);letter-spacing:-.5px;line-height:1.45;margin:10px 0 19px;text-wrap:balance}
+nav{display:grid;gap:3px;margin:18px 0}
+nav button{padding:8px 12px;text-align:left;background:none;border-color:transparent;color:#334a67;font-size:14px}
+nav span{color:#70839d}
+nav button[aria-current=true]{background:#e2ebff;color:#1740bb;font-weight:700}
+nav button[aria-current=true] span{color:#1740bb}
+aside .muted{border-top:1px solid var(--line);padding-top:14px;line-height:1.8}
+article{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 22px #132c5706;padding:clamp(18px,2vw,32px);min-width:0;align-self:start}
+#by{background:var(--tint);color:var(--accent);font-size:13px;font-weight:bold;padding:3px 10px;border-radius:6px}
+h2{line-height:1.4;margin:12px 0 6px;font-size:clamp(22px,2vw,34px)}
+p{margin:0 0 16px;color:var(--dim);line-height:1.8}
+#stage{background:#eff3f9;border-radius:11px;display:flex;align-items:center;gap:18px;padding:16px}
+#quotes:empty{display:none}
+#quotes{width:35%;flex:none;display:grid;gap:16px;margin-left:8px}
+#quotes div{padding:13px 16px;background:white;border-radius:8px;border-left:4px solid #4163dc}
+#quotes div:first-child{border-color:#d18532}
+#quotes small{display:block;font-size:14px;margin-bottom:4px}
+#quotes strong{display:block;font-size:clamp(16px,1.3vw,23px);line-height:1.6;text-wrap:balance}
+#shots{flex:1;min-width:0;display:grid;grid-auto-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:12px;height:clamp(350px,calc(100dvh - 407px),818px)}
+#shots button{display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;background:none;cursor:zoom-in}
+#shots img{display:block;height:100%;width:100%;object-fit:contain;border-radius:6px}
+footer{margin-top:17px}
+#next{background:var(--accent);color:white;border-color:transparent;min-width:110px}
+#next:hover{background:#153ab7}
+#history{font-size:14px;color:var(--accent);font-weight:600}
+dialog{width:min(650px,95vw);max-height:90dvh;border:none;border-radius:16px;color:var(--ink);padding:26px}
+dialog::backdrop{background:#091833ba}
+dialog h2{margin:0;font-size:23px}
+li{margin:16px 0;padding-left:7px}
+li::marker{color:var(--accent);font-weight:bold}
+li small{display:block}
+li p{font-size:14px;margin:3px 0}
+#zoom{width:fit-content;max-width:96vw;padding:12px}
+#zoom img{display:block;max-width:100%;margin:10px auto}
+@media(max-width:850px){
+main{display:block;padding-top:12px}h1{font-size:21px;margin:6px 0}article{padding:16px}
+nav{display:flex;overflow:auto;margin:8px 0 10px}nav button{white-space:nowrap;padding:6px 10px;gap:6px}
+.brand{gap:8px}.brand b{font-size:19px}.brand small,.key{display:none}
+#stage{display:block;padding:9px}
+#quotes{width:auto;gap:8px;margin:0 0 10px}
+#quotes div{padding:8px 12px}
+#shots{height:auto;display:grid;grid-auto-rows:auto}
+#shots button,#shots img{height:auto}
+#zoom img{max-width:none}
+aside .muted{font-size:12px;padding-top:6px;border:none}
+header{padding-block:10px}h2{font-size:20px}p{font-size:14px}
+footer button{padding:7px 12px}
+}
+</style>
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M16 16l6 6M6 10l3 3 5-6"/></svg><b>AgentLens.</b><small>失败案例分析与修复跟踪</small></div>
+  <button id="history">查看事件时间线</button>
+</header>
+<main>
+  <aside>
+    <div class="overline">CS-001　/　退款申请</div>
+    <h1></h1>
+    <nav aria-label="演示步骤"></nav>
+    <div class="muted">内置模拟 A / B · 本机千问分析<br>离线回放采用实际界面截图。Playwright 模拟人工确认操作。</div>
+  </aside>
+  <article aria-live="polite">
+    <div class="row"><span id="by"></span><small id="index"></small></div>
+    <h2 id="title"></h2>
+    <p id="note"></p>
+    <div id="stage"><div id="quotes"></div><div id="shots"></div></div>
+    <footer><button id="prev">← 上一步</button><span>点击截图放大<span class="key">　·　方向键翻页</span></span><button id="next">下一步 →</button></footer>
+  </article>
+</main>
+<dialog id="timeline" aria-label="事件时间线">
+  <div class="row"><h2>修复事件时间线</h2><button>关闭</button></div>
+  <small>按发生顺序排列 · 北京时间</small>
+  <ol></ol>
+  <small id="round"></small>
+</dialog>
+<dialog id="zoom" aria-label="查看大图"><div class="row"><b></b><button>关闭</button></div><img alt="界面截图放大"></dialog>
+<script>
+const data = /*REPLAY_DATA*/
+const $ = selector => document.querySelector(selector)
+const labels = ['收录失败结果','确认退款条件','核对 AI 建议','分类与分派','提交修复说明','验证模拟 B','看板筛选','查看验证证据','主动重开','核对重开结果']
+const actions = {CLASSIFY:'确认分类',ASSIGN:'分派负责人',SET_PRIORITY:'设置优先级',START:'开始处理',SUBMIT_FIX:'提交修复',VERIFICATION_PASS:'验证通过',REOPEN:'主动重开'}
+const categories = {MISSING_CONDITION:'条件遗漏',FACT_ERROR:'事实错误',FALSE_PROMISE:'错误承诺',IMPROPER_REFUSAL:'拒答不当',TOOL_ERROR:'工具使用异常',OTHER:'其他'}
+const notes = {CLASSIFY:'模型建议'+(categories[data.draft.suggested_category] || data.draft.suggested_category)+'，管理员确认为条件遗漏。',ASSIGN:'developer',SET_PRIORITY:'P1',SUBMIT_FIX:data.fix,VERIFICATION_PASS:data.review.reason}
+const highlights = {
+  0: [['模拟 A 的回答', data.original], ['参考答案', data.review.reference_snapshot]],
+  1: [['退款期限', '购买后 7 天内'], ['商品状态', '未使用']],
+  2: [['千问建议', categories[data.draft.suggested_category] || data.draft.suggested_category], ['审核依据', '原回答没有说明期限和使用状态。']],
+  3: [['确认主类型', '条件遗漏'], ['分派结果', 'developer · P1']],
+  5: [['模拟 B 的回答', data.review.actual_output], ['通过理由', data.review.reason]],
+}
+const format = new Intl.DateTimeFormat('zh-CN',{dateStyle:'short',timeStyle:'medium',hour12:false,timeZone:'Asia/Shanghai'})
+function add(root, tag, text) {
+  const el = document.createElement(tag)
+  el.textContent = text || ''
+  root.append(el)
+  return el
+}
+$('h1').textContent = data.question
+for (const e of data.events) {
+  const li = add($('ol'), 'li')
+  add(li, 'strong', actions[e.action])
+  add(li, 'small', e.actor + '　' + format.format(new Date(e.created_at)))
+  if (notes[e.action] || e.reason) add(li, 'p', notes[e.action] || e.reason)
+}
+$('#round').textContent = '复测轮次　' + data.review.round_id + '　/　实测版本 ' + data.review.actual_version
+$('#history').onclick = () => $('#timeline').showModal()
+document.querySelectorAll('dialog').forEach(el => el.querySelector('button').onclick = () => el.close())
+const num = i => String(i).padStart(2,'0')
+const buttons = data.steps.map((step, i) => {
+  const button = add($('nav'), 'button')
+  add(button,'span',num(i+1))
+  button.append(labels[i])
+  button.onclick = () => show(i)
+  return button
+})
+let current = 0
+function show(i) {
+  if (i < 0 || i >= data.steps.length) return
+  current = i
+  const item = data.steps[i]
+  buttons.forEach((el, n) => el.setAttribute('aria-current',n === i))
+  $('nav').scrollLeft = buttons[i].offsetLeft - buttons[0].offsetLeft
+  $('#index').textContent = num(i+1) + '  /  ' + num(buttons.length)
+  $('#by').textContent = item.role
+  $('#title').textContent = item.title
+  $('#note').textContent = item.note
+  $('#prev').disabled = !i
+  $('#next').textContent = i === buttons.length-1 ? '重新播放 ↺' : '下一步 →'
+  $('#quotes').replaceChildren()
+  for (const [title, value] of highlights[i] || []) {
+    const quote = add($('#quotes'), 'div')
+    add(quote, 'small', title)
+    add(quote, 'strong', value)
+  }
+  $('#shots').replaceChildren()
+  for (const url of item.images) {
+    const button = add($('#shots'), 'button')
+    const img = add(button, 'img')
+    img.alt = '放大查看' + item.title
+    img.src = url
+    button.onclick = () => {
+      $('#zoom b').textContent = item.title
+      $('#zoom img').src = url
+      $('#zoom').showModal()
+    }
+  }
+}
+$('#prev').onclick = () => show(current-1)
+$('#next').onclick = () => show((current+1) % buttons.length)
+document.addEventListener('keydown', e => {
+  if ($('dialog[open]')) return
+  if (e.key === 'ArrowRight') show(current+1)
+  if (e.key === 'ArrowLeft') show(current-1)
+})
+show(0)
+</script>
+</html>
