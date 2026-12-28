@@ -48,6 +48,13 @@ public class Api {
         return p.snapshots.publish(body,project,a);
     }
     @PostMapping("/agents")ObjectNode agent(@RequestBody JsonNode b,Authentication a){return p.createAgent(b,a);}
+    @PostMapping("/agents/local-service-pair")
+    ObjectNode servicePair(@RequestBody JsonNode body, Authentication a) {
+        String project = required(body,"project_id");
+        check(body.size()==1,400,"VALIDATION","预设只接受项目编号");
+        p.project(project,a,"ADMIN");
+        return p.snapshots.servicePair(project,a);
+    }
     @GetMapping("/agents/{id}/health")
     ObjectNode agentHealth(@PathVariable String id, Authentication a) throws InterruptedException {
         var agent = p.access(id, "agent", a, "ADMIN", "DEVELOPER");
@@ -80,17 +87,24 @@ public class Api {
             record.put("has_trace", !response.path("trace").isEmpty()).put("has_usage", response.path("usage").isObject());
         } catch (AgentClient.CallFailure e) {
             error = e.code;
+            response = e.metadata;
             AgentUsage.attach(record, e.metadata);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             error = "INTERRUPTED";
         } catch (Exception e) { error = "CONNECTION_OR_PROTOCOL_ERROR"; }
         AgentUsage.price(record,agent);
-        record.put("duration_ms", (System.nanoTime() - start) / 1e6).put("ok", error == null);
+        record.put("duration_ms", (System.nanoTime() - start) / 1e6).put("ok", error == null)
+            .put("status",error == null ? "SUCCEEDED" : "CALL_ERROR");
         if (error != null) record.put("error_code", error);
         // Keep only isolated test metadata. No trial text, score, run or retest is persisted.
         p.store.insert("agent_test", str(agent, "project_id"), record);
         var result = record.deepCopy().put("request_id", str(record, "id"));
+        if (response != null && CustomerService.enabled(agent)) {
+            result.set("trace",response.get("trace"));
+            result.put("trace_complete",response.path("trace_complete").asBoolean());
+            result.put("has_trace",!response.path("trace").isEmpty());
+        }
         if (error != null) return ResponseEntity.unprocessableEntity().body(result
             .put("code", "CONNECTION_FAILED").put("message", AgentClient.advice(error)));
         return ResponseEntity.ok(result.put("output", str(response, "output")));

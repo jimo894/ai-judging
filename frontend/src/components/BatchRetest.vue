@@ -5,11 +5,12 @@ import { api, ApiError, type RecordData } from '../api'
 
 import { agentName, type BatchAnswer, type VerificationTarget } from '../modules/failureTracking'
 import { agentSource } from '../modules/agentSources'
+import ServiceEvidence from './ServiceEvidence.vue'
 type Row = { id: string; title: string; updated_at: string; verification_target?: VerificationTarget | null }
 type Summary = { id: string; agent_name: string; created_at: string; total: number }
 type Item = BatchAnswer & {
   status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'CALL_ERROR'; error_code?: string; duration_ms?: number
-  verdict?: 'PASS' | 'FAIL'; truncated?: boolean; advice?: string
+  verdict?: 'PASS' | 'FAIL'; truncated?: boolean; advice?: string; template?: string
 }
 const props = defineProps<{ projectId: string; agents: RecordData[]; cases: Row[]; rows: Row[]; busy: boolean }>()
 const emit = defineEmits<{ clear: []; review: [item: Item] }>()
@@ -130,6 +131,7 @@ onMounted(load)
               {{ item.verdict ? '已判定 · ' + (item.verdict === 'PASS' ? '通过' : '失败') : labels[item.status] }}
             </span></td>
             <td><div class="output">{{ item.actual_output || item.error_code || '—' }}</div>
+              <details v-if="item.template"><summary>查看客服调用链路</summary><ServiceEvidence :result="item"/></details>
               <small v-if="item.truncated" class="warning-text">回答已截断</small><small v-if="item.advice">{{ item.advice }}</small></td>
             <td class="nowrap">{{ item.duration_ms == null ? '—' : item.duration_ms + ' ms' }}</td>
             <td><button v-if="item.actual_output && !item.verdict" class="text-button" :disabled="busy || submitting" @click="emit('review', item)">人工判定</button><span v-else>—</span></td>

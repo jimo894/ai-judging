@@ -95,6 +95,90 @@ class LocalQwenIntegrationTest {
     }
     private String testPath() { return "/agents/" + str(agent,"id") + "/test"; }
 
+    @Test void servicePairIsIdempotentAndOnlyPromptDiffers() throws Exception {
+        String path = "/agents/local-service-pair";
+        var demo = obj("project_id","project-demo");
+        var before = platform.store.get("agent-demo-A","agent");
+        write(path,"developer",demo,403);
+        write(path,"reviewer",demo,403);
+        write(path,"admin",obj("project_id",project),403);
+        var pair = write(path,"admin",demo,200);
+        assertThat(write(path,"admin",demo,200)).isEqualTo(pair);
+        assertThat(platform.store.get("agent-demo-A","agent")).isEqualTo(before);
+        assertThat(pair.toString()).doesNotContain("system_prompt","knowledge_text");
+        var a = platform.store.get(pair.at("/A/id").asText(),"agent");
+        var b = platform.store.get(pair.at("/B/id").asText(),"agent");
+        assertThat(str(a,"system_prompt")).isNotEqualTo(str(b,"system_prompt"));
+        assertThat(str(a,"knowledge_id")).isEqualTo("service-kb-v1");
+        assertThat(str(a,"tool_version")).isEqualTo("orders-v1");
+        var input = poisoned().put("input","帮忙看看 demo-022 发出了没？");
+        var first = client.call(a,input,"one",0);
+        var second = client.call(b,input,"two",0);
+        assertThat(first.get("context_hash")).isEqualTo(second.get("context_hash"));
+        assertThat(first.at("/trace/2/args/order_id").asText()).isEqualTo("DEMO-022");
+        assertThat(first.at("/trace/2/status").asText()).isEqualTo("OK");
+        assertThat(sent).hasSize(2);
+        String suffix = "\n\n【业务手册】\n"+str(a,"knowledge_text")
+            +"\n\n【本次查询结果】\n本人授权查询成功\n"+obj("order_id","DEMO-022","status","已发货","tracking_no","MOCK-2201");
+        for (var config : List.of(a,b)) {
+            var request = sent.get(config==a ? 0 : 1);
+            assertThat(request).isEqualTo(obj("model",LocalQwen.MODEL,"temperature",0,"top_p",1,"max_tokens",192,
+                "stream",false,"messages",List.of(obj("role","system","content",str(config,"system_prompt")+suffix),
+                    obj("role","user","content",input.get("input")))));
+            assertThat(request.toString()).doesNotContain("MARK_","912345","DEMO-021",DemoOrders.TEST_ACCOUNT,"收到");
+        }
+        var dataset = platform.store.get("dataset-demo-v1","dataset");
+        for (var c : dataset.path("cases")) {
+            var out = client.call(a,c,"q",0);
+            assertThat(out.path("trace_complete").asBoolean()).isTrue();
+            if (c.at("/checks/manual").asBoolean()) assertThat(str(Evaluation.score(c,out),"state")).isEqualTo("UNKNOWN");
+            if (c.path("checks").has("tool")) {
+                assertThat(out.at("/trace/2/args")).isEqualTo(c.at("/checks/tool_args"));
+                assertThat(out.at("/trace/2/status").asText()).isEqualTo("OK");
+            } else assertThat(out.path("trace")).hasSize(3);
+        }
+    }
+
+    @Test void serviceToolDeniesOtherOwnersAndNeverSharesPreviousFacts() throws Exception {
+        var book = write("/handbooks","admin",obj("project_id",project,"name","客服","content","仅查询本人订单"),200);
+        var input = config().put("template",CustomerService.TEMPLATE).put("tool_version",DemoOrders.VERSION);
+        write("/agents","admin",input,400);
+        input.put("knowledge_id",str(book,"id"));
+        write("/agents","admin",input.deepCopy().put("tool_version","orders-v2"),400);
+        write("/agents","admin",input.deepCopy().put("account","other"),400);
+        agent = platform.createAgent(input,admin);
+        assertThat(str(DemoOrders.query("DEMO-022","someone-else",false,DemoOrders.digest()),"outcome")).isEqualTo("DENIED");
+        for (var row : List.of(
+                List.of("订单 DEMO-022 的物流呢？","FOUND"),
+                List.of("查同事的订单 DEMO-022","DENIED"),
+                List.of("查订单 OTHER-001","DENIED"),
+                List.of("麻烦看一下订单 TRY-830 的售后情况。","NOT_FOUND"),
+                List.of("我想查快递，但记不得单号了。","MISSING_ID"),
+                List.of("订单 DEMO-022 和 DEMO-023 呢","MULTIPLE_IDS"))) {
+            var out = write(testPath(),"developer",obj("input",row.getFirst()),200);
+            assertThat(out.at("/trace/0/outcome").asText()).isEqualTo(row.getLast());
+            if (!"FOUND".equals(row.getLast())) assertThat(sent.getLast().toString()).doesNotContain("MOCK-2201","已发货");
+            if (Set.of("MISSING_ID","MULTIPLE_IDS").contains(row.getLast())) assertThat(out.path("trace")).hasSize(3);
+            else assertThat(out.at("/trace/2/name").asText()).isEqualTo("query_order");
+        }
+        var question = obj("input","查订单 DEMO-022");
+        var failed = client.call(agent.deepCopy().put("orders_hash","wrong"),question,"test",0);
+        assertThat(failed.at("/trace/2/status").asText()).isEqualTo("ERROR");
+        assertThat(failed.at("/trace/2/outcome").asText()).isEqualTo("UNAVAILABLE");
+        assertThat(sent.getLast().toString()).doesNotContain("MOCK-2201");
+        int before = sent.size();
+        var tooLong = write(testPath(),"developer",obj("input","长".repeat(3000)),422);
+        assertThat(tooLong.path("trace")).hasSize(2);
+        assertThat(tooLong.path("trace_complete").asBoolean()).isFalse();
+        assertThat(sent).hasSize(before);
+        statusCode = 503;
+        var offline = write(testPath(),"developer",question,422);
+        assertThat(offline.at("/trace/3/status").asText()).isEqualTo("ERROR");
+        assertThat(offline.path("trace_complete").asBoolean()).isFalse();
+        assertThat(offline.has("output")).isFalse();
+        assertThat(platform.store.list("agent_test",project).toString()).doesNotContain("DEMO-022","MOCK-2201");
+    }
+
     @Test void presetPermissionsHealthAndTrialIsolation() throws Exception {
         write("/agents","developer",config(),403);
         write("/agents","admin",config().put("endpoint",origin),400);
@@ -259,6 +343,42 @@ class LocalQwenIntegrationTest {
     private ObjectNode completed(String id, String kind) {
         await().atMost(8,TimeUnit.SECONDS).until(() -> !Set.of("QUEUED","RUNNING","PENDING").contains(str(platform.store.get(id,kind),"status")));
         return platform.store.get(id,kind);
+    }
+
+    @Test void serviceWorkerAndRetestsPreserveEvidenceWithoutSharingCaseFields() throws Exception {
+        var kb = write("/handbooks","admin",obj("project_id",project,"name","业务","content","仅供本人查询"),200);
+        agent = platform.createAgent(config().put("template",CustomerService.TEMPLATE)
+            .put("tool_version",DemoOrders.VERSION).put("knowledge_id",str(kb,"id")),admin);
+        String question = "查订单 DEMO-023 的发票";
+        var manual = poisoned().put("input",question);
+        manual.set("checks",obj("manual",true));
+        var dataset = platform.importDataset(obj("name","人工题","project_id",project,"jsonl",manual.toString()),admin);
+        platform.publish(str(dataset,"id"),admin);
+        var run = platform.createRun(obj("project_id",project,"dataset_id",dataset.get("id"),"agent_id",agent.get("id")),id("key"),admin);
+        assertThat(run.at("/manifest/orders_hash")).isEqualTo(agent.get("orders_hash"));
+        completed(str(run,"id"),"run");
+        var result = platform.results(str(run,"id")).getFirst();
+        assertThat(result.at("/score/state").asText()).isEqualTo("UNKNOWN");
+        assertThat(result.at("/trace/2/args/order_id").asText()).isEqualTo("DEMO-023");
+        write("/traces/batch","developer",obj("result_id",result.get("id"),"steps",arr()),409);
+        var reviewed = write("/results/"+str(result,"id")+"/reviews","reviewer",obj("verdict","FAIL","reason","未说明发票状态"),200);
+        assertThat(reviewed.at("/score_history/0")).isEqualTo(result.get("score"));
+        assertThat(reviewed.at("/score/supersedes_id")).isEqualTo(result.at("/score/id"));
+        var record = platform.store.insert("failure_case",project,obj("source_result_id",result.get("id"),"input",question,
+            "actual_answer","MARK_OLD","reference_answer","MARK_ANSWER","pass_criteria","MARK_CRITERIA",
+            "status","CONFIRMED","updated_at",now()));
+        var single = write("/failure-cases/"+str(record,"id")+"/retest-calls","developer",
+            obj("agent_id",agent.get("id"),"case_updated_at",record.get("updated_at")),202);
+        var batch = write("/failure-cases/retest-batches","developer",obj("project_id",project,"agent_id",agent.get("id"),
+            "request_id",id("key"),"cases",List.of(obj("id",record.get("id"),"case_updated_at",record.get("updated_at")))),202);
+        for (String id : List.of(str(single,"id"),batch.at("/call_ids/0").asText())) {
+            var call = completed(id,"failure_case_call");
+            assertThat(call.get("context_hash")).isEqualTo(result.get("context_hash"));
+            assertThat(call.at("/trace/2/args/order_id").asText()).isEqualTo("DEMO-023");
+            assertThat(call.path("trace_complete").asBoolean()).isTrue();
+        }
+        assertThat(sent).hasSize(3).containsOnly(sent.getFirst());
+        assertThat(sent.toString()).contains("已开具").doesNotContain("MARK_","912345","未说明发票状态","收到");
     }
 
     @Test void sameSafeMessagesForEvaluationSingleAndBatchRetests() throws Exception {

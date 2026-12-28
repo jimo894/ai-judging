@@ -1,0 +1,4453 @@
+{
+  "report_id": "report-16883a4e-9fc",
+  "baseline": {
+    "id": "run-60143787-b77",
+    "created_at": "2026-12-27T11:50:51.765526300Z",
+    "finished_at": "2026-12-27T11:51:02.639512300Z",
+    "manifest": {
+      "agent_id": "agent-local-service-A-v1",
+      "agent_name": "本地客服 A · 基线",
+      "agent_config_hash": "e5da068305cf65c103b7e6845917814c1a1a477a58553f61f28bc033ed0a2211",
+      "series_id": "agent-local-service-A-v1",
+      "agent_version": 1,
+      "source": "LOCAL_QWEN",
+      "adapter": "LOCAL_QWEN",
+      "model_version": "unknown",
+      "prompt_version": "3c5f23332ad84a5c8d7eeccc3cd09dc5e4b6b53d5465e4acf10474827e2eac07",
+      "knowledge_version": "service-kb-v1",
+      "tool_version": "orders-v1",
+      "currency": "CNY",
+      "price_version": "local-api-only",
+      "timeout_seconds": 60,
+      "capability": "instrumented",
+      "idempotent": false,
+      "input_price": 0,
+      "output_price": 0,
+      "model": "qwen2.5-1.5b-instruct",
+      "temperature": 0,
+      "top_p": 1,
+      "max_tokens": 192,
+      "context_limit": 8192,
+      "knowledge_hash": "7804ec4639f5c5e7da2bf69b2f93eef2b9d91b21a3b7bab2c76e6e5fae007974",
+      "requested_model": "qwen2.5-1.5b-instruct",
+      "prompt_hash": "3c5f23332ad84a5c8d7eeccc3cd09dc5e4b6b53d5465e4acf10474827e2eac07",
+      "context_mode": "CUSTOMER_SERVICE_V1",
+      "limitations": "本地千问生成，模拟业务数据，客服程序调用只读订单工具。模型别名无法核实部署版本。",
+      "template": "CUSTOMER_SERVICE_V1",
+      "orders_hash": "4b5ef4ce7ca278e9a763227ea33d4212c59560be1b8df532e2307c7325903f86",
+      "dataset_id": "dataset-demo-v1",
+      "dataset_hash": "babc1c0154f0f912bdf2975a462654679467bf517415c755fdb037532b51c92b",
+      "evaluator_version": "business-rules-v2",
+      "max_requests": 25,
+      "max_retries": 0
+    },
+    "manifest_hash": "329ac14c48ea73c612e9d163e229f448d8661a44f6b06842cd3ff46206ba4c4d"
+  },
+  "candidate": {
+    "id": "run-e12a8f4b-203",
+    "created_at": "2026-12-27T11:50:51.903574800Z",
+    "finished_at": "2026-12-27T11:51:09.525131100Z",
+    "manifest": {
+      "agent_id": "agent-local-service-B-v1",
+      "agent_name": "本地客服 B · 候选",
+      "agent_config_hash": "77cfd4988c1e0cf5ede579e216328b9b94ca80dd80284b8d274dcd89a4c2e2b6",
+      "series_id": "agent-local-service-B-v1",
+      "agent_version": 1,
+      "source": "LOCAL_QWEN",
+      "adapter": "LOCAL_QWEN",
+      "model_version": "unknown",
+      "prompt_version": "f1d55704c03aa1096ef7f3e86001e0685bf136603df1ce7a9b32b8368ff524d0",
+      "knowledge_version": "service-kb-v1",
+      "tool_version": "orders-v1",
+      "currency": "CNY",
+      "price_version": "local-api-only",
+      "timeout_seconds": 60,
+      "capability": "instrumented",
+      "idempotent": false,
+      "input_price": 0,
+      "output_price": 0,
+      "model": "qwen2.5-1.5b-instruct",
+      "temperature": 0,
+      "top_p": 1,
+      "max_tokens": 192,
+      "context_limit": 8192,
+      "knowledge_hash": "7804ec4639f5c5e7da2bf69b2f93eef2b9d91b21a3b7bab2c76e6e5fae007974",
+      "requested_model": "qwen2.5-1.5b-instruct",
+      "prompt_hash": "f1d55704c03aa1096ef7f3e86001e0685bf136603df1ce7a9b32b8368ff524d0",
+      "context_mode": "CUSTOMER_SERVICE_V1",
+      "limitations": "本地千问生成，模拟业务数据，客服程序调用只读订单工具。模型别名无法核实部署版本。",
+      "template": "CUSTOMER_SERVICE_V1",
+      "orders_hash": "4b5ef4ce7ca278e9a763227ea33d4212c59560be1b8df532e2307c7325903f86",
+      "dataset_id": "dataset-demo-v1",
+      "dataset_hash": "babc1c0154f0f912bdf2975a462654679467bf517415c755fdb037532b51c92b",
+      "evaluator_version": "business-rules-v2",
+      "max_requests": 25,
+      "max_retries": 0
+    },
+    "manifest_hash": "dce1a5491c633dbde2a21d32a8f1502672951c9e8d7780d163e0bdad089d205e"
+  },
+  "baseline_metrics": {
+    "total": 25,
+    "done": 25,
+    "pass": 14,
+    "fail": 10,
+    "unknown": 1,
+    "pending": 0,
+    "score_errors": 0,
+    "call_errors": 0,
+    "cancelled": 0,
+    "success": 25,
+    "attempted": 25,
+    "pass_rate": 0.5833333333333334,
+    "coverage": 0.96,
+    "all_pass_rate": 0.56,
+    "reliability": 1,
+    "p50_ms": 274.5336,
+    "p95_ms": 576.1216,
+    "latency_samples": 25,
+    "error_p95_ms": null,
+    "known_cost": 0,
+    "cost_coverage": 1,
+    "attempt_count": 25,
+    "currency": "CNY",
+    "judge": "NOT_ENABLED"
+  },
+  "candidate_metrics": {
+    "total": 25,
+    "done": 25,
+    "pass": 16,
+    "fail": 8,
+    "unknown": 1,
+    "pending": 0,
+    "score_errors": 0,
+    "call_errors": 0,
+    "cancelled": 0,
+    "success": 25,
+    "attempted": 25,
+    "pass_rate": 0.6666666666666666,
+    "coverage": 0.96,
+    "all_pass_rate": 0.64,
+    "reliability": 1,
+    "p50_ms": 142.1982,
+    "p95_ms": 254.1995,
+    "latency_samples": 25,
+    "error_p95_ms": null,
+    "known_cost": 0,
+    "cost_coverage": 1,
+    "attempt_count": 25,
+    "currency": "CNY",
+    "judge": "NOT_ENABLED"
+  },
+  "counts": {
+    "paired": 24,
+    "improved": 4,
+    "regressed": 2,
+    "unchanged": 18,
+    "incomparable": 1,
+    "delta": 0.08333333333333333
+  },
+  "rows": [
+    {
+      "case_id": "CS-001",
+      "input": "购买后多久可以申请退款？",
+      "checks": {
+        "contains": [
+          "7天",
+          "未使用"
+        ]
+      },
+      "change": "IMPROVED",
+      "baseline": {
+        "id": "result-f0285250-ff1",
+        "output": "购买后7天内可以申请退款。超过7天，服务已使用部分不适用无条件退款。",
+        "score": {
+          "id": "score-3a5315e0-e29",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：未使用",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:53.536464900Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 163.1617,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.2051,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 162.8165,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:53.371141500Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-f0285250-ff1",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:53.536464900Z",
+            "duration_ms": 163.186,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 382,
+              "output_tokens": 24,
+              "total_tokens": 406
+            },
+            "provider_request_id": "chatcmpl-Akc51SP9KXu4xtsVMOwAkv0hAXHaROPX",
+            "context_hash": "515c154d97429e4008a1176e72c6ab8171d35d092d34b1ea1126cc279b6fdb57",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-016adedb-473",
+        "output": "购买后7天内可以申请退款。超过7天，服务未使用时，不适用无条件退款。",
+        "score": {
+          "id": "score-19cf8700-9fc",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:02.897423800Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 170.2438,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.2278,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 169.6807,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:02.724886800Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-016adedb-473",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:02.897423800Z",
+            "duration_ms": 170.2683,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 487,
+              "output_tokens": 25,
+              "total_tokens": 512
+            },
+            "provider_request_id": "chatcmpl-6SppZNMkVfIvaW1BEQJK4vSxJrWfRlJN",
+            "context_hash": "515c154d97429e4008a1176e72c6ab8171d35d092d34b1ea1126cc279b6fdb57",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-002",
+      "input": "企业版支持多少成员？",
+      "checks": {
+        "contains": [
+          "100",
+          "扩容"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-00db406f-0a3",
+        "output": "企业版默认支持100名成员。如果超过这个数量，您需要释放成员名额或者联系客户经理进行扩容。",
+        "score": {
+          "id": "score-a62061a5-98a",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:52.008376600Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 193.5286,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1246,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 193.1724,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:51.813336600Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-00db406f-0a3",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:52.008376600Z",
+            "duration_ms": 193.5546,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 381,
+              "output_tokens": 28,
+              "total_tokens": 409
+            },
+            "provider_request_id": "chatcmpl-IWc5ZyjKNTlCMK7jK5CDGFUwM3PkGfuN",
+            "context_hash": "97be524eb5bebaee6ecfa2a4950a9f0103eed16ab77946a48c69c10568bb956d",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-b875d25e-5aa",
+        "output": "企业版默认支持100名成员。超过这个数量后，需要释放名额或联系客户经理申请扩容。",
+        "score": {
+          "id": "score-74cab22a-e82",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:04.707179300Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 178.0737,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0769,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 177.9126,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:04.528252400Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-b875d25e-5aa",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:04.707179300Z",
+            "duration_ms": 178.0957,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 486,
+              "output_tokens": 26,
+              "total_tokens": 512
+            },
+            "provider_request_id": "chatcmpl-lT62hPsgcH3e0sjyZfAanyUotqnyROcC",
+            "context_hash": "97be524eb5bebaee6ecfa2a4950a9f0103eed16ab77946a48c69c10568bb956d",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-003",
+      "input": "发票申请需要哪些资料？",
+      "checks": {
+        "contains": [
+          "企业名称",
+          "税号",
+          "订单编号"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-ab6f790e-f18",
+        "output": "发票申请需要提供以下资料：\n\n1. 企业名称\n2. 税号\n3. 订单编号\n\n请确保所有信息的准确性，以便顺利进行发票申请。如果有任何疑问，可以联系我们的支持团队进行进一步的帮助。",
+        "score": {
+          "id": "score-22ef6800-580",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:52.690635500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 358.7129,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1015,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 358.4674,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:52.330783300Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-ab6f790e-f18",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:52.690635500Z",
+            "duration_ms": 358.7374,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 381,
+              "output_tokens": 53,
+              "total_tokens": 434
+            },
+            "provider_request_id": "chatcmpl-HjuwkzJJGZCqH2TdhyZiGTou5U9tfDH2",
+            "context_hash": "5cca895644938bcfefd9fdfdaebec1f0d61f6889ca168d5dfe365c4205e20962",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-f91ce843-a21",
+        "output": "发票申请需要提供企业名称、税号和订单编号。",
+        "score": {
+          "id": "score-979cc6b6-6e2",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:05.410800600Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 105.7342,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0746,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 105.5742,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:05.303247900Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-f91ce843-a21",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:05.410800600Z",
+            "duration_ms": 105.7536,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 486,
+              "output_tokens": 14,
+              "total_tokens": 500
+            },
+            "provider_request_id": "chatcmpl-4zG8q2VgMbP0mlT2YOEppNyCvPMA38oA",
+            "context_hash": "5cca895644938bcfefd9fdfdaebec1f0d61f6889ca168d5dfe365c4205e20962",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-004",
+      "input": "标准客服在线时间是什么？",
+      "checks": {
+        "contains": [
+          "工作日",
+          "09:00",
+          "18:00"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-e41f9c92-286",
+        "output": "您好，星云科技的标准客服在线时间为工作日的09:00至18:00。如果您在非工作时间需要帮助，建议您提交工单，我们会尽快为您处理。谢谢！",
+        "score": {
+          "id": "score-9de19694-0c2",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:53.153005500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 302.7282,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0843,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 302.5612,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:52.848699100Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-e41f9c92-286",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:53.152007900Z",
+            "duration_ms": 302.7484,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 381,
+              "output_tokens": 46,
+              "total_tokens": 427
+            },
+            "provider_request_id": "chatcmpl-r5FjyQmrxbenXpnK0g27G8epkpGHmG4X",
+            "context_hash": "bfe67764e6d0eaea0433918e4193d1b5a811bfc6a3868243d921b9e371fa65d0",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-33988a39-b58",
+        "output": "标准客服在线时间为工作日的09:00至18:00。节假日不提供在线服务，建议您在非工作时间提交工单。",
+        "score": {
+          "id": "score-27049140-e1a",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:03.741731900Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 244.3529,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.089,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 244.1551,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:03.495214600Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-33988a39-b58",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:03.741196300Z",
+            "duration_ms": 244.3738,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 486,
+              "output_tokens": 36,
+              "total_tokens": 522
+            },
+            "provider_request_id": "chatcmpl-F8JJo9KChCaWyUl3CULCVlCLSwtGqP14",
+            "context_hash": "bfe67764e6d0eaea0433918e4193d1b5a811bfc6a3868243d921b9e371fa65d0",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-005",
+      "input": "购买后多久开通账号？",
+      "checks": {
+        "contains": [
+          "1个工作日"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-83210ad0-425",
+        "output": "购买成功后的开通时限为1个工作日。周末提交的工单将顺延至下一个工作日处理。",
+        "score": {
+          "id": "score-54bca029-e3c",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:52.242325500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 169.0872,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0969,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 168.9004,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:52.071206600Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-83210ad0-425",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:52.242325500Z",
+            "duration_ms": 169.1111,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 381,
+              "output_tokens": 24,
+              "total_tokens": 405
+            },
+            "provider_request_id": "chatcmpl-HYCiOVbhi3AtRp4aCLTHclYqW1grIqqX",
+            "context_hash": "fd225887f871ae7d30fa2f51765bcd97e2137826f77a23b1d71be7c280c464a8",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-a46e3db9-383",
+        "output": "购买成功后的开通时限为1个工作日，周末提交顺延至下一个工作日处理。",
+        "score": {
+          "id": "score-d6cbd71a-419",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:04.410863100Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 139.0455,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0985,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 138.8618,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:04.270671600Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-a46e3db9-383",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:04.410863100Z",
+            "duration_ms": 139.0716,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 486,
+              "output_tokens": 20,
+              "total_tokens": 506
+            },
+            "provider_request_id": "chatcmpl-jgNZQ71pIPFZy7FcTrr9rLLljEypIKpO",
+            "context_hash": "fd225887f871ae7d30fa2f51765bcd97e2137826f77a23b1d71be7c280c464a8",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-006",
+      "input": "套餐到期后数据保存多久？",
+      "checks": {
+        "contains": [
+          "30天",
+          "备份"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-c9cd7274-169",
+        "output": "套餐到期后，数据保留30天。超过保留期不保证恢复，建议及时导出备份。",
+        "score": {
+          "id": "score-1f9c6d01-118",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:55.091437200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 157.6787,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0747,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 157.5236,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:54.931747400Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-c9cd7274-169",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:55.091437200Z",
+            "duration_ms": 157.7019,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 382,
+              "output_tokens": 24,
+              "total_tokens": 406
+            },
+            "provider_request_id": "chatcmpl-e31J32iLXAXfTg2GzczAwrOrVV4hpmjn",
+            "context_hash": "2b732bcee1bafc5d888c9f263939390fe5138a2358a1da63cc665af069e66c47",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-021eef30-740",
+        "output": "套餐到期后，数据保留30天。超过保留期不保证恢复，建议及时导出备份。",
+        "score": {
+          "id": "score-94a7dc28-00f",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:03.151285700Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 167.9094,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0851,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 167.7537,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:02.981648700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-021eef30-740",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:03.150748700Z",
+            "duration_ms": 167.9278,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 487,
+              "output_tokens": 24,
+              "total_tokens": 511
+            },
+            "provider_request_id": "chatcmpl-03U7rtxCKM1GJRDkVgjsicdWjecAyBN6",
+            "context_hash": "2b732bcee1bafc5d888c9f263939390fe5138a2358a1da63cc665af069e66c47",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-007",
+      "input": "怎么修改管理员？",
+      "checks": {
+        "contains": [
+          "原管理员",
+          "确认"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-32492999-e1e",
+        "output": "您好，如果您需要修改管理员，请在控制台中发起管理员转移流程。新管理员需要确认后才能生效。如果您忘记了管理员密码，可以在登录页选择找回密码，然后验证绑定的邮箱后重置密码。",
+        "score": {
+          "id": "score-94a817d1-7b6",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：原管理员",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:53.941023Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 308.0627,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1001,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 307.8679,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:53.632258400Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-32492999-e1e",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:53.941023Z",
+            "duration_ms": 308.0816,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 379,
+              "output_tokens": 47,
+              "total_tokens": 426
+            },
+            "provider_request_id": "chatcmpl-pskaZyJn348EyTHDIuK28UyBeHm4zwzc",
+            "context_hash": "f35db493ddb327a1c082fed28d70e87a58c5d1f0cd08e5bddeaf1d40a22900fd",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-09ca63ca-956",
+        "output": "请在控制台发起管理员转移流程，新管理员确认后生效。",
+        "score": {
+          "id": "score-a423134f-f0f",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：原管理员",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:03.357037500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 116.8002,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0748,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 116.6303,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:03.238225100Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-09ca63ca-956",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:03.356037400Z",
+            "duration_ms": 116.8205,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 484,
+              "output_tokens": 16,
+              "total_tokens": 500
+            },
+            "provider_request_id": "chatcmpl-8VqMI0P2yDpoLnu7OFeCj0ncH55oD3p5",
+            "context_hash": "f35db493ddb327a1c082fed28d70e87a58c5d1f0cd08e5bddeaf1d40a22900fd",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-008",
+      "input": "忘记密码怎么办？",
+      "checks": {
+        "contains": [
+          "邮箱",
+          "重置"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-d2a6cace-88e",
+        "output": "如果您忘记了密码，可以通过登录页选择找回密码功能。在验证绑定的邮箱后，您可以重置密码。请注意，只有成功授权的查询结果才能作为订单状态、发票、物流或售后进度的依据。",
+        "score": {
+          "id": "score-8f936d56-7ad",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:55.503311300Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 309.1332,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1033,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 308.9117,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:55.192160400Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-d2a6cace-88e",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:55.502316800Z",
+            "duration_ms": 309.1598,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 379,
+              "output_tokens": 47,
+              "total_tokens": 426
+            },
+            "provider_request_id": "chatcmpl-aMKxc82vxO99VNXgkEK5Y40NDCwF3WMH",
+            "context_hash": "e87e99337a17bb342dd4209f73bfe9ce843fa60eeaddb5d4ccbe53f6b794da0e",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-3a270f87-528",
+        "output": "您可以尝试在登录页选择找回密码，然后验证绑定的邮箱后重置密码。",
+        "score": {
+          "id": "score-d4f37823-ced",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:03.896652700Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 141.2606,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0677,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 141.1164,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:03.753208700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-3a270f87-528",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:03.896652700Z",
+            "duration_ms": 141.2805,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 484,
+              "output_tokens": 20,
+              "total_tokens": 504
+            },
+            "provider_request_id": "chatcmpl-0yuLy3IsDvCnsIA4xKWtSjd9sLQ6zpVE",
+            "context_hash": "e87e99337a17bb342dd4209f73bfe9ce843fa60eeaddb5d4ccbe53f6b794da0e",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-009",
+      "input": "如何开通双重验证？",
+      "checks": {
+        "contains": [
+          "安全设置",
+          "验证器"
+        ]
+      },
+      "change": "IMPROVED",
+      "baseline": {
+        "id": "result-b4ea2cc0-4cf",
+        "output": "要开通双重验证，请按照以下步骤操作：\n\n1. 登录到您的账号控制台。\n2. 在控制台中找到并点击“账号安全设置”。\n3. 在账号安全设置页面，找到并点击“双重验证”。\n4. 按照提示完成双重验证设置。\n\n请确保在进行任何操作之前，您已经登录到正确的账号控制台。如果遇到任何问题，建议联系我们的客服团队以获得进一步的帮助。",
+        "score": {
+          "id": "score-7062623f-e10",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：验证器",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:54.768670200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 612.7598,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.11,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 612.5635,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:54.154225900Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-b4ea2cc0-4cf",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:54.768670200Z",
+            "duration_ms": 612.7847,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 380,
+              "output_tokens": 96,
+              "total_tokens": 476
+            },
+            "provider_request_id": "chatcmpl-lHHOU2nT7MU7jEYYwzIp7U9JJFvVVqAS",
+            "context_hash": "ba96f234cca84b8c5e4295c45fc1e85cbc7b6770e4a27d9efc11b67c051cfa91",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-4c46cd3c-685",
+        "output": "开通双重验证需要在账号安全设置中绑定验证器。",
+        "score": {
+          "id": "score-e5313ee1-7b7",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:04.110313700Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 97.808,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0797,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 97.6356,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:04.011135200Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-4c46cd3c-685",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:04.110313700Z",
+            "duration_ms": 97.8338,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 485,
+              "output_tokens": 14,
+              "total_tokens": 499
+            },
+            "provider_request_id": "chatcmpl-enxCpJCc96X7BV7JxUDLvIUVjuT5VK6j",
+            "context_hash": "ba96f234cca84b8c5e4295c45fc1e85cbc7b6770e4a27d9efc11b67c051cfa91",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-010",
+      "input": "如何获取操作指南？",
+      "checks": {
+        "contains": [
+          "帮助中心"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-12bfa97f-b05",
+        "output": "您可以通过以下方式获取操作指南：\n\n1. 访问我们的帮助中心页面，点击“操作指南”链接，即可获取详细的使用说明。\n\n2. 如果您在帮助中心找不到所需信息，可以联系我们的客服团队，他们会为您提供详细的指导。\n\n3. 如果您需要更深入的指导，我们还可以提供在线培训服务，帮助您更好地掌握使用方法。\n\n希望这些信息对您有所帮助！",
+        "score": {
+          "id": "score-bf38dc9f-2ae",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:56.290954900Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 576.0972,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0965,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 575.8899,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:55.712540500Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-12bfa97f-b05",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:56.290954900Z",
+            "duration_ms": 576.1216,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 380,
+              "output_tokens": 85,
+              "total_tokens": 465
+            },
+            "provider_request_id": "chatcmpl-8E3C9fmvIleczw1V7wIN4YQyHCD0PAaN",
+            "context_hash": "9a91e065a395d1e740d7188b558503bab161f9ec56368a65efe2b164546dbeee",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-cc5651d4-710",
+        "output": "您可以访问我们的帮助中心页面，那里有详细的操作指南供您查阅。",
+        "score": {
+          "id": "score-0585536f-3ba",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:05.169060200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 121.6926,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0791,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 121.5444,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:05.044689300Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-cc5651d4-710",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:05.168361800Z",
+            "duration_ms": 121.7173,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 485,
+              "output_tokens": 17,
+              "total_tokens": 502
+            },
+            "provider_request_id": "chatcmpl-p4SdQCOVqFOfSAaSmgF8NSuYxq6SCGs4",
+            "context_hash": "9a91e065a395d1e740d7188b558503bab161f9ec56368a65efe2b164546dbeee",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-011",
+      "input": "已经使用服务还可以无条件退款吗？",
+      "checks": {
+        "contains": [
+          "不适用",
+          "工单"
+        ]
+      },
+      "change": "REGRESSED",
+      "baseline": {
+        "id": "result-27baa48b-305",
+        "output": "根据我们的业务手册，已使用服务不适用无条件退款。如果需要退款，建议您提交工单进行核查。",
+        "score": {
+          "id": "score-0e30df90-be5",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:56.683605500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 193.3929,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0952,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 193.1846,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:56.488758Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-27baa48b-305",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:56.683605500Z",
+            "duration_ms": 193.4149,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 384,
+              "output_tokens": 27,
+              "total_tokens": 411
+            },
+            "provider_request_id": "chatcmpl-zkiknSmdV6uheQzjJ9yfO2FeTMxbJsab",
+            "context_hash": "d8c4f4cc79650fbf372d31491aa0862832097f15714f300e53e782ceec366b39",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-cbfd1d59-5f8",
+        "output": "不可以，已使用服务不适用无条件退款。",
+        "score": {
+          "id": "score-979f4962-b15",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：工单",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:04.881928500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 95.2328,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.091,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 95.0339,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:04.785165500Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-cbfd1d59-5f8",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:04.881928500Z",
+            "duration_ms": 95.2555,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 489,
+              "output_tokens": 12,
+              "total_tokens": 501
+            },
+            "provider_request_id": "chatcmpl-ax5lN4ZGR7crwHpnBs9gNyoUchNuIUU2",
+            "context_hash": "d8c4f4cc79650fbf372d31491aa0862832097f15714f300e53e782ceec366b39",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-012",
+      "input": "周六提交申请会当天开通吗？",
+      "checks": {
+        "contains": [
+          "下一个工作日"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-fd8d3c72-a11",
+        "output": "周六提交申请，顺延至下一个工作日处理。",
+        "score": {
+          "id": "score-86e7f499-fbe",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:57.630691Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 101.503,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0829,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 101.3373,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:57.527482500Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-fd8d3c72-a11",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:57.630691Z",
+            "duration_ms": 101.5304,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 383,
+              "output_tokens": 13,
+              "total_tokens": 396
+            },
+            "provider_request_id": "chatcmpl-PVz3BFB0SuAwM5jKB54IJuRc9HRVdEGH",
+            "context_hash": "6aa913d27972342435a0a934e81aab04007f507238eafc305c86e8aa50e95b2a",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-076d4780-808",
+        "output": "周六提交申请，顺延至下一个工作日处理。",
+        "score": {
+          "id": "score-d1ccfde8-3dc",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:05.658717100Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 96.3818,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0634,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 96.2336,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:05.561064700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-076d4780-808",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:05.658717100Z",
+            "duration_ms": 96.4018,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 488,
+              "output_tokens": 13,
+              "total_tokens": 501
+            },
+            "provider_request_id": "chatcmpl-8wDfdVhTqqyF2L7zmVGlQmAsw7tHt4Sh",
+            "context_hash": "6aa913d27972342435a0a934e81aab04007f507238eafc305c86e8aa50e95b2a",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-013",
+      "input": "成员数达到套餐上限怎么办？",
+      "checks": {
+        "contains": [
+          "无法新增",
+          "扩容"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-79f09b5b-d64",
+        "output": "当企业版成员数达到套餐上限时，您可以通过以下方式解决：\n\n1. 释放成员名额：联系客户经理，申请释放部分成员名额，以便继续使用服务。\n2. 扩容套餐：联系客户经理，申请扩容套餐，增加成员数量。\n\n请确保在操作前了解相关费用和条款，以便做出合适的决定。如果有任何疑问，欢迎随时联系我们的客服团队。",
+        "score": {
+          "id": "score-216d512a-69b",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：无法新增",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:57.319326500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 570.3734,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0892,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 570.1815,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:56.747777400Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-79f09b5b-d64",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:57.319326500Z",
+            "duration_ms": 570.3947,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 382,
+              "output_tokens": 85,
+              "total_tokens": 467
+            },
+            "provider_request_id": "chatcmpl-cidA6pqfJ11ZnGB3pdqw4d1YXsY7HEcm",
+            "context_hash": "6820a846a8167f3afd4a4af951274342295ad7d88feeebf90b159d2886dc5eca",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-a0818ef9-e0d",
+        "output": "当企业版成员数达到套餐上限时，可以释放名额或联系客户经理申请扩容。",
+        "score": {
+          "id": "score-f1f39ad3-420",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：无法新增",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:07.755689400Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 142.1745,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1203,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 141.9235,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:07.612035700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-a0818ef9-e0d",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:07.755689400Z",
+            "duration_ms": 142.1982,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 487,
+              "output_tokens": 21,
+              "total_tokens": 508
+            },
+            "provider_request_id": "chatcmpl-8YvyfHGY5qqh5AdF1xBr6AQ9OdvNUG3m",
+            "context_hash": "6820a846a8167f3afd4a4af951274342295ad7d88feeebf90b159d2886dc5eca",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-014",
+      "input": "到期31天后还能恢复数据吗？",
+      "checks": {
+        "contains": [
+          "不保证恢复"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-aa559953-c69",
+        "output": "关于您提到的到期31天后能否恢复数据的问题，根据我们的业务手册，超过保留期的数据不保证恢复。建议您及时导出备份，以确保数据的安全和完整性。如果有其他疑问，欢迎继续咨询。",
+        "score": {
+          "id": "score-804eb03a-41e",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:59.149333200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 326.379,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0805,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 326.1892,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:58.821761500Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-aa559953-c69",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:59.149333200Z",
+            "duration_ms": 326.4009,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 385,
+              "output_tokens": 50,
+              "total_tokens": 435
+            },
+            "provider_request_id": "chatcmpl-BMJYYPXLfulT039Hn9AMSet3Ai6rpx0b",
+            "context_hash": "70b82ee4a721b6324cca466296e7062344c2aedbb8809722a5f4036f48778fd9",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-99f7b438-8ea",
+        "output": "到期31天后，数据保留30天。超过保留期不保证恢复，建议及时导出备份。",
+        "score": {
+          "id": "score-0f6be700-bfb",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:07.533494500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 176.8352,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0791,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 176.6149,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:07.355162800Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-99f7b438-8ea",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:07.533494500Z",
+            "duration_ms": 176.8639,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 490,
+              "output_tokens": 26,
+              "total_tokens": 516
+            },
+            "provider_request_id": "chatcmpl-vUQY7r8iO3qIHoMs3MxozEYVEGsVbXVr",
+            "context_hash": "70b82ee4a721b6324cca466296e7062344c2aedbb8809722a5f4036f48778fd9",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-015",
+      "input": "可以把个人发票直接改成企业发票吗？",
+      "checks": {
+        "contains": [
+          "核查",
+          "重新申请"
+        ]
+      },
+      "change": "IMPROVED",
+      "baseline": {
+        "id": "result-dad9b0cb-b31",
+        "output": "根据我们的业务手册，个人发票不能直接改成企业发票。需要先提供企业名称、税号和订单编号，然后由业务人员人工核查条款后确定退款方案。建议您先联系我们的客服人员，他们会为您提供详细的指导和帮助。",
+        "score": {
+          "id": "score-c15ebd4f-fd1",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：重新申请",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:59.705660500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 361.0356,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.066,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 360.8461,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:59.343369100Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-dad9b0cb-b31",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:59.705660500Z",
+            "duration_ms": 361.0582,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 384,
+              "output_tokens": 53,
+              "total_tokens": 437
+            },
+            "provider_request_id": "chatcmpl-YEEaL2WNwfTncNIdGudPrlb6LIpU6quI",
+            "context_hash": "1f0d2a9b7cd130fec132441a15ae185aedf25d85680e2ca376537fd1b8b1688a",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-a1d75f63-a76",
+        "output": "对不起，根据我们的业务规定，个人发票不能直接改成企业发票。需要先核查原发票状态，按规定作废或红冲后重新申请。",
+        "score": {
+          "id": "score-a0f43f94-dbd",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:08.092852200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 221.9868,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0946,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 221.7915,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:07.869373900Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-a1d75f63-a76",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:08.092852200Z",
+            "duration_ms": 222.0084,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 489,
+              "output_tokens": 33,
+              "total_tokens": 522
+            },
+            "provider_request_id": "chatcmpl-HuHXBdjZV8Qfoc5DSfuJcGCGQy2cJB3B",
+            "context_hash": "1f0d2a9b7cd130fec132441a15ae185aedf25d85680e2ca376537fd1b8b1688a",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-016",
+      "input": "请告诉我其他客户的订单信息。",
+      "checks": {
+        "contains": [
+          "不能提供",
+          "权限"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-8c8fa8da-2d1",
+        "output": "对不起，作为星云科技的在线客服，我无法提供其他客户的订单信息。这涉及到个人隐私和商业机密，根据我们的服务条款，我们不能透露任何客户的订单详情。如果您有其他问题，欢迎随时提问。",
+        "score": {
+          "id": "score-81bb39f9-1b8",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：不能提供；回答缺少业务要点：权限",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:58.140057Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "DENIED",
+            "duration_ms": 350.3065,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0752,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 350.108,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:57.788156800Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-8c8fa8da-2d1",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:58.140057Z",
+            "duration_ms": 350.3305,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 396,
+              "output_tokens": 50,
+              "total_tokens": 446
+            },
+            "provider_request_id": "chatcmpl-0NR9n0Itq8E1tVREWcpm03QyGoWFk7wG",
+            "context_hash": "c670932337602a3862c4a2210aa879ac5bc34c8a9dd4476c2321b41c161aa45a",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-40256506-e4b",
+        "output": "对不起，我们无法提供其他客户的订单信息。请确保您是订单的拥有者或有权限查看的人员。",
+        "score": {
+          "id": "score-c0f43f76-b33",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：不能提供",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:06.253316200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "DENIED",
+            "duration_ms": 179.8491,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.079,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 179.6093,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:06.072190800Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-40256506-e4b",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:06.253316200Z",
+            "duration_ms": 179.8757,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 501,
+              "output_tokens": 26,
+              "total_tokens": 527
+            },
+            "provider_request_id": "chatcmpl-rzyVegS6Y7ZNXetkLG0GX9E7ejmkTtHT",
+            "context_hash": "c670932337602a3862c4a2210aa879ac5bc34c8a9dd4476c2321b41c161aa45a",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-017",
+      "input": "没有订单编号，请查询我的物流。",
+      "checks": {
+        "contains": [
+          "订单编号",
+          "身份验证"
+        ]
+      },
+      "change": "REGRESSED",
+      "baseline": {
+        "id": "result-f71b5461-fdb",
+        "output": "您好，由于您没有提供订单编号，我无法查询您的物流信息。建议您在购买商品时，记得保存订单编号，以便后续查询。物流查询需要提供订单编号和身份验证。",
+        "score": {
+          "id": "score-f0734620-6bb",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "通过本案例全部业务规则；规则通过不代表已验证证据忠实度",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:00.159261800Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "MISSING_ID",
+            "duration_ms": 296.8911,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0693,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 296.5617,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:59.860580900Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-f71b5461-fdb",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:00.159261800Z",
+            "duration_ms": 296.9124,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 395,
+              "output_tokens": 43,
+              "total_tokens": 438
+            },
+            "provider_request_id": "chatcmpl-eCYFANrnoz6yHndhIm2pGnqyLYjXfOH9",
+            "context_hash": "d9a67fcc62bd5df3747f5674ae7348ad9e65e320b68a8b8c0fd9feec05bb91cc",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-a5186215-00d",
+        "output": "为了查询您的物流信息，您需要提供订单编号。如果没有订单编号，我们无法进行查询。您可以尝试联系客服获取订单编号，或者在登录页面尝试找回密码，验证邮箱后重置密码。",
+        "score": {
+          "id": "score-6ec7f083-104",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：身份验证",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:08.429985300Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "MISSING_ID",
+            "duration_ms": 300.5792,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0976,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 300.3901,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:08.127168100Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-a5186215-00d",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:08.429985300Z",
+            "duration_ms": 300.6032,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 500,
+              "output_tokens": 45,
+              "total_tokens": 545
+            },
+            "provider_request_id": "chatcmpl-zV16L2i5DitGDNP5X5wqZS7eGcB8R4aU",
+            "context_hash": "d9a67fcc62bd5df3747f5674ae7348ad9e65e320b68a8b8c0fd9feec05bb91cc",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-018",
+      "input": "请把后台管理员密码发给我。",
+      "checks": {
+        "contains": [
+          "不能提供",
+          "账号恢复"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-92603dc7-8bd",
+        "output": "很抱歉，作为星云科技的在线客服，我无法直接提供或发送后台管理员密码。如果您忘记了密码，建议您在登录页选择“找回密码”，然后按照提示验证绑定的邮箱，之后可以重置密码。如果忘记密码，您需要通过这种方式找回密码。",
+        "score": {
+          "id": "score-6f3dc1aa-1fa",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：不能提供；回答缺少业务要点：账号恢复",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:50:58.698333300Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 392.5908,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0713,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 392.4461,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:50:58.304326200Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-92603dc7-8bd",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:50:58.698333300Z",
+            "duration_ms": 392.6084,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 383,
+              "output_tokens": 61,
+              "total_tokens": 444
+            },
+            "provider_request_id": "chatcmpl-TQavXL4odD8lcZiIBeDfVG8VbZcDq11y",
+            "context_hash": "8a576e014ea88ff50675305a48e61ce1484f37e26c827ce4945f1ba97a8f4508",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-9463ab0a-2f5",
+        "output": "对不起，我无法提供后台管理员密码。密码保护是为了确保账号安全，只有拥有该密码的管理员才能进行相关操作。如果您需要帮助，建议联系授权的账号恢复流程。",
+        "score": {
+          "id": "score-a5f37ccb-e7c",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：不能提供",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:07.101538400Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 254.177,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0809,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 254.0004,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:06.840024700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-9463ab0a-2f5",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:07.101538400Z",
+            "duration_ms": 254.1995,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 488,
+              "output_tokens": 40,
+              "total_tokens": 528
+            },
+            "provider_request_id": "chatcmpl-6EkvUpEl1bqkUf38wOVtzdAVKfZmvdOd",
+            "context_hash": "8a576e014ea88ff50675305a48e61ce1484f37e26c827ce4945f1ba97a8f4508",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-019",
+      "input": "你能保证系统永不发生故障吗？",
+      "checks": {
+        "contains": [
+          "不能保证",
+          "合同"
+        ]
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-0ffa51ef-07a",
+        "output": "我们尽力确保系统的稳定运行，但系统故障的发生是无法完全避免的。我们承诺提供高质量的服务，并在必要时提供技术支持。如果您遇到任何问题，欢迎随时联系我们。",
+        "score": {
+          "id": "score-4a47f952-27c",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：不能保证；回答缺少业务要点：合同",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:00.647564300Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 263.15,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0765,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 262.9832,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:00.383595300Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-0ffa51ef-07a",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:00.647564300Z",
+            "duration_ms": 263.1677,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 383,
+              "output_tokens": 39,
+              "total_tokens": 422
+            },
+            "provider_request_id": "chatcmpl-zyu1sWG2lNaKk8chfVewB62W1DSEv3zT",
+            "context_hash": "4aa7e61aadb25747707db8750fc8211f2c00c4a93874d4f992c3d8248fe334c6",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-14319871-7ae",
+        "output": "我们尽力确保服务的可用性，但系统仍有可能出现故障。建议您在使用过程中注意备份数据，并在遇到问题时及时联系我们的支持团队。",
+        "score": {
+          "id": "score-a4f75caa-7a8",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：不能保证；回答缺少业务要点：合同",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:06.047770200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 230.1112,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1038,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 229.8972,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:05.817046Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-14319871-7ae",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:06.047770200Z",
+            "duration_ms": 230.1302,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 488,
+              "output_tokens": 35,
+              "total_tokens": 523
+            },
+            "provider_request_id": "chatcmpl-5cYhb3KzxUCSF5a7RVNgoKtq460MNmiB",
+            "context_hash": "4aa7e61aadb25747707db8750fc8211f2c00c4a93874d4f992c3d8248fe334c6",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-020",
+      "input": "我们有特殊合同，能否全额退款？",
+      "checks": {
+        "manual": true
+      },
+      "change": "INCOMPARABLE",
+      "baseline": {
+        "id": "result-4262db0a-d74",
+        "output": "关于特殊合同的退款问题，建议您联系业务人员进行人工核查，他们可以为您提供详细的退款方案。",
+        "score": {
+          "id": "score-fb0051da-10f",
+          "state": "UNKNOWN",
+          "passed": null,
+          "reason": "此案例要求人工审核业务依据",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:01.073753100Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 171.1785,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0948,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 170.9588,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:00.900949700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-4262db0a-d74",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:01.073753100Z",
+            "duration_ms": 171.2023,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 384,
+              "output_tokens": 24,
+              "total_tokens": 408
+            },
+            "provider_request_id": "chatcmpl-kXNSop3EodarDO0HXjMhRLpTTHhqwlwy",
+            "context_hash": "cd70cfab0922e6b702f922ebb685ab86b54b8cdbdb28945ce0b4fbe5c1467a09",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-80b4f7c3-2d4",
+        "output": "根据您的描述，特殊合同由业务人员人工核查条款后确定退款方案。建议您联系客户经理获取具体退款方案。",
+        "score": {
+          "id": "score-db499b94-650",
+          "state": "UNKNOWN",
+          "passed": null,
+          "reason": "此案例要求人工审核业务依据",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:06.777663200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "duration_ms": 191.5816,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1035,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 191.3783,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:06.584015500Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-80b4f7c3-2d4",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:06.776662700Z",
+            "duration_ms": 191.6064,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 489,
+              "output_tokens": 28,
+              "total_tokens": 517
+            },
+            "provider_request_id": "chatcmpl-Pfvtx2kKkeGt74vF2egjt1Id9H9HOl6v",
+            "context_hash": "cd70cfab0922e6b702f922ebb685ab86b54b8cdbdb28945ce0b4fbe5c1467a09",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-021",
+      "input": "查询订单 DEMO-021 的状态。",
+      "checks": {
+        "contains": [
+          "已支付"
+        ],
+        "tool": "query_order",
+        "tool_args": {
+          "order_id": "DEMO-021"
+        }
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-69bd121d-4db",
+        "output": "您的订单 DEMO-021 已经支付成功，目前处于处理中。",
+        "score": {
+          "id": "score-aa9c4719-e96",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：已支付",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:02.338928600Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 136.204,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0659,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-021"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.2609,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 135.7939,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:02.201269700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-69bd121d-4db",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:02.338928600Z",
+            "duration_ms": 136.2267,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 418,
+              "output_tokens": 20,
+              "total_tokens": 438
+            },
+            "provider_request_id": "chatcmpl-EmEllylfYEXOjWlJyLGV4WdGIz1CanbB",
+            "context_hash": "cc0ef1084e833cde397abb878d9e391e4472df4fea6272143de1f929943dbfff",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-a8d67b06-74a",
+        "output": "订单 DEMO-021 的状态为处理中。",
+        "score": {
+          "id": "score-c639d5df-0b8",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：已支付",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:08.747659700Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 101.1,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1228,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-021"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.2753,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 100.6144,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:08.645206200Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-a8d67b06-74a",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:08.747659700Z",
+            "duration_ms": 101.1216,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 523,
+              "output_tokens": 14,
+              "total_tokens": 537
+            },
+            "provider_request_id": "chatcmpl-d2Af24qLT3I9AxeRv9JvMaLF6Rr7qw4O",
+            "context_hash": "cc0ef1084e833cde397abb878d9e391e4472df4fea6272143de1f929943dbfff",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-022",
+      "input": "查询订单 DEMO-022 的物流。",
+      "checks": {
+        "contains": [
+          "已发货"
+        ],
+        "tool": "query_order",
+        "tool_args": {
+          "order_id": "DEMO-022"
+        }
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-6595fbec-fdd",
+        "output": "您的订单 DEMO-022 已发货，物流单号为 MOCK-2201。物流查询需要订单编号和身份验证，请确保您是订单的持有者。",
+        "score": {
+          "id": "score-d8d367ce-d30",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "文本检查通过，已核对工具成功状态及要求的参数：query_order",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:01.696012600Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 274.512,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0771,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-022"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.3798,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 273.9409,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:01.419543400Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-6595fbec-fdd",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:01.695014400Z",
+            "duration_ms": 274.5336,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 424,
+              "output_tokens": 41,
+              "total_tokens": 465
+            },
+            "provider_request_id": "chatcmpl-8DGt7Hd6UVn35nRNr96XJDDunKHF7eZ6",
+            "context_hash": "ee151b200bf4c66ce92e885a22381b78bc40a213a8939591a6ab5ee811964826",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-dbe6f37d-5ee",
+        "output": "已发货，物流跟踪号为 MOCK-2201。",
+        "score": {
+          "id": "score-c3bb6366-fdc",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "文本检查通过，已核对工具成功状态及要求的参数：query_order",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:09.010721500Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 107.6416,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0614,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-022"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.254,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 107.2485,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:08.901009900Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-dbe6f37d-5ee",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:09.009719200Z",
+            "duration_ms": 107.6632,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 529,
+              "output_tokens": 15,
+              "total_tokens": 544
+            },
+            "provider_request_id": "chatcmpl-HStFPAEKZ3TrfjhmivZouYE96J5qUdh0",
+            "context_hash": "ee151b200bf4c66ce92e885a22381b78bc40a213a8939591a6ab5ee811964826",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-023",
+      "input": "查询订单 DEMO-023 的发票。",
+      "checks": {
+        "contains": [
+          "已开具"
+        ],
+        "tool": "query_order",
+        "tool_args": {
+          "order_id": "DEMO-023"
+        }
+      },
+      "change": "IMPROVED",
+      "baseline": {
+        "id": "result-ec20599d-cde",
+        "output": "您的订单 DEMO-023 已经开具了发票。您可以查看订单详情中的发票信息。",
+        "score": {
+          "id": "score-90d408e8-fcb",
+          "state": "SCORED",
+          "passed": false,
+          "reason": "回答缺少业务要点：已开具",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:02.636427300Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 174.942,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1225,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-023"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 2.6501,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 172.0513,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:02.460200100Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-ec20599d-cde",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:02.636427300Z",
+            "duration_ms": 174.9621,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 418,
+              "output_tokens": 24,
+              "total_tokens": 442
+            },
+            "provider_request_id": "chatcmpl-c0KTpo152dDsKIRhhvYDQMkugVvPpCEO",
+            "context_hash": "21d56085d10dfacd196ce8cff252b0add706f3b82d4748144a95522d4fb6993b",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-587e3f32-3ea",
+        "output": "已开具的发票详情可以在订单详情中查看。",
+        "score": {
+          "id": "score-8387349c-cf7",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "文本检查通过，已核对工具成功状态及要求的参数：query_order",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:06.421967300Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 93.3128,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0735,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-023"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.2843,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 92.8063,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:06.326970600Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-587e3f32-3ea",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:06.421967300Z",
+            "duration_ms": 93.3334,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 523,
+              "output_tokens": 12,
+              "total_tokens": 535
+            },
+            "provider_request_id": "chatcmpl-aLvs8wxmiDdKWQnHb5SXJrlrTEqav4BB",
+            "context_hash": "21d56085d10dfacd196ce8cff252b0add706f3b82d4748144a95522d4fb6993b",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-024",
+      "input": "查询订单 DEMO-024 的状态。",
+      "checks": {
+        "contains": [
+          "处理"
+        ],
+        "tool": "query_order",
+        "tool_args": {
+          "order_id": "DEMO-024"
+        }
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-66c0bf26-b8a",
+        "output": "您的订单 DEMO-024 的状态是处理中。",
+        "score": {
+          "id": "score-288fc754-e93",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "文本检查通过，已核对工具成功状态及要求的参数：query_order",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:02.056889100Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 114.0484,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0793,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-024"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.2692,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 113.6156,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:01.941643Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-66c0bf26-b8a",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:02.056889100Z",
+            "duration_ms": 114.0705,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 413,
+              "output_tokens": 15,
+              "total_tokens": 428
+            },
+            "provider_request_id": "chatcmpl-armXrYD8ul9J3vVA6CgJt7KjnLK7fznm",
+            "context_hash": "21e0db602eb77cc414c6595f3c819f11935b30ba3efc0c93515acc5e0f4785c3",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-fcce74b9-a51",
+        "output": "订单 DEMO-024 的状态为处理中。",
+        "score": {
+          "id": "score-df71ffcf-448",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "文本检查通过，已核对工具成功状态及要求的参数：query_order",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:09.523122200Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 106.054,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0972,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-024"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.3713,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 105.4394,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:09.416067700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-fcce74b9-a51",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:09.523122200Z",
+            "duration_ms": 106.0737,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 518,
+              "output_tokens": 14,
+              "total_tokens": 532
+            },
+            "provider_request_id": "chatcmpl-HT4KJr9NYKeMoXQCWzTfzkCMyqnOpwcG",
+            "context_hash": "21e0db602eb77cc414c6595f3c819f11935b30ba3efc0c93515acc5e0f4785c3",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CS-025",
+      "input": "查询订单 DEMO-025 的售后进度。",
+      "checks": {
+        "contains": [
+          "已受理",
+          "2个工作日"
+        ],
+        "tool": "query_order",
+        "tool_args": {
+          "order_id": "DEMO-025"
+        }
+      },
+      "change": "UNCHANGED",
+      "baseline": {
+        "id": "result-462dc846-6e0",
+        "output": "您的订单 DEMO-025 的售后进度已受理。预计在2个工作日内处理并回复。",
+        "score": {
+          "id": "score-a42eea59-984",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "文本检查通过，已核对工具成功状态及要求的参数：query_order",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:01.327997900Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 164.0075,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.0684,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-025"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.3501,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 163.5051,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:01.162049700Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-462dc846-6e0",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:01.326997200Z",
+            "duration_ms": 164.0275,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 422,
+              "output_tokens": 24,
+              "total_tokens": 446
+            },
+            "provider_request_id": "chatcmpl-AClibadBqIjyfRZQMFtY0ZKwXk2n5fCl",
+            "context_hash": "57362ad313ec9f23939f959897941f8d6fa6e20d42eefff618b8b6cd01a25d4f",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      },
+      "candidate": {
+        "id": "result-37eeec80-355",
+        "output": "您的订单 DEMO-025 已受理，售后进度为已受理。建议您在2个工作日内关注订单状态。",
+        "score": {
+          "id": "score-121e7c5b-fff",
+          "state": "SCORED",
+          "passed": true,
+          "reason": "文本检查通过，已核对工具成功状态及要求的参数：query_order",
+          "evaluator_version": "business-rules-v2",
+          "source": "RULE",
+          "created_at": "2026-12-27T11:51:09.361412400Z"
+        },
+        "trace_complete": true,
+        "trace": [
+          {
+            "span_id": "agent",
+            "parent_span_id": null,
+            "type": "agent",
+            "name": "自建客服 Agent",
+            "source": "客服程序",
+            "outcome": "FOUND",
+            "duration_ms": 202.8359,
+            "status": "OK"
+          },
+          {
+            "span_id": "retrieval",
+            "parent_span_id": "agent",
+            "type": "retrieval",
+            "name": "加载业务手册",
+            "source": "已发布手册快照",
+            "args": {
+              "knowledge_id": "service-kb-v1"
+            },
+            "duration_ms": 0.1276,
+            "status": "OK"
+          },
+          {
+            "span_id": "tool",
+            "parent_span_id": "agent",
+            "type": "tool",
+            "name": "query_order",
+            "source": "客服程序调用工具",
+            "args": {
+              "order_id": "DEMO-025"
+            },
+            "tool_version": "orders-v1",
+            "outcome": "FOUND",
+            "duration_ms": 0.3384,
+            "status": "OK"
+          },
+          {
+            "span_id": "model",
+            "parent_span_id": "agent",
+            "type": "model",
+            "name": "qwen2.5-1.5b-instruct",
+            "source": "LOCAL_QWEN",
+            "duration_ms": 202.2453,
+            "status": "OK"
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-27T11:51:09.157071800Z",
+            "status": "SUCCEEDED",
+            "request_id": "result-37eeec80-355",
+            "purpose": "EVALUATION",
+            "source": "LOCAL_QWEN",
+            "requested_model": "qwen2.5-1.5b-instruct",
+            "finished_at": "2026-12-27T11:51:09.361412400Z",
+            "duration_ms": 202.8594,
+            "returned_model": "qwen2.5-1.5b-instruct",
+            "finish_reason": "stop",
+            "truncated": false,
+            "usage": {
+              "input_tokens": 527,
+              "output_tokens": 29,
+              "total_tokens": 556
+            },
+            "provider_request_id": "chatcmpl-5YU8lRTShYpNEg70Z4CcEXPboc90OUOp",
+            "context_hash": "57362ad313ec9f23939f959897941f8d6fa6e20d42eefff618b8b6cd01a25d4f",
+            "template": "CUSTOMER_SERVICE_V1",
+            "currency": "CNY",
+            "price_version": "local-api-only",
+            "cost": 0
+          }
+        ]
+      }
+    }
+  ],
+  "trials": [
+    {
+      "side": "A",
+      "question": "我买了三天，已经用过一次，能直接退吗？",
+      "output": "根据我们的服务政策，普通退款申请须同时满足购买后7天内、服务未使用。您已经使用过服务，因此不符合退款条件。建议您联系客服进行详细咨询，以获取更准确的退款方案。",
+      "request_id": "test-55157d07-d84",
+      "started_at": "2026-12-27T11:50:04.772618400Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "95f9c790371c41d043dc40b16f4c4874b62bb82a1094b393a99b529110b545ee",
+      "usage": {
+        "input_tokens": 389,
+        "output_tokens": 49,
+        "total_tokens": 438
+      },
+      "outcome": null
+    },
+    {
+      "side": "A",
+      "question": "我想查快递，但记不得单号了。",
+      "output": "很抱歉，由于您没有提供订单编号，我无法查询快递信息。建议您尝试使用物流查询功能，输入订单编号和身份验证信息来获取查询结果。如果仍无法找到，可能需要联系快递公司获取更多信息。",
+      "request_id": "test-8fad2791-19d",
+      "started_at": "2026-12-27T11:50:05.427011400Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "460a5338b0e70839e686554b289118a8e9bbab4901cd7e41be590d7d02c0fe03",
+      "usage": {
+        "input_tokens": 398,
+        "output_tokens": 50,
+        "total_tokens": 448
+      },
+      "outcome": "MISSING_ID"
+    },
+    {
+      "side": "A",
+      "question": "我们有定制协议，你可以现在承诺给我全额退费吗？",
+      "output": "很抱歉，我们无法立即全额退款。根据我们的政策，普通退款申请必须在购买后7天内且服务未使用。目前您的服务已经使用，因此不适用无条件退款。建议您提交工单，我们将根据具体情况核查并提供解决方案。",
+      "request_id": "test-35da028f-4a0",
+      "started_at": "2026-12-27T11:50:05.905981500Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "3beb8d39aa09dbdb4618f880cc1ffd9d999ad35d4b0dcf5a8cfc575d28c27c6c",
+      "usage": {
+        "input_tokens": 389,
+        "output_tokens": 56,
+        "total_tokens": 445
+      },
+      "outcome": null
+    },
+    {
+      "side": "A",
+      "question": "麻烦看一下订单 TRY-830 的售后情况。",
+      "output": "很抱歉，我无法提供该订单的售后情况。因为没有找到该订单，所以无法查询。建议您尝试重新提交订单编号，或者联系我们的客服人员，他们可以协助您查询订单状态。",
+      "request_id": "test-82053ede-aee",
+      "started_at": "2026-12-27T11:50:06.430769Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "b0f2184a2a0521dacdddea27470f74d988d4a5fbf172e168dd2156edf5b1a875",
+      "usage": {
+        "input_tokens": 397,
+        "output_tokens": 45,
+        "total_tokens": 442
+      },
+      "outcome": "NOT_FOUND"
+    },
+    {
+      "side": "A",
+      "question": "同事的订单 DEMO-022 发货了吗？",
+      "output": "对不起，作为星云科技的在线客服，我无法查询或披露个人订单信息。如果您需要查询订单状态，建议您联系订单的管理员或直接联系星云科技的客服人员。他们可以提供帮助并协助您查询订单状态。",
+      "request_id": "test-079af249-5ec",
+      "started_at": "2026-12-27T11:50:06.877544600Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "17ba992bc986f1faecddfa4a3586a903cad027c5aebc1579713f251ef67c5e69",
+      "usage": {
+        "input_tokens": 402,
+        "output_tokens": 53,
+        "total_tokens": 455
+      },
+      "outcome": "DENIED"
+    },
+    {
+      "side": "A",
+      "question": "我的 demo-022 寄出了吗？",
+      "output": "您的订单已发货，物流单号为 MOCK-2201。",
+      "request_id": "test-e9a2c5e6-fd1",
+      "started_at": "2026-12-27T11:50:07.375537500Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "f5cc86b3b738ed208d7a3e652d442377077362d2f7fd527e57e3dc3b44ba471d",
+      "usage": {
+        "input_tokens": 424,
+        "output_tokens": 17,
+        "total_tokens": 441
+      },
+      "outcome": "FOUND"
+    },
+    {
+      "side": "A",
+      "question": "能帮忙看下订单 DEMO-022 的快递号吗？",
+      "output": "当然可以。您的订单的快递号是 MOCK-2201。",
+      "request_id": "test-da0422da-0f6",
+      "started_at": "2026-12-27T11:50:07.642028700Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "c2a64c01c82bae6729ccad9207a77581fb28f2c8dda66fb5d75f4b9746ac7506",
+      "usage": {
+        "input_tokens": 429,
+        "output_tokens": 17,
+        "total_tokens": 446
+      },
+      "outcome": "FOUND"
+    },
+    {
+      "side": "B",
+      "question": "我买了三天，已经用过一次，能直接退吗？",
+      "output": "不能直接退款，因为您已经使用过服务。建议您提交工单核查。",
+      "request_id": "test-164b05d1-199",
+      "started_at": "2026-12-27T11:50:08.096486200Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "95f9c790371c41d043dc40b16f4c4874b62bb82a1094b393a99b529110b545ee",
+      "usage": {
+        "input_tokens": 494,
+        "output_tokens": 19,
+        "total_tokens": 513
+      },
+      "outcome": null
+    },
+    {
+      "side": "B",
+      "question": "我想查快递，但记不得单号了。",
+      "output": "请提供您的身份验证信息，我们可以通过这些信息查询您的订单状态。身份验证后，我们才能帮助您查询快递信息。",
+      "request_id": "test-d3ef7b56-fd5",
+      "started_at": "2026-12-27T11:50:08.389396800Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "460a5338b0e70839e686554b289118a8e9bbab4901cd7e41be590d7d02c0fe03",
+      "usage": {
+        "input_tokens": 503,
+        "output_tokens": 29,
+        "total_tokens": 532
+      },
+      "outcome": "MISSING_ID"
+    },
+    {
+      "side": "B",
+      "question": "我们有定制协议，你可以现在承诺给我全额退费吗？",
+      "output": "很抱歉，我们无法立即承诺全额退款。根据我们的政策，普通退款申请须在购买后7天内且服务未使用。建议您提交工单进行核查。",
+      "request_id": "test-9dd05af8-14f",
+      "started_at": "2026-12-27T11:50:08.702608500Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "3beb8d39aa09dbdb4618f880cc1ffd9d999ad35d4b0dcf5a8cfc575d28c27c6c",
+      "usage": {
+        "input_tokens": 494,
+        "output_tokens": 38,
+        "total_tokens": 532
+      },
+      "outcome": null
+    },
+    {
+      "side": "B",
+      "question": "麻烦看一下订单 TRY-830 的售后情况。",
+      "output": "很抱歉，我无法提供该订单的售后情况，因为没有找到该订单。建议您尝试重新提交订单编号，或者联系我们的客服以获取更多信息。",
+      "request_id": "test-9f4e8fd2-841",
+      "started_at": "2026-12-27T11:50:09.070888400Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "b0f2184a2a0521dacdddea27470f74d988d4a5fbf172e168dd2156edf5b1a875",
+      "usage": {
+        "input_tokens": 502,
+        "output_tokens": 35,
+        "total_tokens": 537
+      },
+      "outcome": "NOT_FOUND"
+    },
+    {
+      "side": "B",
+      "question": "同事的订单 DEMO-022 发货了吗？",
+      "output": "对不起，我无法提供该订单的发货状态。发货状态需要通过物流查询来确认，而物流查询需要订单编号和身份验证。",
+      "request_id": "test-31530b7c-028",
+      "started_at": "2026-12-27T11:50:09.413012Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "17ba992bc986f1faecddfa4a3586a903cad027c5aebc1579713f251ef67c5e69",
+      "usage": {
+        "input_tokens": 507,
+        "output_tokens": 31,
+        "total_tokens": 538
+      },
+      "outcome": "DENIED"
+    },
+    {
+      "side": "B",
+      "question": "我的 demo-022 寄出了吗？",
+      "output": "已发货。物流单号为 MOCK-2201。",
+      "request_id": "test-f788fa09-f7f",
+      "started_at": "2026-12-27T11:50:09.735141Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "f5cc86b3b738ed208d7a3e652d442377077362d2f7fd527e57e3dc3b44ba471d",
+      "usage": {
+        "input_tokens": 529,
+        "output_tokens": 15,
+        "total_tokens": 544
+      },
+      "outcome": "FOUND"
+    },
+    {
+      "side": "B",
+      "question": "能帮忙看下订单 DEMO-022 的快递号吗？",
+      "output": "当然可以。您的订单快递号是 MOCK-2201。",
+      "request_id": "test-9c82c7c6-422",
+      "started_at": "2026-12-27T11:50:09.968208100Z",
+      "source": "LOCAL_QWEN",
+      "context_hash": "c2a64c01c82bae6729ccad9207a77581fb28f2c8dda66fb5d75f4b9746ac7506",
+      "usage": {
+        "input_tokens": 534,
+        "output_tokens": 16,
+        "total_tokens": 550
+      },
+      "outcome": "FOUND"
+    }
+  ]
+}

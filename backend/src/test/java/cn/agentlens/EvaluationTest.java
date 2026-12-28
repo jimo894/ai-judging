@@ -20,5 +20,27 @@ class EvaluationTest {
   var response=obj("output","已支付","trace_complete",true,"trace",arr().add(obj("type","tool","name","query_order","args",obj("order_id","2"))));
   assertThat(Evaluation.score(c,response).path("passed").asBoolean()).isFalse();
  }
+ @Test void toolsNeedSuccessAndCorrectArgumentsOnTheSameSpan() {
+  var args=obj("order_id","DEMO-022");
+  var c=obj("checks",obj("tool","query_order","tool_args",args,"contains",List.of("已发货")));
+  var r=obj("trace_complete",true,"output","已发货");
+  var trace=arr().add(obj("type","agent"));
+  r.set("trace",trace);
+  assertThat(Evaluation.score(c,r).get("passed").asText()).isEqualTo("false");
+  var tool=obj("name","query_order","type","tool","status","OK");
+  trace.add(tool);
+  assertThat(str(Evaluation.score(c,r),"state")).isEqualTo("UNKNOWN");
+  tool.set("args",args);
+  tool.remove("status");
+  assertThat(str(Evaluation.score(c,r),"state")).isEqualTo("UNKNOWN");
+  tool.put("status","ERROR");
+  trace.add(obj("type","tool","name","query_order","status","OK","args",obj("order_id","wrong")));
+  assertThat(Evaluation.score(c,r,Evaluation.LEGACY).get("passed").asBoolean()).isTrue();
+  assertThat(Evaluation.score(c,r).get("passed").asText()).isEqualTo("false");
+  tool.put("status","OK");
+  assertThat(Evaluation.score(c,r).get("passed").asBoolean()).isTrue();
+  assertThat(str(Evaluation.score(c,r.put("trace_complete",false)),"state")).isEqualTo("UNKNOWN");
+  assertThat(Evaluation.score(c,r.put("output","不清楚")).get("passed").asText()).isEqualTo("false");
+ }
  @Test void hashIgnoresObjectFieldOrder(){assertThat(hash(parse("{\"a\":1,\"b\":2}"))).isEqualTo(hash(parse("{\"b\":2,\"a\":1}")));}
 }

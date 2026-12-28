@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { LoaderCircle, Send } from 'lucide-vue-next'
 import { api, ApiError, type RecordData as R } from '../api'
 import { agentSource } from '../modules/agentSources'
+import ServiceEvidence from './ServiceEvidence.vue'
 const { selected } = defineProps<{selected: R}>()
 const question = ref(''), busy = ref(''), error = ref(''), health = ref('')
 const result = ref<R | null>(null)
@@ -60,6 +61,7 @@ async function perform(action: 'health' | 'ask') {
         <p v-else-if="result.ok">{{ result.has_trace ? '有步骤数据' : '无步骤数据' }} · {{ result.has_usage ? '有 Token 数据' : 'Token 未提供' }}</p>
         <p>测试用量（Token） · 输入 {{ result.usage?.input_tokens ?? '未知' }} · 输出 {{ result.usage?.output_tokens ?? '未知' }} · 合计 {{ result.usage?.total_tokens ?? '未知' }}</p>
         <p>部署版本 {{ result.actual_version ?? '未核实' }}</p>
+        <ServiceEvidence v-if="selected.template" :result="result"/>
         <small>试问编号 {{ result.request_id }}</small>
       </section>
     <div v-if="error" class="error-box" role="alert">{{ result?.error_code }} {{ error }}</div>

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { agentSource } from '../modules/agentSources'
+import RunAgentSnapshot from './RunAgentSnapshot.vue'
+import ServiceEvidence from './ServiceEvidence.vue'
 import type { RecordData as R } from '../api'
 
-const props = defineProps<{ row: R }>()
+const props = defineProps<{ row: R; comparison:R|null; admin:boolean }>()
+const emit=defineEmits<{open:[result:R]}>()
 const sides = computed(() => [
   { key: 'baseline', label: 'A · 基线版本', result: props.row.baseline },
   { key: 'candidate', label: 'B · 候选版本', result: props.row.candidate }
@@ -33,6 +36,7 @@ function text(value: unknown, missing: string) {
     <h2>{{row.input || '未提供业务问题'}}</h2>
     <div class="detail-badges"><span class="pill" :class="row.change==='REGRESSED'?'danger':row.change==='IMPROVED'?'success':row.change==='INCOMPARABLE'?'warning':'neutral'">{{changes[row.change] || '未知变化'}}</span><span v-for="(tag,index) in tags" :key="index" class="pill neutral">{{tag}}</span></div>
     <p v-if="row.change==='INCOMPARABLE'" class="info-callout">不可比原因：{{row.reason || '至少一版尚未完成有效判定'}}。请结合两侧的执行状态和评分理由查看。</p>
+    <p v-if="row.warnings?.length" class="warning-text">{{row.warnings.join('、')}}。不能将差异全部归因于提示词。</p>
     <div class="answer-columns">
       <section v-for="side in sides" :key="side.key" :aria-label="side.label" class="answer-column">
         <h3>{{side.label}}</h3>
@@ -46,7 +50,18 @@ function text(value: unknown, missing: string) {
             <dt>耗时</dt><dd>{{typeof side.result.duration_ms==='number'?`${Math.round(side.result.duration_ms)} ms`:'未知'}}</dd>
             <dt>输入 Token</dt><dd>{{side.result.usage?.input_tokens ?? '未知'}}</dd>
             <dt>输出 Token</dt><dd>{{side.result.usage?.output_tokens ?? '未知'}}</dd>
+            <dt>总 Token</dt><dd>{{side.result.usage?.total_tokens ?? '未知'}}</dd>
+            <dt>判定来源</dt><dd>{{side.result.score?.source==='HUMAN'?'人工复核 · '+side.result.score.reviewer:'规则评分'}} · {{side.result.score?.evaluator_version}}</dd>
+            <dt>部署版本</dt><dd>{{side.result.actual_version??'未核实'}}</dd>
+            <dt>结果编号</dt><dd>{{side.result.id}}</dd>
           </dl>
+          <button v-if="side.result.id" class="text-button" @click="emit('open',side.result)">查看结果与复核历史</button>
+          <details v-if="comparison?.[side.key]?.manifest">
+            <summary>当时的配置</summary>
+            <RunAgentSnapshot v-if="admin && comparison[side.key].agent_id" :id="comparison[side.key].agent_id"/>
+            <pre>{{JSON.stringify(comparison[side.key].manifest,null,2)}}</pre>
+          </details>
+          <ServiceEvidence v-if="side.result.template==='CUSTOMER_SERVICE_V1'" :result="side.result"/>
         </template>
         <p v-else class="empty-state">{{side.key==='candidate'?'候选版本无此案例':'基线版本无此案例'}}</p>
       </section>
@@ -56,5 +71,5 @@ function text(value: unknown, missing: string) {
 </template>
 
 <style scoped>
-.compare-detail h2{line-height:1.6;overflow-wrap:anywhere}.answer-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:20px 0}.answer-column{min-width:0;padding:0 22px 0 0}.answer-column+ .answer-column{border-left:1px solid #e2e8f0;padding:0 0 0 22px}.answer-column h3{margin-top:0}.answer-box,.score-reason,.reference-box{white-space:pre-wrap;overflow-wrap:anywhere}.score-reason{line-height:1.8}.score-reason.danger{background:#fff1f2;color:#b42338;border-left:3px solid #e35d6a;padding:12px;border-radius:5px}dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:12px}dt{color:#7c8ea9}dd{margin:0;overflow-wrap:anywhere}.reference-section{border-top:1px solid #e2e8f0;padding-top:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere}.empty-state{padding:24px 8px}@media(max-width:600px){.answer-column{padding-right:10px}.answer-column+ .answer-column{padding-left:10px}dl{grid-template-columns:1fr;gap:6px}.answer-column h3{font-size:13px}}
+summary{cursor:pointer;font-size:12px;color:#3858bd;margin-top:8px}.compare-detail h2{line-height:1.6;overflow-wrap:anywhere}.answer-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:20px 0}.answer-column{min-width:0;padding:0 22px 0 0}.answer-column+ .answer-column{border-left:1px solid #e2e8f0;padding:0 0 0 22px}.answer-column h3{margin-top:0}.answer-box,.score-reason,.reference-box{white-space:pre-wrap;overflow-wrap:anywhere}.score-reason{line-height:1.8}.score-reason.danger{background:#fff1f2;color:#b42338;border-left:3px solid #e35d6a;padding:12px;border-radius:5px}dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:12px}dt{color:#7c8ea9}dd{margin:0;overflow-wrap:anywhere}.reference-section{border-top:1px solid #e2e8f0;padding-top:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere}.empty-state{padding:24px 8px}@media(max-width:600px){.answer-column{padding-right:10px}.answer-column+ .answer-column{padding-left:10px}dl{grid-template-columns:1fr;gap:6px}.answer-column h3{font-size:13px}}
 </style>

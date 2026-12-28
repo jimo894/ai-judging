@@ -147,18 +147,26 @@ class RetestCalls {
         long start = System.nanoTime();
         try {
             ObjectNode response = client.call(agent, input, str(call, "id"), port);
-            AgentUsage.attach(call, response);
+            attach(call,agent,response);
             String output = str(response, "output");
             if (output.isBlank()) fail(call, "EMPTY_OUTPUT");
             else if (output.length() > 10000) fail(call, "OUTPUT_TOO_LONG");
             else call.put("status", "SUCCEEDED").put("actual_output", output);
         } catch (HttpTimeoutException timeout) { fail(call, "TIMEOUT"); }
-        catch (AgentClient.CallFailure failure) { AgentUsage.attach(call, failure.metadata); fail(call, failure.code); }
+        catch (AgentClient.CallFailure failure) { attach(call,agent,failure.metadata); fail(call, failure.code); }
         catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); fail(call, "INTERRUPTED"); }
         catch (Exception failure) { fail(call, "CONNECTION_OR_PROTOCOL_ERROR"); }
         AgentUsage.price(call,agent);
         call.put("duration_ms", (System.nanoTime() - start) / 1_000_000).put("finished_at", now());
         store.save(call);
+    }
+
+    private static void attach(ObjectNode call, JsonNode agent, JsonNode response) {
+        AgentUsage.attach(call,response);
+        if (CustomerService.enabled(agent)) {
+            call.set("trace",response.get("trace"));
+            call.put("trace_complete",response.path("trace_complete").asBoolean());
+        }
     }
 
     private void fail(ObjectNode call, String code) {

@@ -32,11 +32,17 @@ class FailureReasonAssistant {
     private final Semaphore available = new Semaphore(2);
     private final String endpoint, model, key;
     private final boolean demo;
+    private final Store store;
 
+    @org.springframework.beans.factory.annotation.Autowired
     FailureReasonAssistant(@Value("${agentlens.reason.endpoint:}") String endpoint,
             @Value("${agentlens.reason.model:}") String model, @Value("${agentlens.reason.key:}") String key,
-            @Value("${agentlens.demo}") boolean demo) {
+            @Value("${agentlens.demo}") boolean demo, Store store) {
         this.endpoint = endpoint.strip(); this.model = model.strip(); this.key = key; this.demo = demo;
+        this.store = store;
+    }
+    FailureReasonAssistant(String endpoint,String model,String key,boolean demo) {
+        this(endpoint,model,key,demo,null);
     }
 
     String mode() {
@@ -62,7 +68,7 @@ class FailureReasonAssistant {
         try {
             var evidence = obj("input", record.get("input"), "reference_answer", record.get("reference_answer"),
                 "pass_criteria", record.get("pass_criteria"), "actual_output", output);
-            JsonNode suggestion = parseSuggestion(complete(RETEST_INSTRUCTION, evidence));
+            JsonNode suggestion = parseSuggestion(complete(RETEST_INSTRUCTION, evidence, record));
             String verdict = str(suggestion, "verdict"), reason = suggestion.path("reason").textValue();
             check(List.of("PASS", "FAIL", "REVIEW").contains(verdict) && reason != null && !reason.isBlank(),
                 502, "MODEL_ERROR", "模型未返回有效的建议和依据，请重试或手动判断");
@@ -89,7 +95,7 @@ class FailureReasonAssistant {
         var evidence = obj("input", record.get("input"), "actual_answer", record.get("actual_answer"),
             "reference_answer", record.get("reference_answer"), "pass_criteria", record.get("pass_criteria"));
         if (record.hasNonNull("trace")) evidence.set("trace", record.get("trace"));
-        String result = complete(INSTRUCTION, evidence);
+        String result = complete(INSTRUCTION, evidence, record);
         // Older analysis endpoints respond with a plain sentence. Never infer a category from it.
         if (!result.matches("(?s).*[{}\\[\\]`].*") && result.matches("(?s).*\\p{IsHan}.*")) {
             check(!INTERNAL.matcher(result).find(), 502, "MODEL_ERROR", "草稿缺少可核对的轨迹依据，请手动填写");
@@ -129,7 +135,24 @@ class FailureReasonAssistant {
             "scenario_tags", tags, "evidence", excerpts, "checks", checks);
     }
 
-    private String complete(String instruction, ObjectNode evidence) {
+    private String complete(String instruction, ObjectNode evidence, ObjectNode record) {
+        var usage = obj("purpose","ASSISTANCE","failure_case_id",record.get("id"),"started_at",now(),
+            "billing_source","UNKNOWN","status","CALL_ERROR","requested_model",model);
+        long start = System.nanoTime();
+        try {
+            var result = request(instruction,evidence,usage);
+            usage.put("status","SUCCEEDED");
+            return result;
+        } catch (ApiError error) {
+            usage.put("error_code",error.code);
+            throw error;
+        } finally {
+            usage.put("duration_ms",(System.nanoTime()-start)/1e6);
+            if (store!=null) store.insert("assistant_usage",str(record,"project_id"),usage);
+        }
+    }
+
+    private String request(String instruction, ObjectNode evidence, ObjectNode usage) {
         var payload = obj("model", model, "stream", false, "messages", List.of(
             obj("role", "system", "content", instruction), obj("role", "user", "content", evidence.toString())));
         try {
@@ -143,7 +166,9 @@ class FailureReasonAssistant {
             var response = client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
             check(response.statusCode() == 200, 502, "MODEL_ERROR", "分析模型请求失败，请检查服务配置或稍后重试");
             check(response.body().length <= 1048576, 502, "MODEL_ERROR", "分析模型响应过大");
-            JsonNode choice = M.readTree(response.body()).path("choices").path(0);
+            JsonNode root = M.readTree(response.body());
+            usage.set("usage",AgentUsage.tokens(root.path("usage"),"prompt_tokens","completion_tokens"));
+            JsonNode choice = root.path("choices").path(0);
             String result = choice.path("message").path("content").textValue();
             check(result != null && !result.isBlank() && result.length() <= 10000 && !"length".equals(str(choice,"finish_reason")),
                 502, "MODEL_ERROR", "未取得完整有效的草稿，请重试");

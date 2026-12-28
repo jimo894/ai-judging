@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import { agentSource } from '../modules/agentSources'
+import ServiceEvidence from './ServiceEvidence.vue'
 import { Check, LoaderCircle, Play } from 'lucide-vue-next'
 import { api, ApiError, type RecordData } from '../api'
 import type { Answer, VerificationTarget } from '../modules/failureTracking'
@@ -8,7 +9,7 @@ import type { Answer, VerificationTarget } from '../modules/failureTracking'
 type Call = {
   id: string; status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'CALL_ERROR'
   created_at: string; started_at?: string; finished_at?: string; duration_ms?: number
-  truncated?: boolean; advice?: string
+  truncated?: boolean; advice?: string; template?: string
   actual_output?: string; actual_version?: string; error_code?: string; agent_name: string; source: string
 }
 const props = defineProps<{ agents: RecordData[]; caseId: string; version: string; blocked: boolean; target: VerificationTarget | null }>()
@@ -86,6 +87,7 @@ function reset() {
         <li v-if="task.finished_at" :class="{failed: !received}">{{ received ? '已收到回答' : '调用失败' }} · {{ task.duration_ms ?? '—' }} ms</li>
       </ol>
       <p v-if="received">{{agentSource(task?.source)}} · 回答已填入下方，请人工判断并保存。</p>
+      <details v-if="task?.template"><summary>查看客服调用链路</summary><ServiceEvidence :result="task"/></details>
       <p v-if="task?.truncated" class="warning-text">回答已截断，请核对原文。</p>
     </div>
     <p v-if="message" class="error-box" role="alert">{{ message }}</p>

@@ -20,8 +20,12 @@
 | GET /handbooks/{id} | 手册快照 ID | 管理员读取已发布原文 |
 | POST /handbooks | project_id,name,content,parent_id? | 管理员发布新手册或修订版 |
 | POST /agents | 见下方配置 | 管理员创建不可覆盖的新快照 |
+| POST /agents/local-service-pair | 仅 project_id=project-demo | 演示项目管理员创建或取回同一组 A、B 快照摘要、knowledge_id 和 dataset_id |
 | GET /agents/{id}/health | 无 | 本地千问健康检查，管理员或开发者，不触发生成 |
 | POST /agents/{id}/test | 无请求体或仅 input | 管理员或开发者，实际调用一次，返回回答和计量 |
+| POST /experiments/prompt-ab/preview | project_id、dataset_id、baseline_agent_id、candidate_agent_id | 演示项目管理员或开发者，预检条件和本机状态，不生成 |
+| POST /experiments/prompt-ab | 同预检，必传 Idempotency-Key | 202，原子创建提示词实验和两个原生批次 |
+| POST /experiments/version-ab | 同预检，必传 Idempotency-Key | 202，显式选择普通对比，保留差异和配对关系 |
 | GET /runs?project_id=… | 项目 | 批次列表和后端计算指标 |
 | POST /runs | project_id,dataset_id,agent_id,name?,max_requests,max_retries? | 202；管理员/开发者；必须有 Idempotency-Key 请求头 |
 | GET /runs/{id} | 无 | manifest、状态、指标和案例结果 |
@@ -73,6 +77,16 @@ usage 映射 input_tokens、output_tokens、total_tokens，未报告的字段保
 
 试问失败仍为 HTTP 422 和 code=CONNECTION_FAILED，message 给出排查建议，error_code 细分 LOCAL_DISABLED、OFFLINE、AUTH_FAILED、RATE_LIMITED、BUSY、TIMEOUT、CONTEXT_LIMIT、EMPTY_OUTPUT、INVALID_RESPONSE、RESPONSE_TOO_LARGE 等。通用 HTTP 保留 HTTP_状态码。响应不含原始上游错误体，失败不提供模拟回答。
 
+### 自建客服模板
+
+通过 POST /agents 为普通 LOCAL_QWEN 配置同时指定 `"template":"CUSTOMER_SERVICE_V1"`、本项目已发布的 knowledge_id 和 `"tool_version":"orders-v1"`。模型、解码与计量沿用本地千问。服务端固定测试身份并冻结 orders_hash，不允许提交订单正文、身份、工具地址或任意工具版本。手册、提示词与订单资源独立于题库，位于 backend/src/main/resources/customer-service。预设接口锁定演示项目并在同一事务写入手册与两份配置，检查已发布 dataset-demo-v1 的题数和摘要。已存在的资源与预设不符时返回 409，不覆盖。
+
+每次只发一条 system 和一条 user。前者依次拼接系统指令、手册和适用的查询信息，后者为用户原话。context_hash 是移除指令正文后这两条消息的规范 JSON SHA-256，包含手册前的两个换行。工具按用户输入中的字母前缀、短横线和数字识别单号并转大写。orders-v1 的五条记录属于同一虚构身份。OTHER- 前缀保留为越权测试，显式代查他人订单也拒绝。多单号待澄清，缺号时不调用。非演示格式的编号在步骤中掩码。
+
+试问响应、评测结果和复测调用可含 template、context_hash、trace、trace_complete。试问数据库只保留元数据。程序步骤包含 span_id、parent_span_id、type、source、name、status、duration_ms。只读工具名 query_order，来源「客服程序调用工具」，args.order_id 保留模拟编号。FOUND 表示已授权成功，DENIED、NOT_FOUND、UNAVAILABLE 分别表示拒绝、无记录、数据源异常，均不提供订单字段。MISSING_ID、MULTIPLE_IDS 只记在编排步骤。完整度仅覆盖可观测的程序步骤，模型失败保留已观测步骤并标记不完整。自建客服链路拒绝 /traces/batch 追加。
+
+新批次 business-rules-v2 要求同一工具步骤同时满足名称、预期参数和 status=OK。完整链路明确缺调用、参数不匹配或执行失败判失败。状态证据不足或链路不完整时工具项未知，已明确的文本失败仍判失败。人工题默认 UNKNOWN。旧批次按清单中的 v1 保留原语义，复核追加历史，评分版本不同的批次不可正式计算差值。
+
 ### 配置快照与业务手册
 
 - POST /agents 首次创建返回 version=1、series_id=id，后续提交完整可编辑配置，附 parent_id（当前最新快照 ID）和 change_note（1 至 500 字）。不可传入服务端管理的 id、config_hash、创建人等字段。复制时附 copied_from_id，省略 parent_id，建立独立系列。
@@ -81,6 +95,22 @@ usage 映射 input_tokens、output_tokens、total_tokens，未报告的字段保
 - 通用 HTTP 接受 capability、idempotent、endpoint、secret_ref。外部知识库登记需同时传 knowledge_version、knowledge_source，可选 tool_version。这些字段仅记录外部声明。HTTP 禁传本地提示词和解码参数，MOCK 仅接受公共字段及 variant。
 - 清单按 agent_id 引用不可变文档。agent_version 是平台系列序号，prompt_version 和 prompt_hash 是系统指令摘要，knowledge_version 指向本地手册快照或外部声明。knowledge_hash 为本地手册内容摘要。清单同时固定模型、解码参数、超时、重试、计费、题集摘要和评分器版本。执行及中断恢复均按原 ID 加载，密钥在每次调用时按绑定解析。
 - 本地响应仅将明确报告的 deployment_version 识别为部署版本，HTTP 沿用 agent_version 或 model_version。请求模型、返回别名和配置哈希不能验证修复。未报告的实际版本保持未知。列表、审计与清单不包含连接地址、密钥引用、提示词或手册正文。脱敏报告另隐藏名称、自由填写的价格版本与外部版本以及问答原文。
+
+## 本地千问提示词实验
+
+三个接口只接受以下四个字段。只支持演示项目的已发布原版 25 题和两份本项目本地自建客服快照。手册、工具、模型清单或题集不可验证时不允许启动。其他项目、通用 HTTP、MOCK 等沿用 `/runs` 和 `/comparisons`。
+
+```json
+{"project_id":"project-demo","dataset_id":"dataset-demo-v1","baseline_agent_id":"agent-local-service-A-v1","candidate_agent_id":"agent-local-service-B-v1"}
+```
+
+- 预检输出 `ready`、`mode`、`differences`、两侧 manifest 摘要、题集摘要、评分版本、运行摘要、每侧预算、重试次数与流式开关。自定义提示词原文仅管理员可读。开发者可以查看随包提供的两段公开示例。服务未就绪时返回 ready=false、error_code、message，启动端会独立重验。
+- 对比除提示词及管理元数据以外的快照字段，数值按数值大小比较。核对已发布手册正文、摘要、工具数据、模板、超时和解码参数。两份指令去除首尾空白并规范换行后相同，记为 `identical_prompt`。提示词实验条件不符返回 422 PROMPT_MISMATCH 和 `details.differences`，不自动提交普通批次。外部服务的版本声明未经平台核实。
+- 两侧均固定使用 `business-rules-v2`，max_requests=25、max_retries=0、stream=false。检查本机 /health、/v1/models 和 /props，校验模型别名及 8192 上下文。运行摘要覆盖模型元数据、构建信息、模板、槽位及上下文。正式尝试再次核对运行摘要。健康检查和模型元数据请求不生成回答，不计入模型生成次数。LOCAL_QWEN_SINGLE_SLOT 指被测端的单路调度，模型别名和运行摘要不能证明部署权重版本。
+- 每次新实验使用新的 Idempotency-Key（1 到 100 字符）。同一项目、相同键和请求重放原回执，跨模式或更换配置后复用键返回 409。回执含 id、project_id、created_at、mode、differences、baseline_run_id、candidate_run_id。任一批次写入失败，两个批次、结果与实验全部回滚。两侧均有 `manifest.experiment`，含 id、side、mode、differences、runtime、runtime_hash、stream。按该 ID 从 GET /runs 恢复进度和历史。分别通过原有取消接口请求取消。
+- GET /comparisons 增加 experiment_id、mode、both_pass、both_fail、flagged_cases。只有同一实验的成对批次继承实验类型。rows 保留两侧结果和历史，增加 stable（BOTH_PASS / BOTH_FAIL 或 null）、warnings。返回模型、上下文摘要、部署版本信息不同，关键证据不足或回答截断时单独标记。警告提示归因风险，不改写业务判定。仅双方 SCORED 且 passed 为布尔值才进入 N，delta 为 (improved − regressed) / N，N=0 时为 null。
+- 单侧调用成功率 reliability 为成功回答题数 / 尝试题数，coverage 为已判定题数 / 计划题数，pass_rate 为通过数 / 已判定数。费用覆盖率为 priced_attempts / attempt_count。按正式 attempts 一次一计，input_tokens、output_tokens、total_tokens 分别累计已知值，配套 *_samples 记录各自分母中的已知次数，全缺失返回 null。P50、P95 用成功尝试的毫秒耗时按最近秩法计算。已知费用按币种分别列入 costs_by_currency，不跨币种相加。单次费用为 (输入 Token × 输入单价 + 输出 Token × 输出单价) / 1000000，缺用量或单价时未知。预设 API 单价为零，不含硬件和电费。
+- CONNECTION_TEST、EVALUATION、RETEST、ASSISTANCE 分属试问、正式评测、复测和辅助分析。后者单独写入 assistant_usage，仅保存调用元数据，未配置单价时费用未知。已保存的旧 HTML 原样读取。新报告固定两侧评分 ID 和当时的判断，脱敏版保留演示题编号、生成的结果 ID、判定及修订时间，隐藏问答、提示词、业务理由、审核人、工具参数、连接信息与密钥引用。
 
 ## 平台发给企业 Agent 的请求
 

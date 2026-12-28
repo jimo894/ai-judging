@@ -63,12 +63,35 @@ final class LocalQwen {
     }
 
     ObjectNode generate(JsonNode agent, String question) throws CallFailure, InterruptedException {
+        return generate(agent,system(str(agent,"system_prompt"),str(agent,"knowledge_text")),question,() -> {});
+    }
+
+    ObjectNode generate(JsonNode agent, String system, String question, Runnable onRequest) throws CallFailure, InterruptedException {
         requireEnabled();
-        String prompt = str(agent,"system_prompt"), handbook = str(agent,"knowledge_text");
-        if (!fits(prompt,handbook,question,agent.path("max_tokens").asInt())) throw new CallFailure("CONTEXT_LIMIT",false);
-        var messages = arr().add(obj("role", "system", "content", system(prompt,handbook)))
+        if (!fits(system,"",question,agent.path("max_tokens").asInt())) throw new CallFailure("CONTEXT_LIMIT",false);
+        var messages = arr().add(obj("role", "system", "content", system))
             .add(obj("role", "user", "content", question));
+        onRequest.run();
         return chat.generate(endpoint, agent, messages).put("source", ADAPTER);
+    }
+
+    String checkModel() throws CallFailure, InterruptedException {
+        health();
+        var models = transport.send(HttpRequest.newBuilder(endpoint.resolve("/v1/models")).GET()
+            .timeout(Duration.ofSeconds(3)).build());
+        if (!models.ok()) throw new CallFailure("MODEL_UNVERIFIED",false);
+        var data = models.json().path("data");
+        if (!data.isArray() || data.size()!=1 || !MODEL.equals(str(data.get(0),"id")))
+            throw new CallFailure("MODEL_UNVERIFIED",false);
+        var props = transport.send(HttpRequest.newBuilder(endpoint.resolve("/props")).GET()
+            .timeout(Duration.ofSeconds(3)).build());
+        if (!props.ok()) throw new CallFailure("MODEL_UNVERIFIED",false);
+        var runtime = props.json();
+        if (runtime.at("/default_generation_settings/n_ctx").asInt()!=8192)
+            throw new CallFailure("MODEL_UNVERIFIED",false);
+        return hash(obj("model",data.get(0).get("id"),"meta",data.get(0).get("meta"),
+            "build",runtime.get("build_info"),"template",runtime.get("chat_template"),
+            "slots",runtime.get("total_slots"),"context",8192));
     }
 
     void health() throws CallFailure, InterruptedException {

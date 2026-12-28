@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { RecordData as R } from '../api'
 const props = defineProps<{left:R; right:R}>()
 const labels:Record<string,string> = {
+  template:'业务模板',orders_hash:'订单数据摘要',
   name:'名称',adapter:'接入方式',model:'请求模型',variant:'模拟版本',endpoint:'接口地址',secret_ref:'密钥引用',
   system_prompt:'系统提示词',temperature:'温度',top_p:'top_p',max_tokens:'输出上限',context_limit:'上下文上限',
   timeout_seconds:'超时（秒）',idempotent:'幂等',capability:'观测能力',knowledge_id:'手册快照',knowledge_hash:'手册摘要',

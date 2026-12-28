@@ -92,13 +92,16 @@ public class AgentClient {
         try { validate(config); }
         catch (ApiError e) { throw new CallFailure(e.code, false); }
         return switch (str(config, "adapter")) {
-            case LocalQwen.ADAPTER -> local.generate(config, str(input, "input"));
+            case LocalQwen.ADAPTER -> CustomerService.enabled(config)
+                ? CustomerService.answer(config, str(input,"input"), local::generate)
+                : local.generate(config, str(input, "input"));
             case "HTTP", "MOCK" -> http(config, input, requestId, port);
             default -> throw new CallFailure("ADAPTER", false);
         };
     }
 
     void localHealth() throws CallFailure, InterruptedException { local.health(); }
+    String checkLocalModel() throws CallFailure, InterruptedException { return local.checkModel(); }
 
     private ObjectNode http(JsonNode config, JsonNode input, String requestId, int port) throws Exception {
         boolean mock = "MOCK".equals(str(config, "adapter"));
@@ -140,12 +143,14 @@ public class AgentClient {
 
     static String advice(String code) {
         return switch (code) {
+            case "MODEL_UNVERIFIED" -> "无法核对本机模型清单，请检查千问别名和本地启动方式。";
             case "LOCAL_DISABLED" -> "被测千问未启用，请用 start-local-ai.cmd 启动本地 AI 版。";
             case "OFFLINE" -> "服务离线或尚未就绪，请检查服务进程和健康状态。";
             case "AUTH_FAILED", "HTTP_401", "HTTP_403" -> "鉴权失败，请检查服务端访问授权。";
             case "RATE_LIMITED", "HTTP_429", "BUSY" -> "服务繁忙或限流，请稍后再试。";
             case "TIMEOUT" -> "调用超时，请缩短输入或检查服务负载。";
             case "CONTEXT_LIMIT" -> "超出上下文预算，请缩短问题、提示词或业务手册后重试。";
+            case "HANDBOOK_INVALID" -> "手册快照缺失或摘要不一致，请核对已发布的版本。";
             case "EMPTY_OUTPUT" -> "服务没有返回有效回答，请检查模型和输入。";
             case "SECRET_MISSING" -> "服务端缺少已绑定的密钥，请联系管理员配置。";
             case "SECRET_DENIED" -> "项目或接口未获密钥授权，请联系管理员检查绑定。";

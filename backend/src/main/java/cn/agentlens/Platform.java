@@ -121,6 +121,9 @@ public class Platform {
         return snapshots.save(input,project,auth);
     }
     public synchronized ObjectNode createRun(JsonNode input,String key,Authentication auth) {
+        return createRun(input,key,auth,null);
+    }
+    synchronized ObjectNode createRun(JsonNode input,String key,Authentication auth,ObjectNode experiment) {
         String project=required(input,"project_id");project(project,auth,"ADMIN","DEVELOPER");
         check(key!=null&&!key.isBlank()&&key.length()<=100,400,"IDEMPOTENCY","请提供有效 Idempotency-Key");
         String fingerprint=hash(input);
@@ -133,6 +136,7 @@ public class Platform {
         ObjectNode manifest = AgentSnapshots.manifest(agent)
             .put("dataset_id",str(dataset,"id")).put("dataset_hash",str(dataset,"content_hash"))
             .put("evaluator_version",Evaluation.VERSION).put("max_requests",budget).put("max_retries",retries);
+        if (experiment!=null) manifest.set("experiment",experiment);
         return tx.execute(status->{
             ObjectNode run=store.insert("run",project,obj("name",input.path("name").asText(str(agent,"name")+" · 评测"),"dataset_id",str(dataset,"id"),"agent_id",str(agent,"id"),"status","QUEUED","manifest",manifest,"manifest_hash",hash(manifest),"idempotency_key",key,"request_hash",fingerprint,"requested_by",auth.getName(),"max_requests",budget,"max_retries",retries,"request_count",0,"cancel_requested",false));
             for(JsonNode c:dataset.path("cases"))store.insert("result",project,obj("run_id",str(run,"id"),"case_id",str(c,"case_id"),"case",c,"status","PENDING","attempts",arr(),"score",Evaluation.verdict("PENDING",null,"等待执行"),"score_history",arr()));
@@ -147,7 +151,14 @@ public class Platform {
         ObjectNode r=access(id,"run",auth);List<ObjectNode> results=results(id);r.set("metrics",metrics(r,results));r.set("results",M.valueToTree(results));return r;
     }
     public synchronized List<ObjectNode> runs(String project,Authentication auth) {
-        project(project,auth);List<ObjectNode> runs=store.list("run",project);for(ObjectNode r:runs)r.set("metrics",metrics(r,results(str(r,"id"))));Collections.reverse(runs);return runs;
+        project(project,auth);
+        List<ObjectNode> runs=store.list("run",project);
+        Map<String,List<ObjectNode>> grouped=new HashMap<>();
+        for (var result : store.list("result",project))
+            grouped.computeIfAbsent(str(result,"run_id"),k->new ArrayList<>()).add(result);
+        for (var r:runs) r.set("metrics",metrics(r,grouped.getOrDefault(str(r,"id"),List.of())));
+        Collections.reverse(runs);
+        return runs;
     }
     public synchronized ObjectNode cancel(String id,Authentication auth) {
         ObjectNode r=access(id,"run",auth,"ADMIN","DEVELOPER");check(Set.of("QUEUED","RUNNING").contains(str(r,"status")),409,"STATE","此批次已结束");
@@ -157,6 +168,7 @@ public class Platform {
         ObjectNode r=access(id,"result",auth,"ADMIN","REVIEWER");check(str(r,"status").equals("SUCCEEDED"),409,"STATE","仅已成功取得回答的案例可以复核");
         String verdict=required(input,"verdict"),reason=required(input,"reason");check(Set.of("PASS","FAIL","UNKNOWN").contains(verdict),400,"VERDICT","判定无效");
         ObjectNode score=Evaluation.verdict(verdict.equals("UNKNOWN")?"UNKNOWN":"SCORED",verdict.equals("UNKNOWN")?null:verdict.equals("PASS"),reason);
+        score.put("evaluator_version",r.at("/score/evaluator_version").asText(Evaluation.VERSION));
         score.put("source","HUMAN").put("reviewer",auth.getName()).put("supersedes_id",r.path("score").path("id").asText());
         ((ArrayNode)r.path("score_history")).add(r.path("score"));r.set("score",score);store.save(r);audit(str(r,"project_id"),auth.getName(),"RESULT_REVIEWED",id);return r;
     }
@@ -168,18 +180,46 @@ public class Platform {
         check(!Set.of("QUEUED","RUNNING").contains(str(a,"status"))&&!Set.of("QUEUED","RUNNING").contains(str(b,"status")),409,"RUNNING","请等待两个批次结束再比较");
         List<ObjectNode> ar=results(baseline),br=results(candidate);Map<String,ObjectNode> bm=new HashMap<>();br.forEach(r->bm.put(str(r,"case_id"),r));
         ArrayNode rows=arr();int improved=0,regressed=0,same=0,incomparable=0,ap=0,bp=0;
+        int bothPass=0, bothFail=0;
+        var experiment = a.at("/manifest/experiment");
+        boolean matched = experiment.hasNonNull("id") && experiment.path("id").equals(b.at("/manifest/experiment/id"));
+        boolean service = CustomerService.enabled(a.path("manifest")) && CustomerService.enabled(b.path("manifest"));
+        var flagged = arr();
         for(ObjectNode left:ar) {
             ObjectNode right=bm.get(str(left,"case_id"));String change="INCOMPARABLE",reason="至少一版尚未完成有效判定";
-            if(right!=null&&str(left.path("score"),"state").equals("SCORED")&&str(right.path("score"),"state").equals("SCORED")) {
+            String stable = null;
+            if(right!=null && judged(left) && judged(right)) {
                 boolean av=left.path("score").path("passed").asBoolean(),bv=right.path("score").path("passed").asBoolean();
                 if(av)ap++;if(bv)bp++;reason="同问题集、同规则版本，双方均已判定";
-                if(!av&&bv){change="IMPROVED";improved++;}else if(av&&!bv){change="REGRESSED";regressed++;}else{change="UNCHANGED";same++;}
+                if(!av&&bv){change="IMPROVED";improved++;}else if(av&&!bv){change="REGRESSED";regressed++;}else{
+                    change="UNCHANGED";same++;
+                    if (av) { bothPass++; stable="BOTH_PASS"; } else { bothFail++; stable="BOTH_FAIL"; }
+                }
             }else incomparable++;
+            var warnings = arr();
+            if (service && right!=null) {
+                if (!left.hasNonNull("context_hash") || !right.hasNonNull("context_hash")) warnings.add("业务上下文证据不足");
+                else if (!left.get("context_hash").equals(right.get("context_hash"))) warnings.add("业务上下文不同");
+                if (!left.hasNonNull("returned_model") || !right.hasNonNull("returned_model")) warnings.add("返回模型证据不足");
+                else if (!left.get("returned_model").equals(right.get("returned_model"))) warnings.add("返回模型不同");
+                if (!left.path("actual_version").equals(right.path("actual_version"))) warnings.add("部署版本信息不一致");
+                if (left.path("truncated").asBoolean() || right.path("truncated").asBoolean()) warnings.add("回答截断");
+            }
+            if (!warnings.isEmpty()) flagged.add(str(left,"case_id"));
             rows.add(obj("case_id",str(left,"case_id"),"input",left.path("case").path("input"),"change",change,"reason",reason,"baseline",left,"candidate",right,
+                "stable",stable,"warnings",warnings,
                 "regression_cause",change.equals("REGRESSED")?right.path("score").get("reason"):null));
         }
         int pairs=improved+regressed+same;
-        return obj("baseline",a,"candidate",b,"baseline_metrics",metrics(a,ar),"candidate_metrics",metrics(b,br),"improved",improved,"regressed",regressed,"unchanged",same,"incomparable",incomparable,"paired",pairs,"baseline_paired_rate",Evaluation.ratio(ap,pairs),"candidate_paired_rate",Evaluation.ratio(bp,pairs),"delta",pairs==0?null:(double)(bp-ap)/pairs,"rows",rows,"tags",comparisonTags(rows));
+        return obj("baseline",a,"candidate",b,"baseline_metrics",metrics(a,ar),"candidate_metrics",metrics(b,br),
+            "experiment_id",matched?experiment.get("id"):null,"mode",matched?str(experiment,"mode"):"VERSION_AB",
+            "both_pass",bothPass,"both_fail",bothFail,"flagged_cases",flagged,
+            "improved",improved,"regressed",regressed,"unchanged",same,"incomparable",incomparable,"paired",pairs,
+            "baseline_paired_rate",Evaluation.ratio(ap,pairs),"candidate_paired_rate",Evaluation.ratio(bp,pairs),
+            "delta",pairs==0?null:(double)(improved-regressed)/pairs,"rows",rows,"tags",comparisonTags(rows));
+    }
+    private static boolean judged(JsonNode result) {
+        return "SCORED".equals(result.at("/score/state").asText()) && result.at("/score/passed").isBoolean();
     }
     private List<ObjectNode> comparisonTags(ArrayNode rows) {
         // Use the already-authorized row payloads. One multi-tag case contributes to each tag.
@@ -209,6 +249,9 @@ public class Platform {
     }
     public synchronized ObjectNode acceptTrace(JsonNode input,Authentication auth) {
         String resultId=required(input,"result_id");ObjectNode r=access(resultId,"result",auth,"ADMIN","DEVELOPER");
+        if (r.hasNonNull("run_id"))
+            check(!CustomerService.enabled(store.get(str(r,"run_id"),"run").path("manifest")),
+                409,"TRACE_IMMUTABLE","自建客服的程序链路由服务端记录，不能外部追加");
         check(input.path("steps").isArray()&&input.path("steps").size()<=100,400,"TRACE","steps 必须是最多 100 条的数组");
         ArrayNode current=(ArrayNode)r.withArray("trace");ArrayNode feedback=arr();
         for(JsonNode step:input.path("steps")) {

@@ -29,7 +29,7 @@ public class AgentSnapshots {
     static ObjectNode summary(ObjectNode n) {
         return detail(n).retain("id", "project_id", "series_id", "version", "parent_id", "adapter", "name",
             "variant", "model", "timeout_seconds", "temperature", "top_p", "max_tokens", "capability",
-            "idempotent", "config_hash", "created_at", "created_by", "knowledge_id");
+            "idempotent", "config_hash", "created_at", "created_by", "knowledge_id", "template");
     }
 
     private static void fields(JsonNode in, Set<String> allowed) {
@@ -60,13 +60,54 @@ public class AgentSnapshots {
     }
 
     private ObjectNode append(String kind, String project, ObjectNode data, ObjectNode parent, String user, String action) {
-        String id = id(kind);
+        return append(kind,project,data,parent,user,action,id(kind));
+    }
+
+    private ObjectNode append(String kind, String project, ObjectNode data, ObjectNode parent, String user, String action, String id) {
         data.put("id",id).put("series_id",parent == null ? id : series(parent))
             .put("version",parent == null ? 1 : version(parent)+1).put("created_by",user);
         data.set("parent_id",parent == null ? null : parent.get("id"));
         store.insert(kind,project,data);
         store.insert("audit",project,obj("actor",user,"action",action,"target",id));
         return data;
+    }
+
+    @Transactional
+    public ObjectNode servicePair(String project, Authentication auth) {
+        check("project-demo".equals(project),403,"PROJECT_ACCESS","仅演示项目可创建预设客服");
+        store.getForUpdate(project,"project");
+        var dataset = related("dataset-demo-v1","dataset",project);
+        check("PUBLISHED".equals(str(dataset,"status")) && dataset.path("cases").size()==25
+            && hash(dataset.path("cases")).equals(str(dataset,"content_hash")),409,"DATASET_CHANGED","请检查已发布的 25 题演示集");
+        String content = DemoOrders.resource("service-kb-v1.txt");
+        var book = preset("handbook","service-kb-v1",project,auth.getName(),
+            obj("name","星云科技业务手册 · service-kb-v1","content",content,
+                "content_hash",hash(M.valueToTree(content)),"status","PUBLISHED"));
+        var out = obj("knowledge_id",book.get("id"),"dataset_id",dataset.get("id"));
+        for (String side : List.of("A","B")) {
+            var input = obj("project_id",project,"name","本地客服 "+side+("A".equals(side) ? " · 基线" : " · 候选"),
+                "adapter",LocalQwen.ADAPTER,"template",CustomerService.TEMPLATE,"model",LocalQwen.MODEL,
+                "system_prompt",DemoOrders.resource("prompt-"+side.toLowerCase(Locale.ROOT)+".txt"),
+                "knowledge_id",book.get("id"),"tool_version",DemoOrders.VERSION,
+                "temperature",0,"top_p",1,"max_tokens",192,"timeout_seconds",60,
+                "input_price",0,"output_price",0,"price_version","local-api-only");
+            var config = configuration(input,project);
+            client.validate(config);
+            config.put("config_hash",hash(config)).put("change_note","首次创建");
+            out.set(side,summary(preset("agent","agent-local-service-"+side+"-v1",project,auth.getName(),config)));
+        }
+        return out;
+    }
+
+    private ObjectNode preset(String kind, String id, String project, String user, ObjectNode data) {
+        var found = store.find(id);
+        if (found.isEmpty()) return append(kind,project,data,null,user,
+            kind.equals("agent") ? "AGENT_CREATED" : "HANDBOOK_PUBLISHED",id);
+        var existing = found.get();
+        check(kind.equals(str(existing,"kind")) && project.equals(str(existing,"project_id"))
+            && data.properties().stream().allMatch(e -> e.getValue().equals(existing.get(e.getKey()))),
+            409,"PRESET_CONFLICT","已有同编号资源与预设不同，已保留原数据");
+        return existing;
     }
 
     @Transactional
@@ -134,6 +175,14 @@ public class AgentSnapshots {
                 }
                 if (in.has("system_prompt")) text(in,"system_prompt",10000);
                 data.setAll(LocalQwen.preset(in,timeout));
+                if (in.has("template")) {
+                    allowed.addAll(Set.of("template","tool_version"));
+                    check(CustomerService.enabled(in) && DemoOrders.VERSION.equals(str(in,"tool_version")),
+                        400,"SERVICE_TEMPLATE","请选择自建客服模板和受支持的只读订单版本");
+                    check(!content.isBlank(),400,"HANDBOOK_REQUIRED","自建客服需要已发布的业务手册");
+                    data.put("template",CustomerService.TEMPLATE).put("tool_version",DemoOrders.VERSION)
+                        .put("orders_hash",DemoOrders.digest()).put("capability","instrumented");
+                }
                 check(LocalQwen.fits(str(data,"system_prompt"),content,"",data.path("max_tokens").asInt()),
                     400,"CONTEXT_LIMIT","提示词、手册和输出上限超出上下文预算，请缩短后保存");
             }
@@ -185,6 +234,11 @@ public class AgentSnapshots {
                 .put("knowledge_version",a.path("knowledge_id").asText("none")).put("tool_version","none")
                 .put("context_mode",a.has("knowledge_id") ? "FULL_TEXT_V1" : "PROMPT_ONLY")
                 .put("limitations","平台控制提示词与解码参数。模型别名无法核实部署版本，未接入订单工具。");
+            if (CustomerService.enabled(a)) {
+                for (String k : List.of("template","tool_version","orders_hash")) m.set(k,a.get(k));
+                m.put("context_mode",CustomerService.TEMPLATE)
+                    .put("limitations","本地千问生成，模拟业务数据，客服程序调用只读订单工具。模型别名无法核实部署版本。");
+            }
         } else if ("MOCK".equals(str(a,"adapter"))) {
             m.set("variant",a.get("variant"));
             m.put("limitations","模拟客服与业务数据，仅用于演示。");

@@ -35,7 +35,7 @@ public class Worker {
                     if(r.has("retry_after")&&Instant.parse(str(r,"retry_after")).isAfter(Instant.now())&&!run.path("cancel_requested").asBoolean())continue;
                     if(run.path("cancel_requested").asBoolean()||run.path("request_count").asInt()>=run.path("max_requests").asInt()) {
                         r.put("status","CANCELLED").put("error_code",run.path("cancel_requested").asBoolean()?"USER_CANCELLED":"REQUEST_BUDGET");
-                        r.set("score",Evaluation.verdict("UNKNOWN",null,"未发起调用：取消或请求预算耗尽"));store.save(r);continue;
+                        r.set("score",verdict(run,"UNKNOWN","未发起调用：取消或请求预算耗尽"));store.save(r);continue;
                     }
                     if(active.get()>=2)break;
                     ObjectNode agent=store.get(str(run,"agent_id"),"agent");String lease=id("lease");
@@ -49,13 +49,14 @@ public class Worker {
                                 "request_id",str(r,"id"),"purpose","EVALUATION","source",AgentClient.source(agent));
                             if (LocalQwen.isLocal(agent)) attempt.set("requested_model", agent.get("model"));
                             AgentUsage.attach(r,attempt);
+                            AgentUsage.price(attempt,agent);
                             ((ArrayNode)r.path("attempts")).add(attempt);
                             store.save(r);
                             run.put("status","RUNNING").put("request_count",run.path("request_count").asInt()+1);
                             store.save(run);
                         });
                         pool.submit(() -> {
-                            try { execute(str(r,"id"),lease,agent,r.path("case")); }
+                            try { execute(str(r,"id"),lease,agent,r.path("case"),run.at("/manifest/experiment/runtime_hash").asText("")); }
                             finally { client.release(agent); active.decrementAndGet(); }
                         });
                     } catch (RuntimeException failure) {
@@ -68,19 +69,32 @@ public class Worker {
             }
         }
     }
-    private void recover(ObjectNode run){
+    void recover(ObjectNode run){
         for(ObjectNode r:platform.results(str(run,"id")))if(str(r,"status").equals("RUNNING")&&Instant.parse(str(r,"lease_until")).isBefore(Instant.now())){
             ObjectNode agent=store.get(str(run,"agent_id"),"agent");
             ArrayNode attempts=(ArrayNode)r.path("attempts");if(!attempts.isEmpty())((ObjectNode)attempts.get(attempts.size()-1)).put("status","INTERRUPTED").put("finished_at",now());
             boolean safe=agent.path("idempotent").asBoolean()||str(agent,"adapter").equals("MOCK");
             boolean retry=safe&&attempts.size()<=run.path("max_retries").asInt()&&run.path("request_count").asInt()<run.path("max_requests").asInt();
             r.put("status",retry?"PENDING":"NEEDS_REVIEW").put("error_code","INTERRUPTED");
-            r.set("score",Evaluation.verdict(retry?"PENDING":"UNKNOWN",null,retry?"中断后按幂等策略恢复":"调用中断，外部执行情况待核对"));store.save(r);
+            r.remove(List.of("lease_token","lease_until"));
+            r.set("score",verdict(run,retry?"PENDING":"UNKNOWN",retry?"中断后按幂等策略恢复":"调用中断，外部执行情况待核对"));store.save(r);
         }
     }
-    private void execute(String resultId,String lease,JsonNode agent,JsonNode input){
+    private static String evaluator(JsonNode run) {
+        return run.at("/manifest/evaluator_version").asText(Evaluation.LEGACY);
+    }
+    private static ObjectNode verdict(JsonNode run,String state,String reason) {
+        return Evaluation.verdict(state,null,reason).put("evaluator_version",evaluator(run));
+    }
+    private void execute(String resultId,String lease,JsonNode agent,JsonNode input,String runtime){
         long start=System.nanoTime();ObjectNode response=null;String error=null;boolean retryable=false;
-        try {response=client.callReserved(agent,input,resultId,port);}catch(AgentClient.CallFailure e){error=e.code;retryable=e.retryable;response=e.metadata;}catch(java.net.http.HttpTimeoutException e){error="TIMEOUT";retryable=true;}catch(Exception e){error="CONNECTION_OR_PROTOCOL_ERROR";retryable=e instanceof java.io.IOException;}
+        try {
+            if (!runtime.isEmpty() && !runtime.equals(client.checkLocalModel()))
+                throw new AgentClient.CallFailure("MODEL_UNVERIFIED",false);
+            response=client.callReserved(agent,input,resultId,port);
+        } catch(AgentClient.CallFailure e){error=e.code;retryable=e.retryable;response=e.metadata;}
+        catch(java.net.http.HttpTimeoutException e){error="TIMEOUT";retryable=true;}
+        catch(Exception e){error="CONNECTION_OR_PROTOCOL_ERROR";retryable=e instanceof java.io.IOException;}
         double duration=(System.nanoTime()-start)/1_000_000.0;
         synchronized(platform){
             ObjectNode r=store.get(resultId,"result");if(!str(r,"lease_token").equals(lease)||!str(r,"status").equals("RUNNING"))return;
@@ -91,18 +105,19 @@ public class Worker {
                 AgentUsage.attach(r,response);
                 AgentUsage.attach(a,response);
                 AgentUsage.price(a,agent);
+                if (response.has("trace")) r.set("trace",response.get("trace"));
+                r.put("trace_complete",response.path("trace_complete").asBoolean());
             }
             if(error==null){
                 r.remove("error_code");
                 r.put("status","SUCCEEDED").put("output",str(response,"output")).put("duration_ms",duration).put("source",str(response,"source"));
-                r.set("trace",response.path("trace"));r.put("trace_complete",response.path("trace_complete").asBoolean());
-                try{r.set("score",Evaluation.score(input,response));}catch(Exception e){r.set("score",Evaluation.verdict("ERROR",null,"规则执行异常，请人工核查"));}
+                try{r.set("score",Evaluation.score(input,response,evaluator(run)));}catch(Exception e){r.set("score",verdict(run,"ERROR","规则执行异常，请人工核查"));}
             } else {
                 a.put("error_code",error);
                 r.put("advice", AgentClient.advice(error));
                 boolean safe=agent.path("idempotent").asBoolean()||str(agent,"adapter").equals("MOCK");
                 boolean retry=retryable&&safe&&attempts.size()<=run.path("max_retries").asInt()&&!run.path("cancel_requested").asBoolean()&&run.path("request_count").asInt()<run.path("max_requests").asInt();
-                r.put("status",retry?"PENDING":"CALL_ERROR").put("error_code",error);r.set("score",Evaluation.verdict(retry?"PENDING":"UNKNOWN",null,retry?"暂时性调用错误，等待有限重试":"Agent 调用错误，未取得可判定回答"));
+                r.put("status",retry?"PENDING":"CALL_ERROR").put("error_code",error);r.set("score",verdict(run,retry?"PENDING":"UNKNOWN",retry?"暂时性调用错误，等待有限重试":"Agent 调用错误，未取得可判定回答"));
                 if(retry)r.put("retry_after",Instant.now().plusSeconds(1).toString());
             }
             r.remove("lease_token");r.remove("lease_until");store.save(r);finish(run);
