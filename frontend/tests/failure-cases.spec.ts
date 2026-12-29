@@ -261,6 +261,8 @@ test('自动获取仅回填回答，显示调用过程并等待人工保存', as
   await panel.getByRole('combobox',{name:'复测结果'}).selectOption('FAIL')
   await panel.getByLabel('判断原因').fill('错误承诺无条件退货。')
   await panel.getByRole('button',{name:'保存复测'}).click()
+  // The call progress list remains visible until the asynchronous save completes.
+  await expect(panel.getByRole('list',{name:'复测历史'}).getByRole('listitem')).toHaveCount(1)
   await expect(panel.getByRole('listitem')).toContainText('模拟 Agent')
   const history = await (await page.request.get(path + '/retests')).json()
   expect(history).toHaveLength(1)

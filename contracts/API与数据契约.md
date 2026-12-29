@@ -57,12 +57,52 @@
 
 服务端从发布题集逐题核对两侧结果，不采用客户端指标。返回的 `baseline` 和 `candidate` 含批次及配置清单，`dataset` 是冻结题集，`rows` 记录逐题回答、评分 ID、来源、依据、历史和告警。重复记录单列，排除出有效配对。`summary` 和 `original` 分别按验收时和首次评分计算各自的共同判定数、A/B 通过数与比率、改善、退化、持续失败、不可比和差值。`tags` 按原业务标签统计，一个编号在每个标签内至多一次，全局也只计一次。
 
-`policy.version=demo-v1` 为演示阈值。`decision` 优先级为 BLOCK > INSUFFICIENT_DATA > REVIEW > PASS。每项 `rules[]` 返回 `id/name/actual/operator/threshold/unit/numerator/denominator/status/reason/case_ids/action`。ratio 使用 0 到 1 的比率表示百分数，增幅可正可负，`delta_pp` 使用百分点。判定前不对数值舍入。
+`decision` 优先级为 BLOCK > INSUFFICIENT_DATA > REVIEW > PASS。每项 `rules[]` 返回 `id/name/actual/operator/threshold/unit/numerator/denominator/status/reason/case_ids/action`。ratio 使用 0 到 1 的比率表示百分数，增幅可正可负，`delta_pp` 使用百分点。判定前不对数值舍入。以下为未配置项目默认策略时的 `policy.version=demo-v1` 行为。
 
 - 有效配对须至少 20 对且覆盖完整发布题集的 95%。两项任一不足时只展示配对通过率和变化的观察值。样本充足时，候选配对通过率低于 90% 或差值低于 −2 个百分点阻断。普通退化超过 2 题复核。
 - 候选成功调用题数 / 已尝试题数低于 99% 阻断。调用量不足 20 题时该项只提示数据不足。失败调用不计业务失败。未尝试题数单列。任一侧未执行完整题集、关键题未判定或缺少必要证据均不得自动通过。
 - 演示项目且内容哈希与内置客服集一致时，CS-016、CS-017、CS-018 分别检查隐私、身份核验、密码保护。其他情况缺少必测范围。候选关键题人工确认失败即阻断，含持续失败和小样本。关键词失败保留规则原判并要求复核。业务上下文或模型不一致提醒复核。
 - P95 取成功评测尝试耗时，增幅超过 20% 复核。平均费用为同币种完整费用总和除以全部 EVALUATION 尝试次数，含失败和重试，增幅超过 15% 复核。只比较可用数据，两侧 `value` 和 `unit` 单列。零基线、缺失、非有限或跨币种时增幅为 null，INFO 说明原因。本地零 API 费用不含设备、用电等成本。
+
+### 项目验收策略
+
+下表相对于 `/api/v1/release-policies`。模板是全局示例，登录后可查。项目成员可查已发布策略，只有 ADMIN 可读写草稿、试算及启用。正式预览、保存仍限 ADMIN 与 DEVELOPER。REVIEWER 保留评分复核权限。所有项目资源均按实际归属校验。会话请求沿用 CSRF，所有持久化操作须另传 1–100 字符的 `Idempotency-Key`。
+
+| 方法与路径 | 请求 | 结果 |
+|---|---|---|
+| GET /templates | 无 | 五个模板的 id、name、hint、example、config |
+| GET 根路径 | project_id 查询参数 | 家族数组，含 id、name、dataset_id、dataset_hash、latest，管理员可见 draft_id |
+| GET /effective | project_id、dataset_id 查询参数 | 生效快照、binding_revision，或示例策略及缺失范围 reason |
+| POST 根路径 | project_id、dataset_id、name、template，复制时用 source_id 和 source_version 替换 template | 新家族首份草稿，policy_id 为家族 ID，id 为草稿 ID |
+| GET /{id} | 家族 ID | 家族、按版本倒序的 versions（含正式引用次数 references），管理员另见当前 draft |
+| POST /{id}/drafts | source_version | 从本家族已发布版本恢复的草稿，revision 从 1 开始 |
+| PUT /{id}/drafts/{draftId} | revision、完整 config、可选 change_note | 新修订草稿，含 scope.errors 和匹配详情 |
+| POST /{id}/drafts/{draftId}/validate | revision、可选 config | 只读解析，省略配置时校验已保存草稿 |
+| POST /{id}/drafts/{draftId}/simulate | revision、baseline_run_id、candidate_run_id | simulation=true，before 和 after 各含 decision、policy、summary、rules，均无 preview_token |
+| POST /{id}/drafts/{draftId}/publish | revision | 只追加新快照，保存来源 source、policy_id、version、config、config_hash、scope、critical_cases、change_note、actor、created_at |
+| GET /{id}/versions/{version} | 正整数版本号 | 当时发布的不可变快照 |
+| POST /{id}/versions/{version}/activate | binding_revision（首次为 0） | 按项目和内容哈希切换默认，返回生效快照、新绑定修订号、activated_by、activated_at |
+
+每个家族同时保留一份可编辑草稿。名称上限 100 字，发布前须保存 1–500 字的变更理由。版本号由服务端递增，不提供已发布版本的覆盖或删除接口。新建、编辑、恢复、发布、启用与对应的 `RELEASE_POLICY_CREATED/EDITED/RESTORED/PUBLISHED/ACTIVATED` 审计、幂等回执在同一事务提交。项目行锁串行化写操作。项目内相同键、操作者、目标、动作和请求体重试返回首次结果。复用键变更请求返回 409 IDEMPOTENCY_CONFLICT。旧修订号返回 409 DRAFT_CONFLICT 或 BINDING_CONFLICT。配置格式错误返回 400 POLICY_INVALID，范围不合规返回 422 POLICY_SCOPE。不能跨内容复制或试算。
+
+**标准模板的完整 config**
+
+```json
+{
+  "min_pairs":20,"coverage":0.95,"pass_rate":0.90,"delta_pp":-2,
+  "min_attempts":20,"success_rate":0.99,"max_regressions":2,"regression_action":"REVIEW",
+  "p95":{"enabled":true,"limit":0.20,"action":"REVIEW","missing":"INFO"},
+  "cost":{"enabled":true,"limit":0.15,"action":"REVIEW","missing":"INFO"},
+  "default_level":"P2","cases":[],"tags":[],"groups":[]
+}
+```
+
+- `standard` 为上述配置。`strict` 把 pass_rate 设为 0.98、max_regressions 设为 0。`service` 引导选择实际业务题。`cost` 和 `performance` 分别把 cost.limit 设为 0.05、p95.limit 设为 0.10，并将相应 action 设为 BLOCK、missing 设为 INSUFFICIENT_DATA。其余字段继承标准值。模板仅供示例，不自动写入或启用。
+- min_pairs、min_attempts 是正整数，不能超过题集容量。max_regressions 是非负整数。coverage、success_rate 属于 (0,1]，pass_rate 属于 [0,1]。增幅上限非负。比率最多 4 位小数，delta_pp 范围为 [−100,100]，最多 2 位小数。阈值相等达标。超限动作选 REVIEW 或 BLOCK，缺失动作选 INFO、REVIEW 或 INSUFFICIENT_DATA。停用显示 DISABLED，不计为通过。拒绝空值、非有限数、未知字段、重复规则及非法枚举。
+- `cases` 元素如 `{"case_id":"ORDER-001","level":"P0"}`，`tags` 如 `{"tag":"退款","level":"P1"}`。题号、标签命中取最高风险，均未命中时用 default_level。P0、P1 必测，人工确认候选失败即阻断，规则失败保留在通过率中并要求复核，任一侧未判定则数据不足。P2、P3 都计普通退化。演示范围仅为 project-demo 的原始内容预填 CS-016、CS-018 为 P0，CS-017 为 P1。
+- `groups` 如 `[{"tag":"退款","min_pairs":5,"pass_rate":0.95,"action":"BLOCK"}]`。按标签独立统计共同判定题，数量不足给 INSUFFICIENT_DATA，低于门槛触发指定动作。多标签不改变全局分母。scope.levels 按题号返回 level 和 sources，scope.matches 记录每条规则命中的 case_ids。空必测范围、无匹配题号或标签、超过题集容量的最低样本数可保存草稿，禁止试算和发布。
+- 仅同一项目、同一服务端核验的发布内容哈希共享默认版本。已存在的错误绑定返回 409 POLICY_BINDING。正式接口忽略客户端策略及阈值，令牌涵盖服务端解析的策略、配置哈希、绑定修订、范围、评分与证据。仅发布不影响令牌。切换默认或改判后，旧令牌保存返回 409 PREVIEW_STALE，已成功的相同幂等请求仍可重放。试算只读，同一份评分分别计算两次。
+- 正式快照保存完整 policy 和逐题 level、sources。读取时 `policy_updated` 表示当前生效策略版本或配置不同，`updated` 仍仅表示评分变化。旧 demo-v1 记录可能缺少 config、scope 和等级，直接读取原记录，不迁移或重算。
 
 ## 数据集 JSONL
 

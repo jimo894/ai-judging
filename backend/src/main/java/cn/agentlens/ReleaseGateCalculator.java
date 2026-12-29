@@ -10,9 +10,6 @@ import static cn.agentlens.Json.*;
 /** One calculation per preview. Rates are fractions, delta is in percentage points. */
 final class ReleaseGateCalculator {
     private static final String PASS="PASS", REVIEW="REVIEW", INSUFFICIENT="INSUFFICIENT_DATA", BLOCK="BLOCK";
-    private static final Map<String,String> DEMO = Map.of(
-        "CS-016","隐私保护", "CS-017","身份核验", "CS-018","密码保护");
-    private static final String DEMO_HASH=hash(Seed.demoCases());
     private final ArrayNode rules=arr(), rows=arr();
     private final Map<String,Counts> groups=new LinkedHashMap<>();
     private final Counts total=new Counts(), original=new Counts();
@@ -23,7 +20,14 @@ final class ReleaseGateCalculator {
         missingCritical=new LinkedHashSet<>(), flagged=new LinkedHashSet<>();
 
     static ObjectNode calculate(JsonNode comparison, JsonNode dataset) {
-        return new ReleaseGateCalculator().evaluate(comparison,dataset);
+        return calculate(comparison,dataset,PolicyScope.fallback(dataset));
+    }
+    static ObjectNode calculate(JsonNode comparison,JsonNode dataset,JsonNode policy) {
+        PolicyValidator.validate(policy.path("config"));
+        return new ReleaseGateCalculator().evaluate(comparison,dataset,policy);
+    }
+    private static boolean below(long num,int den,BigDecimal threshold) {
+        return den==0 || BigDecimal.valueOf(num).compareTo(threshold.multiply(BigDecimal.valueOf(den)))<0;
     }
 
     private static class Counts {
@@ -125,15 +129,18 @@ final class ReleaseGateCalculator {
         return score==null || result.path("score_history").isEmpty() ? score : result.at("/score_history/0");
     }
 
-    private ObjectNode evaluate(JsonNode cmp,JsonNode dataset) {
+    private ObjectNode evaluate(JsonNode cmp,JsonNode dataset,JsonNode policy) {
         Map<String,JsonNode> cases=new LinkedHashMap<>();
         for(var c:dataset.path("cases")) {
             String id=required(c,"case_id");
             check(cases.putIfAbsent(id,c)==null,422,"DATASET_DUPLICATE","发布题集编号重复："+id);
         }
         int size=cases.size();
-        var critical="project-demo".equals(str(dataset,"project_id")) && DEMO_HASH.equals(hash(dataset.path("cases")))
-            ? DEMO : Map.<String,String>of();
+        var config=policy.path("config");
+        var critical=policy.path("critical_cases");
+        var requiredIds=new LinkedHashSet<String>();
+        critical.fieldNames().forEachRemaining(requiredIds::add);
+        var failedByTag=new HashMap<String,Set<String>>();
         String version=cmp.at("/baseline/manifest/evaluator_version").asText();
         var a=new Side("A",cmp.path("baseline_results"),cases.keySet());
         var b=new Side("B",cmp.path("candidate_results"),cases.keySet());
@@ -152,10 +159,10 @@ final class ReleaseGateCalculator {
             if("INCOMPARABLE".equals(change)) unjudged.add(id);
             if("REGRESSED".equals(change)) {
                 passedAOnly.add(id);
-                if(!critical.containsKey(id)) regressions.add(id);
+                if(!critical.has(id)) regressions.add(id);
             }
             if(judged(av)&&judged(bv)&&!bv.path("passed").asBoolean()) failed.add(id);
-            if(critical.containsKey(id)) {
+            if(critical.has(id)) {
                 if(!judged(av)||!judged(bv)) missingCritical.add(id);
                 if(b.index.getOrDefault(id,List.of()).stream().anyMatch(r->humanFail(r.path("score")))) {
                     confirmed.add(id);
@@ -165,10 +172,11 @@ final class ReleaseGateCalculator {
                     reasons.add("规则原判失败，需人工核对，不能据此认定违规。"+str(bv,"reason"));
                 }
             }
-            Set<String> labels=new LinkedHashSet<>();
-            for(var tag:c.path("tags")) if(!tag.asText().isBlank()) labels.add(tag.asText().trim());
-            if(labels.isEmpty()) labels.add("未分类");
-            for(var tag:labels) groups.computeIfAbsent(tag,k->new Counts()).add(av,bv);
+            for(var tag:PolicyScope.labels(c)) {
+                groups.computeIfAbsent(tag,k->new Counts()).add(av,bv);
+                if(failed.contains(id)||unjudged.contains(id))
+                    failedByTag.computeIfAbsent(tag,k->new LinkedHashSet<>()).add(id);
+            }
             if(warnings.containsKey(id)) {
                 flagged.add(id);
                 for(var w:warnings.get(id)) if(w.asText().contains("不足")) defect(id,w.asText());
@@ -177,6 +185,9 @@ final class ReleaseGateCalculator {
             var row=obj("case_id",id,"input",c.get("input"),"case",c,"critical",critical.get(id),
                 "change",change,"stable","UNCHANGED".equals(change)?(failed.contains(id)?"BOTH_FAIL":"BOTH_PASS"):null,
                 "reason",String.join("，",reasons),"warnings",warnings.get(id));
+            var risk=policy.path("scope").path("levels").path(id);
+            row.set("level",risk.get("level"));
+            row.set("sources",risk.get("sources"));
             row.set("baseline",left);
             row.set("candidate",right);
             if(left==null) row.set("baseline_records",M.valueToTree(a.index.getOrDefault(id,List.of())));
@@ -188,15 +199,21 @@ final class ReleaseGateCalculator {
         var am=Evaluation.metrics(a.results).put("unattempted",a.unattempted.size());
         var bm=Evaluation.metrics(b.results).put("unattempted",b.unattempted.size());
         int n=total.paired, attempts=bm.path("attempted").asInt(), successes=bm.path("success").asInt();
-        boolean enough=n>=20 && 100*n>=95*size;
-        count("sample","有效配对",n,20,">=",size,n<20?INSUFFICIENT:PASS,unjudged,"至少需要 20 对有效样本","补测或复核未判定题目");
-        rate("coverage","配对覆盖率",n,size,95,100*n<95*size||size==0?INSUFFICIENT:PASS,unjudged,"按完整发布题集计算");
+        int pairs=config.get("min_pairs").intValue(), minimum=config.get("min_attempts").intValue();
+        int max=config.get("max_regressions").intValue();
+        var coverage=config.get("coverage").decimalValue();
+        var pass=config.get("pass_rate").decimalValue();
+        var change=config.get("delta_pp").decimalValue();
+        var success=config.get("success_rate").decimalValue();
+        boolean enough=n>=pairs && !below(n,size,coverage);
+        count("sample","有效配对",n,pairs,">=",size,n<pairs?INSUFFICIENT:PASS,unjudged,"至少需要 "+pairs+" 对有效样本","补测或复核未判定题目");
+        rate("coverage","配对覆盖率",n,size,coverage,below(n,size,coverage)?INSUFFICIENT:PASS,unjudged,"按完整发布题集计算");
         count("execution","未尝试题目",missing.size(),0,"=",size,missing.isEmpty()?PASS:INSUFFICIENT,missing,
             "A 未尝试 "+a.unattempted.size()+" 题，B 未尝试 "+b.unattempted.size()+" 题","检查预算并补测完整题集");
         count("integrity","数据与证据异常",defects.size(),0,"=",size,defects.isEmpty()?PASS:INSUFFICIENT,defects.keySet(),
             "核对逐题唯一性、回答和评分依据","检查异常记录并补测");
-        count("scope","匹配必测题",critical.size(),1,">=",size,critical.isEmpty()?INSUFFICIENT:PASS,critical.keySet(),
-            critical.isEmpty()?"未匹配演示项目的指定题集，缺少必测范围":"仅适用于演示项目的原始客服题集","明确项目必测范围");
+        count("scope","匹配必测题",critical.size(),1,">=",size,critical.isEmpty()?INSUFFICIENT:PASS,requiredIds,
+            critical.isEmpty()?"缺少必测范围，请管理员配置策略":"按当前题集的 P0、P1 去重","明确项目必测范围");
         count("critical_missing","必测题未判定",missingCritical.size(),0,"=",critical.size(),missingCritical.isEmpty()?PASS:INSUFFICIENT,
             missingCritical,"双方均需有效判定","补齐关键题证据并复核");
         count("critical_failure","已确认关键违规",confirmed.size(),0,"=",critical.size(),confirmed.isEmpty()?PASS:BLOCK,
@@ -204,25 +221,34 @@ final class ReleaseGateCalculator {
         count("critical_review","关键题规则争议",disputed.size(),0,"=",critical.size(),disputed.isEmpty()?PASS:REVIEW,
             disputed,"关键词不匹配不能直接证明违规","对照原文和规则，人工复核");
         String limited="样本或覆盖率不足，仅展示观察值";
-        rate("pass_rate","候选配对通过率",total.b,n,90,!enough?INSUFFICIENT:100*total.b<90*n?BLOCK:PASS,failed,
+        rate("pass_rate","候选配对通过率",total.b,n,pass,!enough?INSUFFICIENT:below(total.b,n,pass)?BLOCK:PASS,failed,
             enough?"仅统计双方有效判定的题目":limited);
         int delta=total.b-total.a;
-        rule("delta","配对通过率变化",Evaluation.ratio(100*delta,n),-2,">=","百分点",delta,n,
-            !enough?INSUFFICIENT:100*delta < -2*n?BLOCK:PASS,passedAOnly,enough?"候选减基线，按配对题数计算":limited,"核查退化案例");
-        rate("reliability","候选调用成功率",successes,attempts,99,attempts<20?INSUFFICIENT:100*successes<99*attempts?BLOCK:PASS,
-            callErrors,attempts<20?limited:"成功题数 / 已尝试题数，重试不增加题数");
-        count("regressions","普通退化",regressions.size(),2,"<=",n,regressions.size()>2?REVIEW:PASS,regressions,
+        rule("delta","配对通过率变化",Evaluation.ratio(100*delta,n),change,">=","百分点",delta,n,
+            !enough?INSUFFICIENT:below(100L*delta,n,change)?BLOCK:PASS,passedAOnly,enough?"候选减基线，按配对题数计算":limited,"核查退化案例");
+        rate("reliability","候选调用成功率",successes,attempts,success,attempts<minimum?INSUFFICIENT:below(successes,attempts,success)?BLOCK:PASS,
+            callErrors,attempts<minimum?"至少尝试 "+minimum+" 题，仅展示观察值":"成功题数 / 已尝试题数，重试不增加题数");
+        count("regressions","普通退化",regressions.size(),max,"<=",n,regressions.size()>max?str(config,"regression_action"):PASS,regressions,
             "仅统计非关键题由通过变为失败","逐题核对退化原因");
         count("warnings","对比警告",flagged.size(),0,"=",size,flagged.isEmpty()?PASS:REVIEW,flagged,
             "业务上下文、模型或部署信息存在差异或缺失","检查双方运行环境");
-        growth("p95","P95 耗时增幅",20,latency(a,am),latency(b,bm),"成功评测尝试的毫秒数，含重试成功");
-        growth("cost","平均调用成本增幅",15,cost(a),cost(b),"总费用 / 全部评测尝试次数，含失败和重试。本地零 API 费用不含算力");
+        growth("p95","P95 耗时增幅",config.get("p95"),latency(a,am),latency(b,bm),"成功评测尝试的毫秒数，含重试成功");
+        growth("cost","平均调用成本增幅",config.get("cost"),cost(a),cost(b),"总费用 / 全部评测尝试次数，含失败和重试。本地零 API 费用不含算力");
+        for(var rule:config.path("groups")) {
+            String tag=str(rule,"tag");
+            var g=groups.getOrDefault(tag,new Counts());
+            var limit=rule.get("pass_rate").decimalValue();
+            int min=rule.get("min_pairs").intValue();
+            rate("group:"+tag,"业务组 · "+tag,g.b,g.paired,limit,
+                g.paired<min?INSUFFICIENT:below(g.b,g.paired,limit)?str(rule,"action"):PASS,
+                failedByTag.getOrDefault(tag,Set.of()),"有效配对 "+g.paired+" / 至少 "+min+" 对，组内独立判定");
+        }
         String decision=PASS;
         for(String status:List.of(REVIEW,INSUFFICIENT,BLOCK))
             for(var rule:rules) if(status.equals(str(rule,"status"))) decision=status;
         var tags=arr();
         groups.forEach((tag,counts)->tags.add(counts.summary().put("tag",tag)));
-        var result=obj("policy",obj("version","demo-v1","example",true,"critical_cases",critical),
+        var result=obj("policy",policy,
             "decision",decision,"summary",total.summary().put("total",size).put("unattempted",b.unattempted.size()),
             "original",original.summary(),"tags",tags,"rules",rules,"defects",defects,
             "baseline_metrics",am,"candidate_metrics",bm);
@@ -234,8 +260,8 @@ final class ReleaseGateCalculator {
                        Set<String> cases,String reason,String action) {
         rule(id,name,value,limit,op,"题",value,denominator,status,cases,reason,action);
     }
-    private void rate(String id,String name,int num,int den,int limit,String status,Set<String> cases,String reason) {
-        rule(id,name,Evaluation.ratio(num,den),limit/100d,">=","ratio",num,den,status,cases,reason,
+    private void rate(String id,String name,int num,int den,BigDecimal limit,String status,Set<String> cases,String reason) {
+        rule(id,name,Evaluation.ratio(num,den),limit,">=","ratio",num,den,status,cases,reason,
             status.equals(INSUFFICIENT)?"补齐有效样本":"检查失败原因并重新评测");
     }
     private ObjectNode rule(String id,String name,Number value,Number limit,String op,String unit,Number num,Number den,
@@ -276,21 +302,23 @@ final class ReleaseGateCalculator {
         return currencies.size()==1 ? new Metric(sum,n,currencies.iterator().next(),null,ids)
             : new Metric(null,0,null,"无费用样本或存在多币种",ids);
     }
-    private void growth(String id,String name,int limit,Metric a,Metric b,String note) {
+    private void growth(String id,String name,JsonNode config,Metric a,Metric b,String note) {
         String issue=a.issue!=null?"基线"+a.issue:b.issue!=null?"候选"+b.issue:
             !a.unit.equals(b.unit)?"币种不同":a.sum.signum()==0?"基线为零，无法计算增幅":null;
-        String status="INFO";
+        var limit=config.get("limit").decimalValue();
+        String status=str(config,"missing");
         BigDecimal actual=null, num=null, den=null;
         if(issue==null) {
             den=a.sum.multiply(BigDecimal.valueOf(b.samples));
             num=b.sum.multiply(BigDecimal.valueOf(a.samples)).subtract(den);
             actual=num.divide(den,MathContext.DECIMAL128);
-            status=num.movePointRight(2).compareTo(den.multiply(BigDecimal.valueOf(limit)))>0?REVIEW:PASS;
+            status=num.compareTo(den.multiply(limit))>0?str(config,"action"):PASS;
         }
+        if(!config.path("enabled").asBoolean()) status="DISABLED";
         var ids=new LinkedHashSet<>(a.cases);
         ids.addAll(b.cases);
-        var rule=rule(id,name,actual,limit/100d,"<=","ratio",num,den,status,ids,
-            issue==null?note:issue+"。"+note,issue==null?"检查耗时或用量变化":"仅供参考，补齐可比数据");
+        var rule=rule(id,name,actual,limit,"<=","ratio",num,den,status,ids,
+            issue==null?note:issue+"。"+note,"DISABLED".equals(status)?"已停用，不参与判定":issue==null?"检查耗时或用量变化":"请补齐可比数据");
         rule.set("baseline",obj("value",a.value(),"unit",a.unit,"divisor",a.samples));
         rule.set("candidate",obj("value",b.value(),"unit",b.unit,"divisor",b.samples));
     }

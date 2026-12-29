@@ -16,6 +16,245 @@
     }
   ],
   "components": {
+    "schemas": {
+      "ReleasePolicyConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "min_pairs": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "multipleOf": 0.0001,
+            "exclusiveMinimum": true
+          },
+          "pass_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "multipleOf": 0.0001
+          },
+          "delta_pp": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100,
+            "multipleOf": 0.01
+          },
+          "min_attempts": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "success_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "multipleOf": 0.0001,
+            "exclusiveMinimum": true
+          },
+          "max_regressions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "regression_action": {
+            "type": "string",
+            "enum": [
+              "REVIEW",
+              "BLOCK"
+            ]
+          },
+          "p95": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.0001
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "REVIEW",
+                  "BLOCK"
+                ]
+              },
+              "missing": {
+                "type": "string",
+                "enum": [
+                  "INFO",
+                  "REVIEW",
+                  "INSUFFICIENT_DATA"
+                ]
+              }
+            },
+            "required": [
+              "enabled",
+              "limit",
+              "action",
+              "missing"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.0001
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "REVIEW",
+                  "BLOCK"
+                ]
+              },
+              "missing": {
+                "type": "string",
+                "enum": [
+                  "INFO",
+                  "REVIEW",
+                  "INSUFFICIENT_DATA"
+                ]
+              }
+            },
+            "required": [
+              "enabled",
+              "limit",
+              "action",
+              "missing"
+            ]
+          },
+          "default_level": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "case_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "P0",
+                    "P1",
+                    "P2",
+                    "P3"
+                  ]
+                }
+              },
+              "required": [
+                "case_id",
+                "level"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "P0",
+                    "P1",
+                    "P2",
+                    "P3"
+                  ]
+                }
+              },
+              "required": [
+                "tag",
+                "level"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "min_pairs": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "pass_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "multipleOf": 0.0001
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "REVIEW",
+                    "BLOCK"
+                  ]
+                }
+              },
+              "required": [
+                "tag",
+                "min_pairs",
+                "pass_rate",
+                "action"
+              ]
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "min_pairs",
+          "coverage",
+          "pass_rate",
+          "delta_pp",
+          "min_attempts",
+          "success_rate",
+          "max_regressions",
+          "regression_action",
+          "p95",
+          "cost",
+          "default_level",
+          "cases",
+          "tags",
+          "groups"
+        ]
+      }
+    },
     "securitySchemes": {
       "basicAuth": {
         "type": "http",
@@ -24,6 +263,755 @@
     }
   },
   "paths": {
+    "/release-policies/templates": {
+      "get": {
+        "summary": "策略示例模板",
+        "operationId": "get__release_policies_templates",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/release-policies": {
+      "get": {
+        "summary": "项目策略列表",
+        "operationId": "get__release_policies",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "新建策略或复制已发布版本",
+        "operationId": "post__release_policies",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "project_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "dataset_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "template": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "strict",
+                          "service",
+                          "cost",
+                          "performance"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "project_id",
+                      "dataset_id",
+                      "name",
+                      "template"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "project_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "dataset_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "source_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "source_version": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "project_id",
+                      "dataset_id",
+                      "name",
+                      "source_id",
+                      "source_version"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-policies/effective": {
+      "get": {
+        "summary": "当前生效策略",
+        "operationId": "get__release_policies_effective",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/release-policies/{id}": {
+      "get": {
+        "summary": "策略详情与发布历史",
+        "operationId": "get__release_policies__id_",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/release-policies/{id}/drafts": {
+      "post": {
+        "summary": "恢复为新草稿",
+        "operationId": "post__release_policies__id__drafts",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "source_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "source_version"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-policies/{id}/drafts/{draftId}": {
+      "put": {
+        "summary": "按修订号保存草稿",
+        "operationId": "put__release_policies__id__drafts__draftId_",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "config": {
+                    "$ref": "#/components/schemas/ReleasePolicyConfig"
+                  },
+                  "change_note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "revision",
+                  "config"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-policies/{id}/drafts/{draftId}/validate": {
+      "post": {
+        "summary": "只读校验与范围解析",
+        "operationId": "post__release_policies__id__drafts__draftId__validate",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "config": {
+                    "$ref": "#/components/schemas/ReleasePolicyConfig"
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-policies/{id}/drafts/{draftId}/simulate": {
+      "post": {
+        "summary": "只读对比试算",
+        "operationId": "post__release_policies__id__drafts__draftId__simulate",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "baseline_run_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "candidate_run_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "revision",
+                  "baseline_run_id",
+                  "candidate_run_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-policies/{id}/drafts/{draftId}/publish": {
+      "post": {
+        "summary": "发布不可变版本",
+        "operationId": "post__release_policies__id__drafts__draftId__publish",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-policies/{id}/versions/{version}": {
+      "get": {
+        "summary": "读取发布快照",
+        "operationId": "get__release_policies__id__versions__version_",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/release-policies/{id}/versions/{version}/activate": {
+      "post": {
+        "summary": "切换默认策略",
+        "operationId": "post__release_policies__id__versions__version__activate",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "binding_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "binding_revision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "/release-gates/preview": {
       "post": {
         "summary": "只读预览上线验收",
