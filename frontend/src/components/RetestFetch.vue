@@ -48,7 +48,11 @@ async function fetchAnswer() {
     if (disposed || !task.value) return
     const call = task.value
     if (call.status === 'SUCCEEDED' && call.actual_output) emit('answer', { id: call.id, actual_output: call.actual_output, actual_version: call.actual_version })
-    else message.value = '获取失败：' + (errors[call.error_code ?? ''] || call.advice || call.error_code || '未收到回答') + ' 未新增复测记录。'
+    else {
+      const code = call.error_code ?? ''
+      const reason = errors[code] || call.advice || '未收到回答'
+      message.value = ['获取失败', code, reason, '未新增复测记录。'].filter(Boolean).join(' ')
+    }
   } catch (e) {
     message.value = (e as Error).message
     if (e instanceof ApiError && e.status === 409) emit('stale')
