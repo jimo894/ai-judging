@@ -15,14 +15,22 @@ final class ChatCompletions {
     ChatCompletions(AgentTransport transport) { this.transport = transport; }
 
     ObjectNode generate(URI endpoint, JsonNode config, ArrayNode messages) throws CallFailure, InterruptedException {
-        var body = obj("model", config.get("model"), "messages", messages,
-            "temperature", config.get("temperature"), "top_p", config.get("top_p"),
-            "max_tokens", config.get("max_tokens"), "stream", false);
+        return generate(endpoint,config,messages,null);
+    }
+
+    ObjectNode generate(URI endpoint, JsonNode config, ArrayNode messages, String secret) throws CallFailure, InterruptedException {
+        var body = obj("model",config.get("model"),"messages",messages,"stream",false,
+            config.path("limit_field").asText("max_tokens"),config.get("max_tokens"));
+        if (config.path("sampling").asBoolean(true)) {
+            body.set("temperature",config.get("temperature"));
+            body.set("top_p",config.get("top_p"));
+        }
         var request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(config.get("timeout_seconds").asInt()))
-            .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
-        var reply = transport.send(request);
+            .header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body.toString()));
+        if (secret != null) request.header("Authorization","Bearer "+secret);
+        var reply = transport.send(request.build());
         if (!reply.ok()) throw failure(reply);
-        var root = reply.json();
+        var root = reply.checked(secret);
         JsonNode choice = root.at("/choices/0");
         if (!root.path("choices").isArray() || !choice.path("message").isObject())
             throw new CallFailure("INVALID_RESPONSE", false);
@@ -36,6 +44,10 @@ final class ChatCompletions {
         if (deployment != null && !deployment.strip().equals(str(result,"returned_model"))
                 && !deployment.strip().equals(str(config,"model")) && !deployment.strip().equals(str(config,"config_hash")))
             result.put("actual_version",deployment.strip());
+        if ("content_filter".equals(finish) || !str(choice.path("message"),"refusal").isBlank())
+            throw new CallFailure("REFUSED",false,result);
+        if ("tool_calls".equals(finish) || "function_call".equals(finish))
+            throw new CallFailure("REQUIRES_ACTION",false,result);
         var content = choice.at("/message/content");
         if (content.isNull() || (content.isTextual() && content.asText().isBlank()))
             throw new CallFailure("EMPTY_OUTPUT", false, result);
@@ -48,7 +60,7 @@ final class ChatCompletions {
         return value != null && !value.isBlank() && value.length() <= 200 ? value : null;
     }
 
-    private static CallFailure failure(AgentTransport.Reply reply) {
+    static CallFailure failure(AgentTransport.Reply reply) {
         int status = reply.status();
         if (status == 400 || status == 413 || status == 422) {
             try {

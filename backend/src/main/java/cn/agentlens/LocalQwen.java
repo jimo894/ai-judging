@@ -40,7 +40,7 @@ final class LocalQwen {
             "price_version", "unknown", "currency", "CNY");
     }
 
-    private static JsonNode parameter(JsonNode input, String key, int fallback, int max) {
+    static JsonNode parameter(JsonNode input, String key, int fallback, int max) {
         if (!input.has(key)) return M.valueToTree(fallback);
         var value = input.path(key);
         check(value.isNumber() && value.asDouble() >= 0 && value.asDouble() <= max
@@ -48,7 +48,7 @@ final class LocalQwen {
         return value;
     }
 
-    private static String system(String prompt, String handbook) {
+    static String system(String prompt, String handbook) {
         return handbook.isEmpty() ? prompt : prompt + "\n\n【业务手册】\n" + handbook;
     }
 

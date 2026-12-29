@@ -1,0 +1,82 @@
+{
+  "source": "LOOPBACK_PROTOCOL_FIXTURES",
+  "dataset_id": "dataset-c7da534c-8f0",
+  "records": [
+    {
+      "adapter": "OPENAI",
+      "agent": "agent-bb97bb0c-646",
+      "run": "run-94e5e8e5-b58",
+      "result": "result-73fc37f0-b0a",
+      "single": "failure_case_call-48f48d86-600",
+      "batch": "batch-aa58ccab3eee103b06180460d2e8d3bef1b3112c44117e894c059ceca97cebf9",
+      "source": "OPENAI",
+      "status": "SUCCEEDED",
+      "output": "OPENAI 协议回答",
+      "total_tokens": 9,
+      "duration_ms": 5.0515,
+      "attempts": 1
+    },
+    {
+      "adapter": "DIFY_CHAT",
+      "agent": "agent-186045f7-a9f",
+      "run": "run-516c7969-d1f",
+      "result": "result-259340d7-72d",
+      "single": "failure_case_call-2485787d-5c0",
+      "batch": "batch-6d021ceb2ab970ae1bc7988bbbcb7796e9ce7e2919832dba5e5805df34ca927a",
+      "source": "DIFY_CHAT",
+      "status": "SUCCEEDED",
+      "output": "DIFY_CHAT 协议回答",
+      "total_tokens": 9,
+      "duration_ms": 5.4826,
+      "attempts": 1
+    },
+    {
+      "adapter": "DIFY_WORKFLOW",
+      "agent": "agent-d41e4914-72e",
+      "run": "run-b805e1b2-348",
+      "result": "result-97f10c37-87c",
+      "single": "failure_case_call-d3af5c32-ab9",
+      "batch": "batch-d936376b25ccd33e73c5ee164d02d5121eadd77b854c7b959775f362f4dea496",
+      "source": "DIFY_WORKFLOW",
+      "status": "SUCCEEDED",
+      "output": "DIFY_WORKFLOW 协议回答",
+      "total_tokens": 9,
+      "duration_ms": 4.4298,
+      "attempts": 1
+    },
+    {
+      "adapter": "COZE",
+      "agent": "agent-0bc137ea-1b4",
+      "run": "run-41ef0cda-ff3",
+      "result": "result-0e21a4d8-7de",
+      "single": "failure_case_call-68d16193-648",
+      "batch": "batch-a413150b4e3d03e2f4325bcd5f0ea056df58713be218bcf02f0d2aa99349742c",
+      "source": "COZE",
+      "status": "SUCCEEDED",
+      "output": "COZE 协议回答",
+      "total_tokens": 9,
+      "duration_ms": 265.0691,
+      "poll_count": 1,
+      "attempts": 1
+    },
+    {
+      "adapter": "HTTP",
+      "agent": "agent-a94c671a-682",
+      "run": "run-2cae30af-0dd",
+      "result": "result-f36a6c4a-af6",
+      "single": "failure_case_call-d47a1740-ca2",
+      "batch": "batch-84afa1b8b00b5ae5ad58037ce49ba74a407077efcb657267903db66213b70cc6",
+      "source": "EXTERNAL",
+      "status": "SUCCEEDED",
+      "output": "HTTP 协议回答",
+      "total_tokens": 9,
+      "duration_ms": 4.2701,
+      "attempts": 1
+    }
+  ],
+  "cancelled": "run-3d1633f8-4ec",
+  "report": "report-23d06f01-139",
+  "paired": 0,
+  "incomparable": 1,
+  "delta": null
+}

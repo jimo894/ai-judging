@@ -47,7 +47,7 @@ public class Worker {
                                 .put("lease_until",Instant.now().plusSeconds(agent.path("timeout_seconds").asInt(60)+15).toString());
                             var attempt = obj("number",r.path("attempts").size()+1,"started_at",now(),"status","RUNNING",
                                 "request_id",str(r,"id"),"purpose","EVALUATION","source",AgentClient.source(agent));
-                            if (LocalQwen.isLocal(agent)) attempt.set("requested_model", agent.get("model"));
+                            if (agent.has("model")) attempt.set("requested_model", agent.get("model"));
                             AgentUsage.attach(r,attempt);
                             AgentUsage.price(attempt,agent);
                             ((ArrayNode)r.path("attempts")).add(attempt);
@@ -56,7 +56,7 @@ public class Worker {
                             store.save(run);
                         });
                         pool.submit(() -> {
-                            try { execute(str(r,"id"),lease,agent,r.path("case"),run.at("/manifest/experiment/runtime_hash").asText("")); }
+                            try { execute(str(r,"id"),str(run,"id"),lease,agent,r.path("case"),run.at("/manifest/experiment/runtime_hash").asText("")); }
                             finally { client.release(agent); active.decrementAndGet(); }
                         });
                     } catch (RuntimeException failure) {
@@ -86,12 +86,12 @@ public class Worker {
     private static ObjectNode verdict(JsonNode run,String state,String reason) {
         return Evaluation.verdict(state,null,reason).put("evaluator_version",evaluator(run));
     }
-    private void execute(String resultId,String lease,JsonNode agent,JsonNode input,String runtime){
+    private void execute(String resultId,String runId,String lease,JsonNode agent,JsonNode input,String runtime){
         long start=System.nanoTime();ObjectNode response=null;String error=null;boolean retryable=false;
         try {
             if (!runtime.isEmpty() && !runtime.equals(client.checkLocalModel()))
                 throw new AgentClient.CallFailure("MODEL_UNVERIFIED",false);
-            response=client.callReserved(agent,input,resultId,port);
+            response=client.callReserved(agent,input,resultId,port,()->store.get(runId,"run").path("cancel_requested").asBoolean());
         } catch(AgentClient.CallFailure e){error=e.code;retryable=e.retryable;response=e.metadata;}
         catch(java.net.http.HttpTimeoutException e){error="TIMEOUT";retryable=true;}
         catch(Exception e){error="CONNECTION_OR_PROTOCOL_ERROR";retryable=e instanceof java.io.IOException;}
@@ -112,6 +112,10 @@ public class Worker {
                 r.remove("error_code");
                 r.put("status","SUCCEEDED").put("output",str(response,"output")).put("duration_ms",duration).put("source",str(response,"source"));
                 try{r.set("score",Evaluation.score(input,response,evaluator(run)));}catch(Exception e){r.set("score",verdict(run,"ERROR","规则执行异常，请人工核查"));}
+            } else if ("USER_CANCELLED".equals(error) || "CANCELLED".equals(error)) {
+                a.put("status","CANCELLED").put("error_code",error);
+                r.put("status","CANCELLED").put("error_code",error).put("advice",AgentClient.advice(error));
+                r.set("score",verdict(run,"UNKNOWN","调用已取消"));
             } else {
                 a.put("error_code",error);
                 r.put("advice", AgentClient.advice(error));

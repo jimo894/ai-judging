@@ -28,7 +28,26 @@ public class Api {
     @PostMapping("/datasets/{id}/publish")ObjectNode publish(@PathVariable String id,Authentication a){return p.publish(id,a);}
     @PutMapping("/datasets/{id}/cases")ObjectNode saveCases(@PathVariable String id,@RequestBody JsonNode b,Authentication a){return p.saveDatasetCases(id,b,a);}
     @PostMapping("/datasets/{id}/fork")ObjectNode forkDataset(@PathVariable String id,Authentication a){return p.forkDataset(id,a);}
-    @GetMapping("/agents")List<ObjectNode> agents(@RequestParam String project_id,Authentication a){p.project(project_id,a);return p.store.list("agent",project_id).stream().map(AgentSnapshots::summary).toList();}
+    @GetMapping("/agents")
+    List<ObjectNode> agents(@RequestParam String project_id,Authentication a) {
+        p.project(project_id,a);
+        var latest = new HashMap<String,ObjectNode>();
+        for (var test:p.store.list("agent_test",project_id)) latest.put(str(test,"agent_id"),test);
+        return p.store.list("agent",project_id).stream().map(agent -> {
+            var row = AgentSnapshots.summary(agent);
+            var test = latest.get(str(agent,"id"));
+            if (test != null) {
+                row.set("verified_at",test.get("created_at"));
+                row.put("verification",test.path("verification").asText(test.path("ok").asBoolean() ? "PROTOCOL" : "ERROR"));
+            }
+            return row;
+        }).toList();
+    }
+    @GetMapping("/agent-endpoints")
+    List<ObjectNode> endpoints(@RequestParam String project_id, Authentication a) {
+        p.project(project_id,a,"ADMIN");
+        return client.endpoints(project_id);
+    }
     @GetMapping("/agents/{id}")
     ObjectNode snapshot(@PathVariable String id, Authentication a) {
         return AgentSnapshots.detail(p.access(id,"agent",a,"ADMIN"));
@@ -77,7 +96,7 @@ public class Api {
         if ("MOCK".equals(str(agent, "adapter"))) input.put("reference", "模拟连接测试成功");
         var record = obj("id", Json.id("test"), "purpose", "CONNECTION_TEST", "agent_id", id,
             "created_by", a.getName(), "source", AgentClient.source(agent), "started_at", now());
-        if (LocalQwen.isLocal(agent)) record.set("requested_model", agent.get("model"));
+        if (agent.has("model")) record.set("requested_model", agent.get("model"));
         long start = System.nanoTime();
         ObjectNode response = null;
         String error = null;
@@ -97,10 +116,11 @@ public class Api {
         record.put("duration_ms", (System.nanoTime() - start) / 1e6).put("ok", error == null)
             .put("status",error == null ? "SUCCEEDED" : "CALL_ERROR");
         if (error != null) record.put("error_code", error);
+        record.put("verification",client.verification(agent,error==null)).put("version",AgentSnapshots.version(agent));
         // Keep only isolated test metadata. No trial text, score, run or retest is persisted.
         p.store.insert("agent_test", str(agent, "project_id"), record);
         var result = record.deepCopy().put("request_id", str(record, "id"));
-        if (response != null && CustomerService.enabled(agent)) {
+        if (response != null && response.has("trace")) {
             result.set("trace",response.get("trace"));
             result.put("trace_complete",response.path("trace_complete").asBoolean());
             result.put("has_trace",!response.path("trace").isEmpty());

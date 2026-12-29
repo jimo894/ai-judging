@@ -121,3 +121,12 @@
 | Windows Vulkan 压缩包 | `8417a72b7a63cdb66aaee3bc570e4cb8fa4d266421da07ba6a69fbe4813b0c41` |
 
 开发者复验：用独立测试数据库启动本地 AI 版，在 `frontend` 中设置 `PLAYWRIGHT_BASE_URL` 为测试服务地址，设置 `TEST_REASON_AI_MODEL=qwen2.5-1.5b-instruct`，再运行 `npm run test:e2e -- tests/failure-cases.spec.ts -g 起草失败原因后可放弃 --timeout=110000`。此用例会创建案例，请勿指向日常数据库。
+
+## 离线验证外部接入
+
+从仓库根目录运行 `./scripts/build.ps1`，再运行 `node scripts/test-external.mjs`。需要本机 Java 21+、Node、已安装的项目依赖和 Edge。脚本使用两个空闲回环端口、一次性测试凭据和独立内存 H2，不需要千问或外部账号。脚本退出后关闭本次启动的服务。截图和批次编号位于命令打印的 `.tools/external-*` 目录。
+
+- 服务列表为空时，核对项目、协议、固定 IPv4 origin 和绑定。Coze 还需匹配区域及 /v3/chat 路径。变更服务端绑定后重启对应测试实例。
+- SECRET_MISSING 表示服务进程没有取得绑定的密钥。不要把密钥粘贴到表单或日志。
+- Dify 先检查应用支持 blocking，再核对工作流问题变量与 data.outputs 下的回答路径。Coze 需允许同一服务的创建、状态查询和消息列表三个固定路径。
+- 协议测试通过仅说明本次返回符合适配器要求。实际联调须事先授权测试环境和业务数据，详见[绑定与验证状态](../contracts/API与数据契约.md#外部接入协议)。

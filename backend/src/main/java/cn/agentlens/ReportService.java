@@ -26,13 +26,16 @@ public class ReportService {
     private String render(ObjectNode c,String mode,String time){
         boolean redacted=mode.equals("redacted");StringBuilder s=new StringBuilder("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'\"><title>AgentLens · 版本验收报告</title><style>body{font:15px/1.8 system-ui,sans-serif;color:#18243b;max-width:1080px;overflow-wrap:anywhere;margin:48px auto;padding:0 28px}h1{font-size:32px}h2{margin-top:36px}small{color:#667085}.banner{padding:18px;background:#eef3ff;border-left:4px solid #536ee8}.grid{display:flex;gap:18px;flex-wrap:wrap}.metric{background:#f5f7fb;padding:18px;flex:1}.metric strong{display:block;font-size:26px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #dde3ed;padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#f5f7fb;padding:16px;overflow-wrap:anywhere}.good{color:#0a8766}.bad{color:#cb4456}@media print{body{margin:12px}tr{break-inside:avoid}}</style><body>");
         s.append("<small>AGENTLENS / EVALUATION REPORT</small><h1>Agent 版本验收报告</h1><p>生成时间：").append(escape(time)).append(" · ").append(redacted?"脱敏演示模式":"内部完整模式").append("</p>");
-        s.append("<div class='banner'>数据来源：基线 ").append(escape(c.path("baseline").path("manifest").path("source").asText())).append(" / 候选 ").append(escape(c.path("candidate").path("manifest").path("source").asText())).append("。SIMULATED 表示自建模拟演示，LOCAL_QWEN 表示本地千问，均不能作为真实企业性能或业务收益证据。</div>");
+        s.append("<div class='banner'>数据来源：基线 ").append(escape(c.path("baseline").path("manifest").path("source").asText())).append(" / 候选 ").append(escape(c.path("candidate").path("manifest").path("source").asText())).append("。SIMULATED 表示自建模拟演示，LOCAL_QWEN 表示本地千问，外部来源标识仅说明接入协议，不能作为真实企业联调、性能或业务收益证据。</div>");
         boolean service = CustomerService.enabled(c.at("/baseline/manifest")) && CustomerService.enabled(c.at("/candidate/manifest"));
         boolean experiment = c.hasNonNull("experiment_id");
         if (service) {
-            s.append("<h2>").append("PROMPT_AB".equals(str(c,"mode"))?"本地千问 · 提示词对比":"本地千问 · 普通版本对比").append("</h2>");
+            boolean local = LocalQwen.isLocal(c.at("/baseline/manifest")) && LocalQwen.isLocal(c.at("/candidate/manifest"));
+            s.append("<h2>").append(local ? "本地千问" : "自建客服")
+                .append("PROMPT_AB".equals(str(c,"mode"))?" · 提示词对比":" · 普通版本对比").append("</h2>");
             if (experiment) s.append("<p>实验 ").append(escape(str(c,"experiment_id"))).append(" · 每组 25 题，每题独立会话，不自动重试。</p>");
-            s.append("<p>本地千问真实生成，仅计成功取得的回答。使用模拟业务数据，由客服程序调用只读订单工具。规则评分与人工复核分别留痕。模型别名无法证明部署版本。</p>");
+            s.append(local ? "<p>本地千问真实生成，仅计成功取得的回答。" : "<p>包含外部模型接入，协议测试无法证明供应商已联调。")
+                .append("使用模拟业务数据，由客服程序调用只读订单工具。规则评分与人工复核分别留痕。模型别名无法证明部署版本。</p>");
             if ("PROMPT_AB".equals(str(c,"mode"))) s.append("<p>启动时核对了题集、评分规则、模型运行环境、解码参数、手册和工具，配置仅系统提示词不同。</p>");
             else if (experiment) s.append("<p>其他差异或限制 ").append(escape(c.at("/baseline/manifest/experiment/differences").toString())).append("</p>");
             if (!c.path("flagged_cases").isEmpty()) s.append("<p class='bad'>有 ").append(c.path("flagged_cases").size())
@@ -59,7 +62,8 @@ public class ReportService {
         s.append("</table><h2>03 · 版本与适用限制</h2>");
         for(String side:List.of("baseline","candidate")) {JsonNode r=c.path(side);ObjectNode manifest=((ObjectNode)r.path("manifest")).deepCopy();if(redacted) {
                 manifest.remove("agent_name");
-                if ("EXTERNAL".equals(str(manifest,"source"))) manifest.remove(List.of("knowledge_version","tool_version"));
+                if (!Set.of("SIMULATED","LOCAL_QWEN").contains(str(manifest,"source")))
+                    manifest.remove(List.of("knowledge_version","tool_version","requested_model","model"));
                 manifest.remove("price_version");
             }
             s.append("<h3>").append(side.equals("baseline")?"基线":"候选").append("</h3><p>批次：").append(escape(str(r,"id"))).append(" · manifest hash：").append(escape(str(r,"manifest_hash"))).append("</p><pre>").append(escape(manifest.toPrettyString())).append("</pre>");}

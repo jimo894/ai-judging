@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import VerificationStatus from './VerificationStatus.vue'
 import { onMounted, ref } from 'vue'
 import { LoaderCircle, Send } from 'lucide-vue-next'
 import { api, ApiError, type RecordData as R } from '../api'
 import { agentSource } from '../modules/agentSources'
 import ServiceEvidence from './ServiceEvidence.vue'
 const { selected } = defineProps<{selected: R}>()
+const emit = defineEmits<{verified:[agent:R]}>()
 const question = ref(''), busy = ref(''), error = ref(''), health = ref('')
 const result = ref<R | null>(null)
 const input = ref<HTMLTextAreaElement>()
@@ -29,6 +31,9 @@ async function perform(action: 'health' | 'ask') {
     error.value = (e as Error).message
     if (action === 'ask' && e instanceof ApiError && e.payload?.error_code) result.value = e.payload
   } finally {
+    if (action === 'ask' && result.value?.verification) emit('verified',{
+      ...selected,verification:result.value.verification,verified_at:result.value.created_at
+    })
     busy.value = ''
   }
 }
@@ -37,7 +42,7 @@ async function perform(action: 'health' | 'ask') {
       <div class="eyebrow">SINGLE QUESTION</div><h2>单条试问 · {{ selected.name }} · v{{ selected.version }}</h2>
       <div class="meta">
         <span class="pill info">{{ agentSource(selected.adapter) }}</span>
-        <span>{{ selected.model || (selected.adapter === 'HTTP' ? '外部服务' : '模拟版本 ' + selected.variant) }}</span>
+        <span>{{ selected.model || (selected.adapter === 'MOCK' ? '模拟版本 ' + selected.variant : '外部服务') }}</span>
         <button v-if="selected.adapter === 'LOCAL_QWEN'" class="text-button" :disabled="!!busy" @click="perform('health')">
           {{ busy === 'health' ? '检查中…' : '检查服务状态' }}
         </button>
@@ -62,6 +67,9 @@ async function perform(action: 'health' | 'ask') {
         <p>测试用量（Token） · 输入 {{ result.usage?.input_tokens ?? '未知' }} · 输出 {{ result.usage?.output_tokens ?? '未知' }} · 合计 {{ result.usage?.total_tokens ?? '未知' }}</p>
         <p>部署版本 {{ result.actual_version ?? '未核实' }}</p>
         <ServiceEvidence v-if="selected.template" :result="result"/>
+        <p v-if="result.poll_count!=null">状态轮询 {{result.poll_count}} 次 · 计为一次调用</p>
+        <p v-if="result.retrieval_count!=null">检索记录 {{result.retrieval_count}} 条 · 知识库 {{result.retrieval_dataset_ids?.join('、') || '未提供标识'}}</p>
+        <VerificationStatus :agent="{...result,adapter:selected.adapter,verified_at:result.created_at}"/>
         <small>试问编号 {{ result.request_id }}</small>
       </section>
     <div v-if="error" class="error-box" role="alert">{{ result?.error_code }} {{ error }}</div>

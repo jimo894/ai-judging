@@ -65,7 +65,7 @@ class RetestCalls {
         var call = obj("failure_case_id", str(record, "id"),
             "agent_id", str(agent, "id"), "agent_name", str(agent, "name"), "created_by", user,
             "source", AgentClient.source(agent), "status", "QUEUED", "purpose", "RETEST");
-        if (LocalQwen.isLocal(agent)) call.set("requested_model", agent.get("model"));
+        if (agent.has("model")) call.set("requested_model", agent.get("model"));
         verification.capture(call, record, agent, request);
         return store.insert(KIND, str(record, "project_id"), call);
     }
@@ -163,7 +163,7 @@ class RetestCalls {
 
     private static void attach(ObjectNode call, JsonNode agent, JsonNode response) {
         AgentUsage.attach(call,response);
-        if (CustomerService.enabled(agent)) {
+        if (response.has("trace")) {
             call.set("trace",response.get("trace"));
             call.put("trace_complete",response.path("trace_complete").asBoolean());
         }

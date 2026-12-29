@@ -163,7 +163,7 @@ public class AgentSnapshots {
         String name = text(in,"name",100);
         ObjectNode data = obj("name",name,"adapter",adapter,"timeout_seconds",timeout);
         switch (adapter) {
-            case LocalQwen.ADAPTER -> {
+            case LocalQwen.ADAPTER, "OPENAI" -> {
                 allowed.addAll(Set.of("model","temperature","top_p","max_tokens","system_prompt","knowledge_id"));
                 String content = "";
                 if (in.has("knowledge_id")) {
@@ -174,7 +174,22 @@ public class AgentSnapshots {
                         .put("knowledge_text",content);
                 }
                 if (in.has("system_prompt")) text(in,"system_prompt",10000);
-                data.setAll(LocalQwen.preset(in,timeout));
+                if (LocalQwen.isLocal(in)) data.setAll(LocalQwen.preset(in,timeout));
+                else {
+                    connection(in,data,allowed);
+                    allowed.addAll(Set.of("limit_field","sampling"));
+                    String limit = in.path("limit_field").asText("max_tokens");
+                    check(Set.of("max_tokens","max_completion_tokens").contains(limit),400,"DECODE","输出上限字段无效");
+                    check(!in.has("sampling") || in.path("sampling").isBoolean(),400,"DECODE","采样开关无效");
+                    boolean sampling = in.path("sampling").asBoolean(true);
+                    check(sampling || (!in.has("temperature") && !in.has("top_p")),400,"DECODE","关闭采样参数后请勿提交温度或 top_p");
+                    data.put("model",text(in,"model",200)).put("system_prompt",in.path("system_prompt").asText(LocalQwen.PROMPT))
+                        .put("limit_field",limit).put("sampling",sampling).put("max_tokens",integer(in,"max_tokens",192,131072));
+                    if (sampling) {
+                        data.set("temperature",LocalQwen.parameter(in,"temperature",0,2));
+                        data.set("top_p",LocalQwen.parameter(in,"top_p",1,1));
+                    }
+                }
                 if (in.has("template")) {
                     allowed.addAll(Set.of("template","tool_version"));
                     check(CustomerService.enabled(in) && DemoOrders.VERSION.equals(str(in,"tool_version")),
@@ -183,24 +198,60 @@ public class AgentSnapshots {
                     data.put("template",CustomerService.TEMPLATE).put("tool_version",DemoOrders.VERSION)
                         .put("orders_hash",DemoOrders.digest()).put("capability","instrumented");
                 }
-                check(LocalQwen.fits(str(data,"system_prompt"),content,"",data.path("max_tokens").asInt()),
+                if (LocalQwen.isLocal(in)) check(LocalQwen.fits(str(data,"system_prompt"),content,"",data.path("max_tokens").asInt()),
                     400,"CONTEXT_LIMIT","提示词、手册和输出上限超出上下文预算，请缩短后保存");
             }
             case "MOCK" -> {
                 allowed.add("variant");
                 data.put("variant",in.path("variant").asText("B")).put("capability","instrumented").put("idempotent",true);
             }
+            case "DIFY_CHAT", "DIFY_WORKFLOW", "COZE" -> {
+                connection(in,data,allowed);
+                allowed.add("user_id");
+                data.put("user_id",text(in,"user_id",128));
+                if ("COZE".equals(adapter)) {
+                    allowed.addAll(Set.of("bot_id","region"));
+                    String region = text(in,"region",16);
+                    check(Set.of("CN","GLOBAL").contains(region),400,"REGION","请选择部署区域");
+                    String bot = text(in,"bot_id",64);
+                    check(bot.matches("[0-9]+"),400,"BOT_ID","智能体 ID 应为数字字符串");
+                    data.put("region",region).put("bot_id",bot);
+                } else {
+                    allowed.addAll(Set.of("input_variable","inputs","output_path"));
+                    boolean workflow = adapter.equals("DIFY_WORKFLOW");
+                    if (workflow || in.has("input_variable")) {
+                        String key = text(in,"input_variable",64);
+                        check(!key.contains("."),400,"VARIABLE","输入变量须为单个字段");
+                        data.put("input_variable",FieldMapping.path(key,false));
+                    }
+                    if (in.has("inputs")) {
+                        var inputs = in.get("inputs");
+                        check(inputs.isObject() && inputs.size()<=20,400,"VARIABLE","请填写最多 20 个固定业务变量");
+                        for (var e:inputs.properties()) {
+                            var v = e.getValue();
+                            check(!e.getKey().contains(".") && !FieldMapping.path(e.getKey(),false).equals(str(data,"input_variable"))
+                                && (v.isNumber() || v.isBoolean() || v.isTextual() && v.asText().length()<=500),
+                                400,"VARIABLE","固定业务变量仅支持短文本、数值和布尔，不能与问题变量重复");
+                        }
+                        data.set("inputs",canonical(inputs));
+                    }
+                    String path = in.has("output_path") ? text(in,"output_path",200) : workflow ? "text" : "answer";
+                    data.put("output_path",FieldMapping.path(path,true));
+                }
+                externalVersions(in,data,allowed);
+            }
             case "HTTP" -> {
-                allowed.addAll(Set.of("endpoint","secret_ref","capability","idempotent","knowledge_version","knowledge_source","tool_version"));
+                allowed.addAll(Set.of("request_map","response_map"));
+                FieldMapping.configure(in,data,"request_map",FieldMapping.REQUEST);
+                FieldMapping.configure(in,data,"response_map",FieldMapping.RESPONSE);
+                allowed.addAll(Set.of("endpoint","secret_ref","capability","idempotent"));
                 check(!in.has("idempotent") || in.get("idempotent").isBoolean(),400,"VALIDATION","幂等声明无效");
                 String capability = in.path("capability").asText("black_box");
                 check(Set.of("instrumented","black_box").contains(capability),400,"VALIDATION","观测能力无效");
                 check(!in.has("secret_ref") || in.path("secret_ref").isTextual(),400,"SECRET_REF","密钥引用格式无效");
                 data.put("endpoint",text(in,"endpoint",2000)).put("secret_ref",str(in,"secret_ref"))
                     .put("capability",capability).put("idempotent",in.path("idempotent").asBoolean());
-                if (in.has("knowledge_version") || in.has("knowledge_source"))
-                    data.put("knowledge_version",text(in,"knowledge_version",100)).put("knowledge_source",text(in,"knowledge_source",200));
-                if (in.has("tool_version")) data.put("tool_version",text(in,"tool_version",100));
+                externalVersions(in,data,allowed);
             }
             default -> throw new ApiError(400,"ADAPTER","接入类型无效");
         }
@@ -219,6 +270,19 @@ public class AgentSnapshots {
             .put("project_id",project);
     }
 
+    private static void connection(JsonNode in, ObjectNode data, Set<String> allowed) {
+        allowed.addAll(Set.of("endpoint","secret_ref"));
+        data.put("endpoint",text(in,"endpoint",2000)).put("secret_ref",text(in,"secret_ref",128))
+            .put("capability","black_box").put("idempotent",false);
+    }
+
+    private static void externalVersions(JsonNode in, ObjectNode data, Set<String> allowed) {
+        allowed.addAll(Set.of("knowledge_version","knowledge_source","tool_version"));
+        if (in.has("knowledge_version") || in.has("knowledge_source"))
+            data.put("knowledge_version",text(in,"knowledge_version",100)).put("knowledge_source",text(in,"knowledge_source",200));
+        if (in.has("tool_version")) data.put("tool_version",text(in,"tool_version",100));
+    }
+
     static ObjectNode manifest(JsonNode a) {
         var m = obj("agent_id",a.get("id"),"agent_name",a.get("name"),"agent_config_hash",a.get("config_hash"),
             "series_id",series(a),"agent_version",version(a),"source",AgentClient.source(a),"adapter",a.get("adapter"),
@@ -226,9 +290,9 @@ public class AgentSnapshots {
             "currency",a.path("currency").asText("CNY"),"price_version",a.path("price_version").asText("unknown"));
         for (String k : List.of("timeout_seconds","capability","idempotent","input_price","output_price"))
             m.set(k,a.get(k));
-        if (LocalQwen.isLocal(a)) {
-            for (String k : List.of("model","temperature","top_p","max_tokens","context_limit","knowledge_hash"))
-                m.set(k,a.get(k));
+        if (LocalQwen.isLocal(a) || "OPENAI".equals(str(a,"adapter"))) {
+            for (String k : List.of("model","temperature","top_p","max_tokens","context_limit","knowledge_hash","limit_field","sampling"))
+                if (a.has(k)) m.set(k,a.get(k));
             String promptHash = hash(a.get("system_prompt"));
             m.put("requested_model",str(a,"model")).put("prompt_version",promptHash).put("prompt_hash",promptHash)
                 .put("knowledge_version",a.path("knowledge_id").asText("none")).put("tool_version","none")
@@ -237,13 +301,13 @@ public class AgentSnapshots {
             if (CustomerService.enabled(a)) {
                 for (String k : List.of("template","tool_version","orders_hash")) m.set(k,a.get(k));
                 m.put("context_mode",CustomerService.TEMPLATE)
-                    .put("limitations","本地千问生成，模拟业务数据，客服程序调用只读订单工具。模型别名无法核实部署版本。");
+                    .put("limitations",(LocalQwen.isLocal(a) ? "本地千问" : "OpenAI 兼容模型")+"生成，模拟业务数据，客服程序调用只读订单工具。模型别名无法核实部署版本。");
             }
         } else if ("MOCK".equals(str(a,"adapter"))) {
             m.set("variant",a.get("variant"));
             m.put("limitations","模拟客服与业务数据，仅用于演示。");
         } else {
-            for (String k : List.of("tool_version","knowledge_version")) if (a.has(k)) m.set(k,a.get(k));
+            for (String k : List.of("tool_version","knowledge_version","region")) if (a.has(k)) m.set(k,a.get(k));
             m.put("limitations","模型、提示词、知识库及工具由外部应用管理，登记版本未经平台核实。");
         }
         return m;

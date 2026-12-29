@@ -15,6 +15,7 @@
 | POST /datasets/import | project_id,name,jsonl,source? | 草稿；管理员/开发者/评审者；错误含行号 |
 | POST /datasets/{id}/publish | 无 | 发布并固定 content_hash |
 | GET /agents?project_id=… | 项目 | 项目成员可读的全部快照摘要，按 series_id 分组、version 排序 |
+| GET /agent-endpoints?project_id=… | 项目 | 项目管理员查看获准厂商服务地址、区域及密钥引用 |
 | GET /agents/{id} | 具体快照 ID | 管理员读取完整配置，含授权引用，不返回密钥值 |
 | GET /handbooks?project_id=… | 项目 | 管理员读取手册摘要列表 |
 | GET /handbooks/{id} | 手册快照 ID | 管理员读取已发布原文 |
@@ -57,7 +58,7 @@ case_id、input 必填；checks 可使用 contains/not_contains 字符串数组�
 {"project_id":"project-demo","name":"企业客服 v1","adapter":"HTTP","endpoint":"http://10.0.0.8:9000/agent","secret_ref":"AGENT_SECRET_CUSTOMER","timeout_seconds":30,"idempotent":false,"capability":"black_box","input_price":null,"output_price":null,"price_version":"unknown"}
 ```
 
-adapter 支持 LOCAL_QWEN、HTTP 和 MOCK。MOCK 的 variant 为 A/B。各类型可设 input_price、output_price（非负，每百万 Token，未知省略或 null）、currency（默认 CNY，也接受 USD、EUR）和 price_version。单侧价格或用量缺失时不计算该次费用。HTTP 来源必须加入服务器精确 origin 允许列表，只支持固定 IPv4，服务不跟随重定向。
+adapter 支持 LOCAL_QWEN、OPENAI、DIFY_CHAT、DIFY_WORKFLOW、COZE、HTTP 和 MOCK。MOCK 的 variant 为 A/B。各类型可设 input_price、output_price（非负，每百万 Token，未知省略或 null）、currency（默认 CNY，也接受 USD、EUR）和 price_version。单侧价格或用量缺失时不计算该次费用。HTTP 来源必须加入服务器精确 origin 允许列表，只支持固定 IPv4，服务不跟随重定向。
 
 使用 secret_ref 的 HTTP 配置还需在服务端 `AGENT_HTTP_BINDINGS` 中设置 JSON 数组，例如 `[{"project_id":"project-demo","endpoint":"http://10.0.0.8:9000/agent","secret_ref":"AGENT_SECRET_CUSTOMER"}]`。引用须匹配 `AGENT_SECRET_[A-Z0-9_]+`，实际值只从服务端环境读取。创建和每次调用均匹配项目与完整目标 URL。已有带密钥配置请补齐绑定，未绑定或缺少密钥时拒绝调用。无密钥配置无需绑定。
 
@@ -111,6 +112,59 @@ usage 映射 input_tokens、output_tokens、total_tokens，未报告的字段保
 - GET /comparisons 增加 experiment_id、mode、both_pass、both_fail、flagged_cases。只有同一实验的成对批次继承实验类型。rows 保留两侧结果和历史，增加 stable（BOTH_PASS / BOTH_FAIL 或 null）、warnings。返回模型、上下文摘要、部署版本信息不同，关键证据不足或回答截断时单独标记。警告提示归因风险，不改写业务判定。仅双方 SCORED 且 passed 为布尔值才进入 N，delta 为 (improved − regressed) / N，N=0 时为 null。
 - 单侧调用成功率 reliability 为成功回答题数 / 尝试题数，coverage 为已判定题数 / 计划题数，pass_rate 为通过数 / 已判定数。费用覆盖率为 priced_attempts / attempt_count。按正式 attempts 一次一计，input_tokens、output_tokens、total_tokens 分别累计已知值，配套 *_samples 记录各自分母中的已知次数，全缺失返回 null。P50、P95 用成功尝试的毫秒耗时按最近秩法计算。已知费用按币种分别列入 costs_by_currency，不跨币种相加。单次费用为 (输入 Token × 输入单价 + 输出 Token × 输出单价) / 1000000，缺用量或单价时未知。预设 API 单价为零，不含硬件和电费。
 - CONNECTION_TEST、EVALUATION、RETEST、ASSISTANCE 分属试问、正式评测、复测和辅助分析。后者单独写入 assistant_usage，仅保存调用元数据，未配置单价时费用未知。已保存的旧 HTML 原样读取。新报告固定两侧评分 ID 和当时的判断，脱敏版保留演示题编号、生成的结果 ID、判定及修订时间，隐藏问答、提示词、业务理由、审核人、工具参数、连接信息与密钥引用。
+
+## 外部接入协议
+
+第五阶段按下列 API 协议开发。没有获准的供应商环境，实际部署的构建版本、地域可用性、模型和权限未核实。本机协议服务只验证列出的请求、响应和状态处理。所有外部快照均使用普通批次与版本对比。
+
+### 服务端授权
+
+在 `AGENT_ALLOWED_ORIGINS` 逐个添加固定 IPv4 的精确 origin，例如 `https://10.0.0.8:9443`。以逗号分隔。通过批准的反向代理访问厂商域名，代理固定转发到指定服务，校验上游证书，禁用重定向及任意 URL 转发。服务端使用正常 TLS 证书校验。生产密钥仅通过受保护的服务环境注入。以下地址仅为配置示例。
+
+`AGENT_HTTP_BINDINGS` 的 JSON 示例
+
+```json
+[
+  {"project_id":"project-demo","adapter":"OPENAI","endpoint":"https://10.0.0.8:9443/openai/v1/chat/completions","secret_ref":"AGENT_SECRET_MODEL"},
+  {"project_id":"project-demo","adapter":"DIFY_CHAT","endpoint":"https://10.0.0.8:9443/dify/v1/chat-messages","secret_ref":"AGENT_SECRET_CHAT"},
+  {"project_id":"project-demo","adapter":"DIFY_WORKFLOW","endpoint":"https://10.0.0.8:9443/dify/v1/workflows/run","secret_ref":"AGENT_SECRET_FLOW"},
+  {"project_id":"project-demo","adapter":"COZE","region":"CN","endpoint":"https://10.0.0.8:9443/cn/v3/chat","secret_ref":"AGENT_SECRET_BOT"}
+]
+```
+
+Docker Compose 已转发示例中的四个引用及旧 AGENT_SECRET_CUSTOMER。部署时在受保护的环境中提供值。若使用其他引用名，须同时在 app.environment 中显式转发。使用 .env 配置时将绑定数组写在一行，外层使用单引号保留 JSON 双引号。
+
+绑定缺省 adapter 时仅适用旧 HTTP。四种厂商适配器必填密钥引用，保存和调用时匹配项目、协议、完整 URL、引用和 Coze 区域。服务端只在运行时读取该引用。每个地址只允许固定路径，不能传查询串、片段或 URL 凭据。Coze 绑定同时授权下述两个固定子路径，查询参数限于本次对话标识。每个响应最多 1 MiB。超时为 1 至 60 秒。四种厂商适配器不声明幂等，不自动重试。
+
+管理员通过 `GET /agent-endpoints?project_id=…` 取得选项。向 `POST /agents` 提交 `project_id,name,adapter,endpoint,secret_ref` 和对应行的参数，版本、计费与权限沿用上文。仅非模型型外部应用允许额外登记外部手册来源、版本与工具版本。
+
+| 适配器与官方协议 | 配置和请求 | 返回及限制 |
+| --- | --- | --- |
+| OPENAI · [Chat Completions v1](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) | 手填 model。system_prompt、knowledge_id 和自建客服 template、tool_version 与本地模板相同。limit_field 选 max_tokens 或 max_completion_tokens，值来自 max_tokens，默认 192。sampling=false 时不可提交 temperature、top_p。 | 非流式，只接受 choices[0].message.content 文本。refusal 或 content_filter 记 REFUSED，length 标为 truncated，工具请求报 REQUIRES_ACTION。usage 读取 prompt_tokens、completion_tokens、total_tokens。只有明确的 deployment_version 扩展可作部署证据。 |
+| DIFY_CHAT · [Dify Service API v1 对话](https://docs.dify.ai/en/api-reference/chat-messages/send-chat-message) | user_id 发送为 user，query 为用户原话，不传 conversation_id。可用 input_variable 再把问题写入 inputs 的指定键。 | output_path 相对响应根，默认 answer。读取 metadata.usage。仅支持 blocking，需选支持阻塞响应的应用，排除仅支持流式的旧 Agent。 |
+| DIFY_WORKFLOW · [Dify Service API v1 工作流](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow) | 必填 user_id、input_variable，如 issue。问题只写入 inputs.issue。 | 仅接受 data.status=succeeded。output_path 相对 data.outputs，默认 text，例如 custom.reply。读取 data.total_tokens，缺少分项不估算费用。paused 需外部操作，失败或部分成功的输出不评分。 |
+| COZE · [Chat v3](https://docs.coze.com/developer_guides/chat_v3) 和[官方 SDK](https://github.com/coze-dev/coze-py/tree/main/cozepy/chat) | region 为 CN 或 GLOBAL，bot_id 为数字字符串，user_id 为专用测试身份。POST /v3/chat，stream=false、auto_save_history=true、additional_messages 仅一条用户文本，不复用历史会话。 | GET /v3/chat/retrieve，completed 后 GET /v3/chat/message/list，均传 conversation_id、chat_id。只取匹配的 assistant / answer / text，排除工具和中间消息。usage 读取 input_count、output_count、token_count。 |
+
+两种 Dify 均发送 response_mode=blocking。可提供 inputs 对象，例如 `{"channel":"demo"}`，仅接受最多 20 个短文本、数值或布尔常量，不得覆盖问题变量。若 metadata.retriever_resources 可用，仅记录引用条数和最多 20 个知识库 ID，不保留检索原文，不能借此认定部署版本。Coze 与 Dify 均不从会话、应用或工作流 ID 推断实际版本。
+
+Coze 在 created、queued、in_progress 时等待，轮询间隔逐渐增至 1 秒，最多 60 次，创建、轮询、读取消息共用总超时。单次尝试仅记录一次用量和 poll_count。用户取消批次后停止等待与轮询，不保证供应商侧任务停止或免计费。requires_action、failed、canceled、expired 分别按需操作、失败、取消、超时处理，无有效文本不返回成功。
+
+### 验证状态与错误
+
+`POST /agents/{id}/test` 的 verification 和 version 对应本次快照。列表按快照 ID 返回最近一次试问的 verification 和 verified_at。未配置表示没有可选服务，尚未试问表示已保存但本版本没有试问记录。成功时 MOCK 和默认外部绑定均记 PROTOCOL（协议测试通过）。只有本地千问或带授权密钥引用、经运维确认指向真实服务并在绑定内显式声明布尔值 `"live":true` 的端点，实际试问成功后才记 CONNECTED。禁止给协议桩添加 live。真实连接只表示该次取到有效回复，无法验证供应商内部版本、计费或业务质量。失败记 ERROR，HTTP 422 携带简化错误码与建议。新版本不继承旧验证记录。
+
+厂商协议将 401/403、429、超时、无回答和格式异常分别映射为 AUTH_FAILED、RATE_LIMITED、TIMEOUT、EMPTY_OUTPUT 或 INVALID_RESPONSE。通用 HTTP 保留 HTTP_状态码。试问、评测和复测记录按 source 区分来源，HTTP 继续使用 EXTERNAL，其余厂商使用适配器名。回答、可选用量、返回模型、实际部署版本和链路按可观察信息记录，缺失值保持未知。无完整链路时 trace_complete=false。
+
+### 通用 HTTP 字段映射
+
+```json
+{
+  "request_map":{"input":"payload.question","request_id":"id"},
+  "response_map":{"output":"items.0.reply","input_tokens":"stats.in","output_tokens":"stats.out","agent_version":"build"}
+}
+```
+
+不传映射时使用下述旧契约。request_map 只发送列出的键，必须含 input，另可选 request_id、case_id、session_id、context（固定空对象）。response_map 为单项覆盖，未配置项仍从标准位置读取。支持 output、usage、input_tokens、output_tokens、total_tokens、trace、trace_complete、model、agent_version、model_version。分项和合计路径均相对响应根，优先于 usage 对象中的同名字段。路径最多 8 层、200 字符，键以英文字母或下划线开头，后接字母、数字、下划线或短横线，响应另支持数字下标。不允许路径重叠写入、脚本、模板、动态地址或请求头。
 
 ## 平台发给企业 Agent 的请求
 

@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.http.*;
 import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.concurrent.*;
 import static cn.agentlens.AgentClient.CallFailure;
 import static cn.agentlens.Json.*;
@@ -24,17 +25,42 @@ final class AgentTransport {
             } catch (IOException ignored) { /* Never propagate an upstream body. */ }
             throw new CallFailure("INVALID_RESPONSE", false);
         }
+        JsonNode checked(String secret) throws CallFailure {
+            var value = json();
+            if (secret != null && containsSecret(value,secret)) throw new CallFailure("INVALID_RESPONSE",false);
+            return value;
+        }
+        private boolean containsSecret(JsonNode node, String secret) {
+            if (node.isTextual()) return node.textValue().contains(secret);
+            if (node.isObject()) {
+                for (var e:node.properties())
+                    if (e.getKey().contains(secret) || containsSecret(e.getValue(),secret)) return true;
+            } else if (node.isArray()) {
+                for (var child:node) if (containsSecret(child,secret)) return true;
+            }
+            return false;
+        }
         boolean ok() { return status >= 200 && status < 300; }
     }
 
     Reply send(HttpRequest request) throws CallFailure, InterruptedException {
+        return send(request,null);
+    }
+
+    Reply send(HttpRequest request, BooleanSupplier cancelled) throws CallFailure, InterruptedException {
+        long end = System.nanoTime()+request.timeout().orElseThrow().toNanos();
         var future = http.sendAsync(request, info -> new BoundedBody());
         try {
             // Include slow response bodies in the deadline, also on JDK 21.
-            var response = future.get(request.timeout().orElseThrow().toMillis(), TimeUnit.MILLISECONDS);
-            return new Reply(response.statusCode(), response.body());
-        } catch (TimeoutException e) {
-            throw new CallFailure("TIMEOUT", true);
+            while (true) {
+                if (cancelled != null && cancelled.getAsBoolean()) throw new CallFailure("USER_CANCELLED",false);
+                long left = end - System.nanoTime();
+                if (left<=0) throw new CallFailure("TIMEOUT",true);
+                try {
+                    var response = future.get(cancelled == null ? left : Math.min(left,250_000_000L),TimeUnit.NANOSECONDS);
+                    return new Reply(response.statusCode(),response.body());
+                } catch (TimeoutException ignored) { /* Recheck cancellation and absolute deadline. */ }
+            }
         } catch (ExecutionException e) {
             for (Throwable cause = e.getCause(); cause != null; cause = cause.getCause()) {
                 if (cause instanceof Oversize) throw new CallFailure("RESPONSE_TOO_LARGE", false);

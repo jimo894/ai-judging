@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VerificationStatus from './VerificationStatus.vue'
 import {computed, ref, watch} from 'vue'
 import {api,type RecordData as R} from '../api'
 import AgentDiff from './AgentDiff.vue'
@@ -45,6 +46,7 @@ async function restore(){
       <option v-for="a in versions" :key="a.id" :value="a.id">v{{a.version}} · {{a.name}}</option>
     </select></label>
   </div>
+  <VerificationStatus :agent="current"/>
   <p>系列 {{current.series_id}} · 快照 {{current.id}} · 父版本 {{current.parent_id || '无'}}<br>
     {{current.created_by || '历史配置，创建人未记录'}} · {{new Date(current.created_at).toLocaleString()}} · {{right?.change_note}}
     <br v-if="right?.restore_from_id || right?.copied_from_id"/>{{right?.restore_from_id ? "恢复自 "+right.restore_from_id : right?.copied_from_id ? "复制自 "+right.copied_from_id : ""}}

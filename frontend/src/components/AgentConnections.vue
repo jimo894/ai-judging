@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VerificationStatus from './VerificationStatus.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { BookOpen, Box, Cpu, Plus, ShieldCheck, X, Zap } from 'lucide-vue-next'
 import { api, type RecordData as R } from '../api'
@@ -74,7 +75,7 @@ function saved(agent: R) {
   </section>
   <section v-if="!agents.length" class="panel empty-state">
     <Cpu :size="32"/><h3>当前项目还没有 Agent</h3>
-    <p>{{ role === 'ADMIN' ? '添加配置，选择本地千问、通用 HTTP 或 MOCK 演示。' : '请联系项目管理员添加配置。' }}</p>
+    <p>{{ role === 'ADMIN' ? '添加配置，选择本地模型、外部服务或 MOCK 演示。' : '请联系项目管理员添加配置。' }}</p>
   </section>
   <div class="agent-grid">
     <section v-for="a in latest" :key="a.id" class="panel agent-card">
@@ -85,11 +86,12 @@ function saved(agent: R) {
       <h2>{{ a.name }}</h2>
       <p v-if="a.template">自建客服 · 程序查询只读模拟订单</p>
       <p>{{ a.adapter === 'MOCK' ? '自建模拟客服 · 版本 ' + a.variant : a.model || '外部应用管理模型与知识库' }}</p>
+      <VerificationStatus :agent="a"/>
       <div class="agent-properties">
         <div><span>可观测能力</span><strong>{{ a.capability === 'instrumented' ? '步骤链路' : '黑盒输入输出' }}</strong></div>
         <div><span>请求超时</span><strong>{{ a.timeout_seconds }} 秒</strong></div>
-        <template v-if="a.adapter === 'LOCAL_QWEN'">
-          <div><span>温度 / top_p</span><strong>{{ a.temperature }} / {{ a.top_p }}</strong></div>
+        <template v-if="a.model">
+          <div><span>温度 / top_p</span><strong>{{ a.temperature ?? '默认' }} / {{ a.top_p ?? '默认' }}</strong></div>
           <div><span>输出上限</span><strong>{{ a.max_tokens }} Token</strong></div>
         </template>
         <template v-else>
@@ -107,11 +109,11 @@ function saved(agent: R) {
     </section>
   </div>
   <div class="info-callout"><ShieldCheck :size="19"/><div><strong>每次试问使用独立会话</strong>
-    <p>试问用量单独记录，不创建评测批次或复测结论。模拟 Agent 仅供演示，外部 HTTP 会把问题发给配置的服务。</p></div></div>
+    <p>试问用量单独记录，不创建评测批次或复测结论。模拟 Agent 仅供演示，外部接入会把问题发给配置的服务。</p></div></div>
 
   <dialog ref="dialog" class="modal" :class="{wide: mode === '版本历史'}" :aria-label="mode" @close="mode='';selected=undefined">
     <button class="modal-close icon-button" aria-label="关闭弹窗" @click="dialog?.close()"><X :size="22"/></button>
-    <AgentTrial v-if="mode==='单条试问' && selected" :selected="selected"/>
+    <AgentTrial v-if="mode==='单条试问' && selected" :selected="selected" @verified="emit('saved',$event)"/>
     <Handbooks v-else-if="mode==='业务手册' && role==='ADMIN'" :project-id="projectId"/>
     <AgentHistory v-else-if="mode==='版本历史' && selected" :versions="versions" :role="role" :initial="selected"
       @test="open('单条试问',$event)" @copy="open('复制配置',$event)" @saved="saved"/>
