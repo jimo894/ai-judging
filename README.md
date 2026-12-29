@@ -64,6 +64,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1
 
 [第四阶段实测与案例](docs/test-evidence/prompt-ab-phase4.md) · [脱敏 HTML 报告](docs/test-evidence/prompt-ab-phase4-redacted.html) · [三分钟离线展示](docs/local-ai.md#三分钟离线展示)
 
+## 上线验收与风险判定
+
+在「版本对比」里选基线 A 和候选 B，点击「预览验收」。管理员和开发者可保存结论。项目成员可从「验收历史」查看当时的回答和评分。点击规则旁的案例编号并排查看证据，管理员或评审者可打开当前结果复核。改判后请重新预览和保存，历史快照不变。
+
+第一阶段使用固定示例策略 `demo-v1`。只有演示项目内与预置客服题集内容相同的发布版本匹配必测范围。其他题集会提示缺少必测范围，不能自动通过。保存结论不会部署 Agent。
+
+[使用方法、四种结论与离线回放](docs/test-evidence/release-gates-phase1.md) · [接口与计算口径](contracts/API与数据契约.md#上线验收)
+
 ## 外部 Agent 接入
 
 项目管理员在「Agent 接入中心」选择接入方式。OpenAI 兼容模型可单独使用，也可作为自建客服底层模型。Dify 分为对话和工作流，Coze 按区域选择服务。保存后可单条试问，再从「新建评测」选择快照，在批次明细核对回答、用量和尝试记录。失败案例沿用单条和批量复测。

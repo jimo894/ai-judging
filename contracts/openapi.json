@@ -24,6 +24,188 @@
     }
   },
   "paths": {
+    "/release-gates/preview": {
+      "post": {
+        "summary": "只读预览上线验收",
+        "operationId": "post__release_gates_preview",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "baseline_run_id",
+                  "candidate_run_id"
+                ],
+                "properties": {
+                  "baseline_run_id": {
+                    "type": "string"
+                  },
+                  "candidate_run_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-gates": {
+      "post": {
+        "summary": "保存验收快照",
+        "operationId": "post__release_gates",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "baseline_run_id",
+                  "candidate_run_id",
+                  "preview_token"
+                ],
+                "properties": {
+                  "baseline_run_id": {
+                    "type": "string"
+                  },
+                  "candidate_run_id": {
+                    "type": "string"
+                  },
+                  "preview_token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "项目验收历史",
+        "operationId": "get__release_gates",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/release-gates/{id}": {
+      "get": {
+        "summary": "验收快照详情",
+        "operationId": "get__release_gates__id_",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "summary": "健康检查",

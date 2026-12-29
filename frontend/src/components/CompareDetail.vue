@@ -5,13 +5,13 @@ import RunAgentSnapshot from './RunAgentSnapshot.vue'
 import ServiceEvidence from './ServiceEvidence.vue'
 import type { RecordData as R } from '../api'
 
-const props = defineProps<{ row: R; comparison:R|null; admin:boolean }>()
+const props = defineProps<{ row: R; comparison:R|null; admin:boolean; gate?:boolean; canReview?:boolean }>()
 const emit=defineEmits<{open:[result:R]}>()
 const sides = computed(() => [
   { key: 'baseline', label: 'A · 基线版本', result: props.row.baseline },
   { key: 'candidate', label: 'B · 候选版本', result: props.row.candidate }
 ])
-const businessCase = computed(() => props.row.baseline?.case || {})
+const businessCase = computed(() => props.row.case || props.row.baseline?.case || {})
 const tags = computed(() => Array.isArray(businessCase.value.tags) && businessCase.value.tags.length ? businessCase.value.tags : ['未分类'])
 const changes: Record<string, string> = { IMPROVED: '改善', REGRESSED: '退化', UNCHANGED: '维持', INCOMPARABLE: '不可比' }
 const states: Record<string, string> = { SUCCEEDED: '调用成功', CALL_ERROR: '调用错误', PLATFORM_ERROR: '平台错误', NEEDS_REVIEW: '中断待核对', CANCELLED: '已取消', PENDING: '待执行', RUNNING: '执行中', UNKNOWN: '无法判断', ERROR: '评分异常' }
@@ -55,7 +55,11 @@ function text(value: unknown, missing: string) {
             <dt>部署版本</dt><dd>{{side.result.actual_version??'未核实'}}</dd>
             <dt>结果编号</dt><dd>{{side.result.id}}</dd>
           </dl>
-          <button v-if="side.result.id" class="text-button" @click="emit('open',side.result)">查看结果与复核历史</button>
+          <template v-if="gate">
+            <small>评分 {{side.result.score?.id}} · {{side.result.score?.created_at}}</small>
+            <p v-for="s in side.result.score_history" :key="s.id">{{s.source==='HUMAN'?s.reviewer:'规则原判'}} · {{s.passed==null?'未知':s.passed?'通过':'失败'}} · {{s.reason}} · {{s.id}}</p>
+          </template>
+          <button v-if="side.result.id" class="text-button" @click="emit('open',side.result)">{{gate?(canReview?'打开当前结果与复核':'查看当前结果'):'查看结果与复核历史'}}</button>
           <details v-if="comparison?.[side.key]?.manifest">
             <summary>当时的配置</summary>
             <RunAgentSnapshot v-if="admin && comparison[side.key].agent_id" :id="comparison[side.key].agent_id"/>

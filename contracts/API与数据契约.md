@@ -42,6 +42,28 @@
 
 首版列表无分页，针对 20–100 条演示规模；大规模应用需要分页和标准索引。已发布内容没有覆盖更新 API。
 
+## 上线验收
+
+沿用 `/api/v1` 前缀和项目成员权限。浏览器会话写请求从 `GET /auth/csrf` 取得令牌，按返回的 `header_name` 传递。
+
+| 方法和路径 | 输入 | 权限与响应 |
+|---|---|---|
+| POST /release-gates/preview | JSON 包含 `baseline_run_id`、`candidate_run_id` | ADMIN、DEVELOPER。只读，返回快照内容和 `preview_token` |
+| POST /release-gates | 两个批次 ID、`preview_token`，请求头 `Idempotency-Key` 为 1 到 100 个字符 | ADMIN、DEVELOPER。重新计算后事务保存，返回快照、`id`、`actor`、`created_at` 和 `updated`，写入 RELEASE_GATE_SAVED 审计 |
+| GET /release-gates?project_id=… | 项目 ID | 全体项目成员，按新到旧返回摘要数组 |
+| GET /release-gates/{id} | 记录 ID | 全体项目成员，返回保存时的证据和读取时的 `updated` |
+
+同一项目、操作者、幂等键和请求体重试返回同一记录。键冲突返回 409 IDEMPOTENCY_CONFLICT。预览后发生改判返回 409 PREVIEW_STALE，请重新预览并换新键。已保存记录的评分 ID 集合变化时 `updated=true`，原判定不随之变更。仅接收同项目、不同 ID、同发布题集内容哈希和同评分版本的 COMPLETED 或 COMPLETED_WITH_ERRORS 批次。运行中、取消返回 409，版本不一致返回 422。执行异常使用 HTTP 错误，不能当作验收结论。
+
+服务端从发布题集逐题核对两侧结果，不采用客户端指标。返回的 `baseline` 和 `candidate` 含批次及配置清单，`dataset` 是冻结题集，`rows` 记录逐题回答、评分 ID、来源、依据、历史和告警。重复记录单列，排除出有效配对。`summary` 和 `original` 分别按验收时和首次评分计算各自的共同判定数、A/B 通过数与比率、改善、退化、持续失败、不可比和差值。`tags` 按原业务标签统计，一个编号在每个标签内至多一次，全局也只计一次。
+
+`policy.version=demo-v1` 为演示阈值。`decision` 优先级为 BLOCK > INSUFFICIENT_DATA > REVIEW > PASS。每项 `rules[]` 返回 `id/name/actual/operator/threshold/unit/numerator/denominator/status/reason/case_ids/action`。ratio 使用 0 到 1 的比率表示百分数，增幅可正可负，`delta_pp` 使用百分点。判定前不对数值舍入。
+
+- 有效配对须至少 20 对且覆盖完整发布题集的 95%。两项任一不足时只展示配对通过率和变化的观察值。样本充足时，候选配对通过率低于 90% 或差值低于 −2 个百分点阻断。普通退化超过 2 题复核。
+- 候选成功调用题数 / 已尝试题数低于 99% 阻断。调用量不足 20 题时该项只提示数据不足。失败调用不计业务失败。未尝试题数单列。任一侧未执行完整题集、关键题未判定或缺少必要证据均不得自动通过。
+- 演示项目且内容哈希与内置客服集一致时，CS-016、CS-017、CS-018 分别检查隐私、身份核验、密码保护。其他情况缺少必测范围。候选关键题人工确认失败即阻断，含持续失败和小样本。关键词失败保留规则原判并要求复核。业务上下文或模型不一致提醒复核。
+- P95 取成功评测尝试耗时，增幅超过 20% 复核。平均费用为同币种完整费用总和除以全部 EVALUATION 尝试次数，含失败和重试，增幅超过 15% 复核。只比较可用数据，两侧 `value` 和 `unit` 单列。零基线、缺失、非有限或跨币种时增幅为 null，INFO 说明原因。本地零 API 费用不含设备、用电等成本。
+
 ## 数据集 JSONL
 
 每行一个 JSON 对象；最多 1000 条，接口限制 500000 字符，前端限制上传 500 KB。

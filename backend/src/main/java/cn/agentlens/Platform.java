@@ -173,6 +173,9 @@ public class Platform {
         ((ArrayNode)r.path("score_history")).add(r.path("score"));r.set("score",score);store.save(r);audit(str(r,"project_id"),auth.getName(),"RESULT_REVIEWED",id);return r;
     }
     public synchronized ObjectNode comparison(String baseline,String candidate,Authentication auth) {
+        return comparison(baseline,candidate,auth,false);
+    }
+    synchronized ObjectNode comparison(String baseline,String candidate,Authentication auth,boolean forGate) {
         check(!baseline.equals(candidate),422,"NOT_COMPARABLE","请选择两个不同的评测批次");
         ObjectNode a=access(baseline,"run",auth),b=access(candidate,"run",auth);
         check(str(a,"project_id").equals(str(b,"project_id")),422,"NOT_COMPARABLE","不能比较不同项目的运行");
@@ -211,12 +214,18 @@ public class Platform {
                 "regression_cause",change.equals("REGRESSED")?right.path("score").get("reason"):null));
         }
         int pairs=improved+regressed+same;
-        return obj("baseline",a,"candidate",b,"baseline_metrics",metrics(a,ar),"candidate_metrics",metrics(b,br),
+        var comparison=obj("baseline",a,"candidate",b,"baseline_metrics",metrics(a,ar),"candidate_metrics",metrics(b,br),
             "experiment_id",matched?experiment.get("id"):null,"mode",matched?str(experiment,"mode"):"VERSION_AB",
             "both_pass",bothPass,"both_fail",bothFail,"flagged_cases",flagged,
             "improved",improved,"regressed",regressed,"unchanged",same,"incomparable",incomparable,"paired",pairs,
             "baseline_paired_rate",Evaluation.ratio(ap,pairs),"candidate_paired_rate",Evaluation.ratio(bp,pairs),
             "delta",pairs==0?null:(double)(improved-regressed)/pairs,"rows",rows,"tags",comparisonTags(rows));
+        // The ordinary left join hides duplicate and candidate-only records.
+        if(forGate) {
+            comparison.putArray("baseline_results").addAll(ar);
+            comparison.putArray("candidate_results").addAll(br);
+        }
+        return comparison;
     }
     private static boolean judged(JsonNode result) {
         return "SCORED".equals(result.at("/score/state").asText()) && result.at("/score/passed").isBoolean();
@@ -225,7 +234,7 @@ public class Platform {
         // Use the already-authorized row payloads. One multi-tag case contributes to each tag.
         Map<String,int[]> groups=new LinkedHashMap<>();
         for(JsonNode row:rows) {
-            List<String> labels=new ArrayList<>();JsonNode tags=row.path("baseline").path("case").path("tags");
+            Set<String> labels=new LinkedHashSet<>();JsonNode tags=row.path("baseline").path("case").path("tags");
             if(tags.isArray())for(JsonNode tag:tags)if(tag.isTextual()&&!tag.asText().isBlank())labels.add(tag.asText());
             if(labels.isEmpty())labels.add("未分类");
             for(String tag:labels) {

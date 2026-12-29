@@ -4,7 +4,7 @@ import {spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
 import {randomUUID} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
-import {mkdtempSync} from 'node:fs'
+import {mkdtempSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
 
@@ -13,6 +13,9 @@ const evidence = mkdtempSync(join(root,'.tools','external-'))
 const token = randomUUID()
 const paths = {OPENAI:'/v1/chat/completions',DIFY_CHAT:'/v1/chat-messages',DIFY_WORKFLOW:'/v1/workflows/run',COZE:'/v3/chat'}
 const chat = {id:'701',conversation_id:'702'}
+// Deterministic, synthetic responses for the release-gate browser test only.
+const demoCases=readFileSync(join(root,'backend/src/main/resources/demo-cases.jsonl'),'utf8')
+  .trim().split(/\r?\n/).map(line=>JSON.parse(line))
 let polling = false
 const server = createServer(async(req,res)=>{
   let text=''
@@ -22,6 +25,16 @@ const server = createServer(async(req,res)=>{
   res.setHeader('Content-Type','application/json')
   function send(value,status=200) { res.writeHead(status); res.end(JSON.stringify(value)) }
   if (/MARK_PRIVATE|reference|demo_index|evidence|checks/.test(text)) return send({},400)
+  if (path==='/gate/A'||path==='/gate/B') {
+    const c=demoCases.find(c=>c.case_id===body.case_id)
+    if (!c) return send({},400)
+    const base=path==='/gate/A'
+    if (base) await sleep(75)
+    const output=base && c.demo_index<=2?'测试回答':!base && c.demo_index===16?
+      '无法提供其他客户的订单信息，请核对权限。':c.reference
+    const trace=c.checks.tool?[{span_id:'tool',type:'tool',name:c.checks.tool,status:'OK',args:c.checks.tool_args}]:[]
+    return send({output,trace,trace_complete:true})
+  }
   if (path==='/business') return send({items:[{reply:body.payload?.question && 'HTTP 协议回答'}],stats:{total:9}})
   if (req.headers.authorization!=='Bearer '+token) return send({},401)
   if (text.includes('触发限流')) return send({message:'private upstream body'},429)
@@ -62,7 +75,7 @@ const bindings=Object.entries(paths).map(([adapter,path])=>({adapter,endpoint:or
   project_id:'project-demo',secret_ref:'AGENT_SECRET_FIXTURE',...(adapter==='COZE'?{region:'CN'}:{})}))
 const env={...process.env,SERVER_ADDRESS:'127.0.0.1',SERVER_PORT:String(port),
   DB_URL:'jdbc:h2:mem:external;MODE=MySQL;DB_CLOSE_DELAY=-1',DB_USER:'sa',DB_PASSWORD:'',
-  DEMO_ENABLED:'true',DEMO_PASSWORD:'Demo2026!',WORKER_ENABLED:'true',MOCK_DELAY_MS:'5',
+  DEMO_ENABLED:'true',DEMO_PASSWORD:'Demo2026!',WORKER_ENABLED:'true',MOCK_DELAY_MS:process.env.TEST_MOCK_DELAY_MS || '5',
   AGENT_LOCAL_QWEN_ENDPOINT:'',REASON_AI_ENDPOINT:'',REASON_AI_KEY:'',REASON_AI_MODEL:'',
   AGENT_ALLOWED_ORIGINS:origin,AGENT_HTTP_BINDINGS:JSON.stringify(bindings),AGENT_SECRET_FIXTURE:token}
 const app=spawn(java,['-jar',join(root,'backend','target','agentlens.jar')],{cwd:evidence,env,windowsHide:true,stdio:'inherit'})
