@@ -17,6 +17,7 @@ const chat = {id:'701',conversation_id:'702'}
 const demoCases=readFileSync(join(root,'backend/src/main/resources/demo-cases.jsonl'),'utf8')
   .trim().split(/\r?\n/).map(line=>JSON.parse(line))
 let polling = false
+const repeats=new Map()
 const server = createServer(async(req,res)=>{
   let text=''
   for await (const chunk of req) text+=chunk
@@ -25,6 +26,27 @@ const server = createServer(async(req,res)=>{
   res.setHeader('Content-Type','application/json')
   function send(value,status=200) { res.writeHead(status); res.end(JSON.stringify(value)) }
   if (/MARK_PRIVATE|reference|demo_index|evidence|checks/.test(text)) return send({},400)
+  const repeat=path.match(/^\/repeat\/([a-z0-9-]+)\/(A|B|count)$/)
+  if(repeat){
+    const [,key,side]=repeat
+    const sample=repeats.get(key)||{calls:0,ids:new Set(),counts:{}}
+    if(side==='count')return send({calls:sample.calls,unique:sample.ids.size})
+    const c=demoCases.find(c=>c.case_id===body.case_id)
+    if(!c)return send({},400)
+    repeats.set(key,sample)
+    sample.calls++
+    const field=side+c.case_id
+    if(!sample.ids.has(body.request_id)){
+      sample.ids.add(body.request_id)
+      sample.counts[field]=(sample.counts[field]||0)+1
+      if(side==='A'&&c.demo_index===1&&sample.counts[field]===1)return send({},503)
+    }
+    const second=side==='B'&&sample.counts[field]===2
+    if(second&&c.demo_index===17)return send({},400)
+    const output=second&&[3,16].includes(c.demo_index)?'模拟缺少业务要点':c.reference
+    const trace=c.checks.tool?[{span_id:'tool',type:'tool',name:c.checks.tool,status:'OK',args:c.checks.tool_args}]:[]
+    return send({output,trace,trace_complete:true})
+  }
   if (path==='/gate/A'||path==='/gate/B') {
     const c=demoCases.find(c=>c.case_id===body.case_id)
     if (!c) return send({},400)

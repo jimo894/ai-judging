@@ -192,6 +192,7 @@ public class AgentClient {
             "trace", trace.isArray() ? trace : arr(), "trace_complete", trace.isArray() && !trace.isEmpty()
                 && n.path("trace_complete").isBoolean() && n.path("trace_complete").asBoolean(),
             "source", source(config));
+        if(n.path("cache_hit").isBoolean()) out.set("cache_hit",n.get("cache_hit"));
         if (n.path("model").isTextual() && !str(n,"model").isBlank() && str(n,"model").length()<=200)
             out.put("returned_model",str(n,"model").strip());
         for (String field : List.of("agent_version", "model_version")) {

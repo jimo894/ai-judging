@@ -20,13 +20,15 @@ public class Worker {
     private final Platform platform;private final Store store;private final AgentClient client;private final TransactionTemplate tx;
     private final ExecutorService pool=Executors.newFixedThreadPool(2);private final AtomicInteger active=new AtomicInteger();
     private final boolean enabled;private volatile int port;
-    public Worker(Platform p,AgentClient c,TransactionTemplate tx,@Value("${agentlens.worker-enabled}")boolean enabled){platform=p;store=p.store;client=c;this.tx=tx;this.enabled=enabled;}
+    private final RepeatExperiments repeats;
+    public Worker(Platform p,AgentClient c,TransactionTemplate tx,@Value("${agentlens.worker-enabled}")boolean enabled,RepeatExperiments repeats){platform=p;store=p.store;client=c;this.tx=tx;this.enabled=enabled;this.repeats=repeats;}
     @EventListener public void server(WebServerInitializedEvent e){port=e.getWebServer().getPort();}
     @PreDestroy public void close(){pool.shutdownNow();}
     @Scheduled(fixedDelay=250)
     public void tick(){
         if(!enabled||port==0)return;
         synchronized(platform){
+            repeats.advance();
             for(ObjectNode run:store.all("run")) {
                 if(!Set.of("QUEUED","RUNNING").contains(str(run,"status")))continue;
                 recover(run);List<ObjectNode> results=platform.results(str(run,"id"));
@@ -52,6 +54,7 @@ public class Worker {
                             AgentUsage.price(attempt,agent);
                             ((ArrayNode)r.path("attempts")).add(attempt);
                             store.save(r);
+                            if(!run.has("started_at")) run.set("started_at",attempt.get("started_at"));
                             run.put("status","RUNNING").put("request_count",run.path("request_count").asInt()+1);
                             store.save(run);
                         });

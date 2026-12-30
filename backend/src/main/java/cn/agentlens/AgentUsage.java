@@ -25,7 +25,7 @@ final class AgentUsage {
     static void attach(ObjectNode target, JsonNode response) {
         for (String key : List.of("source", "requested_model", "returned_model", "finish_reason",
                 "truncated", "actual_version", "usage", "provider_request_id", "context_hash", "template",
-                "retrieval_count", "retrieval_dataset_ids", "poll_count"))
+                "retrieval_count", "retrieval_dataset_ids", "poll_count", "cached_tokens","cache_hit"))
             if (response.has(key)) target.set(key, response.get(key));
     }
 

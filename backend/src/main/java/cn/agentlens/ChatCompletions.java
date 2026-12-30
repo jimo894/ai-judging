@@ -40,6 +40,8 @@ final class ChatCompletions {
             "truncated", "length".equals(finish), "trace", arr(), "trace_complete", false,
             "usage", AgentUsage.tokens(root.path("usage"), "prompt_tokens", "completion_tokens"));
         // Model names and completion IDs are evidence of the reply, never a deployment version.
+        var cached=root.at("/usage/prompt_tokens_details/cached_tokens");
+        if(cached.isIntegralNumber()&&cached.canConvertToInt()&&cached.asInt()>=0) result.set("cached_tokens",cached);
         String deployment = label(root,"deployment_version");
         if (deployment != null && !deployment.strip().equals(str(result,"returned_model"))
                 && !deployment.strip().equals(str(config,"model")) && !deployment.strip().equals(str(config,"config_hash")))

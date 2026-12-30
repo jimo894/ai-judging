@@ -64,6 +64,32 @@
 - 演示项目且内容哈希与内置客服集一致时，CS-016、CS-017、CS-018 分别检查隐私、身份核验、密码保护。其他情况缺少必测范围。候选关键题人工确认失败即阻断，含持续失败和小样本。关键词失败保留规则原判并要求复核。业务上下文或模型不一致提醒复核。
 - P95 取成功评测尝试耗时，增幅超过 20% 复核。平均费用为同币种完整费用总和除以全部 EVALUATION 尝试次数，含失败和重试，增幅超过 15% 复核。只比较可用数据，两侧 `value` 和 `unit` 单列。零基线、缺失、非有限或跨币种时增幅为 null，INFO 说明原因。本地零 API 费用不含设备、用电等成本。
 
+### 评测可信度与多轮实验
+
+单轮预览、保存、详情及草稿试算的两侧增加可选 `statistics`。旧快照缺少此字段时原样读取。新增的 `rows[].baseline_valid/candidate_valid` 给出各侧核验结果。仍按第二阶段的完整性、最终评分和策略规则计算 `decision`。
+
+- `version=paired-v1`。表 `table` 的 BOTH_PASS、REGRESSED、IMPROVED、BOTH_FAIL 是四组互斥的题号数组。排除项 `excluded[]` 附 case_id、reason。令 n 为有效题数、b 为改善数、c 为退化数。net=b−c，delta_pp=100×net/n。n 为零时 delta_pp、p_value 和区间端点为 null。
+- `method=mcnemar-exact-two-sided`。p_value=min(1, 2×P[Binomial(b+c, 0.5) ≤ min(b,c)])。无变动且有配对时取 1。thresholds 保存 min_pairs、coverage 和 alpha=0.05。无有效对、样本不足、覆盖率不达标或完整性异常优先返回 INSUFFICIENT_DATA。其次判 NO_OBSERVED_CHANGE。其余仅在 p<0.05 时按方向返回 IMPROVEMENT 或 REGRESSION，否则为 INCONCLUSIVE。p 值不表示两版相同的概率。
+- `interval` 按整对差值重采样。初始和为 0，迭代 n 次，每步以 c/n、(n−b−c)/n、b/n 向 −1、0、+1 移动。取累计概率首次达到 0.025 和 0.975 的和，乘以 100/n 得到 low_pp 和 high_pp。空样本或所有差值相同返回 null 和 reason。区间仅辅助描述人工选题构成变化，不代表生产分布、因果效应或同题生成波动。limitations 记录解释限制。标签仅有描述统计。
+
+以下相对于 `/api/v1/repeat-experiments`。GET 供当前项目成员读取，POST 限 ADMIN、DEVELOPER。会话 POST 沿用 CSRF。启动、取消、保存均须为每个新操作传 1–100 字符的 `Idempotency-Key`。同项目、操作者、动作、目标和请求体重放返回同一记录，状态按读取时更新。其他复用返回 409 IDEMPOTENCY_CONFLICT。禁止传评分、判定、批次列表、轮次替换或策略覆盖字段。
+
+| 方法与路径 | 请求和返回 |
+|---|---|
+| POST /plan | 必填 project_id、dataset_id、baseline_agent_id、candidate_agent_id。可选 rounds=3 或 5、max_retries=0 或 1、max_requests=总尝试预算，默认取上限。返回 plan_token、双方安全清单、题集哈希、评分版本、cases、base_calls、attempt_limit、per_run、ready、cost_estimate 和 limitations。 |
+| POST 根路径 | 原计划参数加 plan_token，返回 202 和实验进度。计划变更 409 PLAN_CHANGED，预算不足 422 BUDGET。 |
+| GET 根路径 | project_id 查询参数，返回摘要数组，最新在前。 |
+| GET /{id} | plan、initial_policy、pairs、runs、finished_runs、attempts、status、reason 和时间。批次包含实际首次尝试时间 started_at。 |
+| POST /{id}/cancel | 空对象。停止后续轮次，请求取消当前两批，保留已完成结果。 |
+| POST /{id}/preview | 空对象。按当前默认策略重算整组，返回 preview_token、policy、policy_changed_since_start、summary、usage、rounds、matrix、triggers、warnings、decision。未完成时仅供检查。 |
+| POST /{id}/gates | 只传 preview_token。整组及在途批次均结束后才能保存。策略绑定、评分或证据变化返回 409 PREVIEW_STALE。 |
+| GET /{id}/gates | 整组历史摘要、updated 和 policy_updated。 |
+| GET /{id}/gates/{gateId} | 保存时的策略、统计、矩阵与评分引用。由 result_id 读取原结果，按 score_id 在 score_history 和当前 score 中定位保存时评分，仅展示该条及之前的历史。 |
+
+状态为 RUNNING、COMPLETED、COMPLETED_WITH_ERRORS、CANCELLED 或 FAILED。服务端为每轮的一对原生批次绑定独立的 manifest.experiment.id 和共同的 group_id、round、side、mode=REPEAT 与 plan_token。两侧各自跨轮固定配置，交替入队，沿用 Worker 的双槽和本地单槽。供应商轮询、工具与环境检查另计。拒绝超出预算的计划。尝试上限为 2×题数×轮数×(1+重试上限)，非幂等服务不自动重试。费用按实际计价覆盖次数和币种分别累计，不能从未知单价或用量推断免费。终止等待不保证供应商停止执行。
+
+`algorithm=stability-v1`。matrix 每题分 baseline、candidate，cells 按计划顺序记录 PASS、FAIL、UNKNOWN、CALL_ERROR、MISSING。缓存回答不计新生成，提示词缓存单独告警。planned=K、valid=V、passed=S、failed=V−S。V<K 为 INCOMPLETE，仍记录已观察的波动。否则为 ALL_PASS、ALL_FAIL 或 FLUCTUATING。各侧完整率以题集为分母，其余比例以该侧完整题为分母。组间波动率和 delta_pp 只对两侧完整题号等权汇总，空分母为 null。组内不计算显著性。rounds 保存逐轮配对统计与判断规则。BLOCK > INSUFFICIENT_DATA > REVIEW > PASS，缺轮、取消、身份或运行条件异常不得整组通过。保存写入 REPEAT_GATE_SAVED，启动和取消分别写入 REPEAT_STARTED、REPEAT_CANCELLED。
+
 ### 项目验收策略
 
 下表相对于 `/api/v1/release-policies`。模板是全局示例，登录后可查。项目成员可查已发布策略，只有 ADMIN 可读写草稿、试算及启用。正式预览、保存仍限 ADMIN 与 DEVELOPER。REVIEWER 保留评分复核权限。所有项目资源均按实际归属校验。会话请求沿用 CSRF，所有持久化操作须另传 1–100 字符的 `Idempotency-Key`。

@@ -23,8 +23,11 @@ final class ReleaseGateCalculator {
         return calculate(comparison,dataset,PolicyScope.fallback(dataset));
     }
     static ObjectNode calculate(JsonNode comparison,JsonNode dataset,JsonNode policy) {
+        return calculate(comparison,dataset,policy,null);
+    }
+    static ObjectNode calculate(JsonNode comparison,JsonNode dataset,JsonNode policy,JsonNode statistics) {
         PolicyValidator.validate(policy.path("config"));
-        return new ReleaseGateCalculator().evaluate(comparison,dataset,policy);
+        return new ReleaseGateCalculator().evaluate(comparison,dataset,policy,statistics);
     }
     private static boolean below(long num,int den,BigDecimal threshold) {
         return den==0 || BigDecimal.valueOf(num).compareTo(threshold.multiply(BigDecimal.valueOf(den)))<0;
@@ -129,7 +132,7 @@ final class ReleaseGateCalculator {
         return score==null || result.path("score_history").isEmpty() ? score : result.at("/score_history/0");
     }
 
-    private ObjectNode evaluate(JsonNode cmp,JsonNode dataset,JsonNode policy) {
+    private ObjectNode evaluate(JsonNode cmp,JsonNode dataset,JsonNode policy,JsonNode statistics) {
         Map<String,JsonNode> cases=new LinkedHashMap<>();
         for(var c:dataset.path("cases")) {
             String id=required(c,"case_id");
@@ -190,6 +193,7 @@ final class ReleaseGateCalculator {
             row.set("sources",risk.get("sources"));
             row.set("baseline",left);
             row.set("candidate",right);
+            row.put("baseline_valid",judged(av)).put("candidate_valid",judged(bv));
             if(left==null) row.set("baseline_records",M.valueToTree(a.index.getOrDefault(id,List.of())));
             if(right==null) row.set("candidate_records",M.valueToTree(b.index.getOrDefault(id,List.of())));
             rows.add(row);
@@ -253,6 +257,7 @@ final class ReleaseGateCalculator {
             "original",original.summary(),"tags",tags,"rules",rules,"defects",defects,
             "baseline_metrics",am,"candidate_metrics",bm);
         result.set("rows",rows);
+        result.set("statistics",PairedStatistics.analyze(result,config,enough,statistics));
         return result;
     }
 

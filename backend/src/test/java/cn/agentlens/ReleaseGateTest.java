@@ -161,8 +161,59 @@ class ReleaseGateTest {
         assertThat(rule(gate(),"p95").get("actual").isNull()).isTrue();
     }
 
+    @Test void pairedBoundariesAndIndependence() {
+        assertThat(gate().at("/statistics/status").asText()).isEqualTo("INCONCLUSIVE");
+        for(int i=0;i<25;i++) {
+            score(a,i).put("passed",i>=6 && i<20);
+            score(b,i).put("passed",i<20);
+        }
+        var g=gate();
+        assertThat(g.path("decision").asText()).isEqualTo("BLOCK");
+        var stats=g.get("statistics");
+        assertThat(stats.path("p_value").asDouble()).isEqualTo(.03125);
+        assertThat(stats.path("status").asText()).isEqualTo("IMPROVEMENT");
+        assertThat(gate().get("statistics")).isEqualTo(stats);
+        cmp.set("baseline_results",b);
+        cmp.set("candidate_results",a);
+        var reversed=gate().get("statistics");
+        assertThat(reversed.path("status").asText()).isEqualTo("REGRESSION");
+        assertThat(reversed.path("p_value")).isEqualTo(stats.path("p_value"));
+        assertThat(reversed.at("/interval/low_pp").asDouble()).isEqualTo(-stats.at("/interval/high_pp").asDouble());
+        cmp.set("candidate_results",b);
+        assertThat(gate().at("/statistics/status").asText()).isEqualTo("NO_OBSERVED_CHANGE");
+        assertThat(gate().at("/statistics/p_value").asDouble()).isOne();
+        for(int i=0;i<25;i++) unknown(b,i);
+        var empty=gate().path("statistics");
+        assertThat(empty.path("status").asText()).isEqualTo("INSUFFICIENT_DATA");
+        for(var k:List.of("delta_pp","p_value")) assertThat(empty.path(k).isNull()).isTrue();
+        assertThat(empty.at("/interval/reason").asText()).isNotBlank();
+    }
+
+    @Test void pairedSampleAndNumerics() {
+        assertThat(PairedStatistics.exact(1000,0)).isEqualTo(Math.scalb(1d,-999));
+        assertThat(PairedStatistics.exact(501,499)).isBetween(.94,1d);
+        assertThat(PairedStatistics.interval(1000,500,500).path("high_pp").asDouble()).isBetween(6d,7d);
+        assertThat(PairedStatistics.interval(25,25,0).path("reason").asText()).contains("退化");
+        unknown(a,0);
+        var p=PolicyScope.fallback(dataset);
+        ((ObjectNode)p.get("config")).put("coverage",.96).put("min_pairs",24);
+        assertThat(ReleaseGateCalculator.calculate(cmp,dataset,p).at("/statistics/sufficient").asBoolean()).isTrue();
+        ((ObjectNode)p.get("config")).put("min_pairs",25);
+        assertThat(ReleaseGateCalculator.calculate(cmp,dataset,p).at("/statistics/status").asText()).isEqualTo("INSUFFICIENT_DATA");
+        a.add(a.get(0));
+        assertThat(gate().at("/statistics/status").asText()).isEqualTo("INSUFFICIENT_DATA");
+    }
+
     @Test void readonlyPhase4Replay() throws Exception {
         var source=parse(Files.readString(Path.of("../docs/test-evidence/prompt-ab-phase4.json")));
+        assertThat(source.path("evaluator").asText()).isEqualTo(Evaluation.VERSION);
+        cmp.set("rows",source.get("rows"));
+        for(String side:List.of("baseline","candidate")) {
+            var manifest=source.get(side);
+            assertThat(str(manifest,"dataset_hash")).isEqualTo(hash(cases));
+            cmp.set(side,obj("manifest",manifest,"name",manifest.get("agent_name"),
+                "id",source.path("experiment").get(side+"_run_id")));
+        }
         var index=new LinkedHashMap<String,JsonNode>();
         for(var c:cases) index.put(str(c,"case_id"),c);
         a.removeAll();
@@ -185,6 +236,13 @@ class ReleaseGateTest {
         assertThat(List.of("total","paired","baseline_pass","candidate_pass","improved","regressed","both_fail","incomparable")
             .stream().map(k->s.get(k).asInt()).toList()).containsExactly(25,24,15,16,3,2,6,1);
         assertThat(s.get("delta_pp").asDouble()).isCloseTo(4.166667,within(.000001));
+        var stats=g.path("statistics");
+        assertThat(stats.path("status").asText()).isEqualTo("INCONCLUSIVE");
+        assertThat(stats.path("p_value").asDouble()).isOne();
+        assertThat(stats.at("/table/BOTH_PASS").size()).isEqualTo(13);
+        assertThat(stats.at("/excluded/0/case_id").asText()).isEqualTo("CS-020");
+        assertThat(stats.at("/interval/low_pp").asDouble()).isEqualTo(-12.5);
+        assertThat(stats.at("/interval/high_pp").asDouble()).isEqualTo(500d/24);
         assertThat(rule(g,"coverage").get("actual").asDouble()).isEqualTo(.96);
         assertThat(str(g,"decision")).isEqualTo("BLOCK");
         assertThat(str(rule(g,"pass_rate"),"status")).isEqualTo("BLOCK");
@@ -192,5 +250,12 @@ class ReleaseGateTest {
         assertThat(rule(g,"critical_review").get("case_ids").toString()).contains("CS-016","CS-017","CS-018");
         assertThat(rule(g,"critical_failure").get("case_ids").size()).isZero();
         assertThat(str(rule(g,"cost"),"reason")).contains("基线为零");
+        // Offline browser fixture, never inserted into Store or packaged in the application.
+        for(String side:List.of("baseline","candidate")) {
+            g.set(side,cmp.get(side));
+            g.set(side+"_run_id",cmp.path(side).get("id"));
+        }
+        g.set("dataset",obj("name","千问历史实验 · 离线复算 · 模拟业务题集"));
+        Files.writeString(Path.of("target/paired-replay.json"),g.toString());
     }
 }

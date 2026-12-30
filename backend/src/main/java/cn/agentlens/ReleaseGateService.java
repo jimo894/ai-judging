@@ -59,8 +59,8 @@ public class ReleaseGateService {
             var e=evidence(body,project,auth);
             check(str(draft,"dataset_hash").equals(str(e.dataset,"content_hash")),422,"POLICY_DATASET","批次与草稿题集内容不一致");
             var before=ReleaseGateCalculator.calculate(e.comparison,e.dataset,e.policy);
-            var after=ReleaseGateCalculator.calculate(e.comparison,e.dataset,draft);
-            for(var side:List.of(before,after)) side.retain("decision","rules","summary","policy");
+            var after=ReleaseGateCalculator.calculate(e.comparison,e.dataset,draft,before.get("statistics"));
+            for(var side:List.of(before,after)) side.retain("decision","rules","summary","policy","statistics");
             return obj("simulation",true,"before",before,"after",after);
         }
     }

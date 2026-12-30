@@ -233,6 +233,7 @@ const blocked=computed(()=>busy.value||dirty.value||!scope.value||!!scope.value.
     </div>
     <p v-if="available.length<2||a&&!candidates.length">请为该题集准备两个已完成、未取消且评分版本相同的批次。仍可保存和发布策略。</p>
     <PolicyDiff v-if="simulation" :left="simulation.before.policy" :right="simulation.after.policy" :simulation="simulation"/>
+    <p v-if="simulation?.before.statistics">同一组 {{simulation.before.statistics.n}} 对 · 差异证据 {{simulation.before.statistics.status}} → {{simulation.after.statistics.status}} · 不参与业务判定</p>
     <p v-if="error" role="alert">{{error}}</p>
     <div class="line publish">
       <button class="button primary" :disabled="blocked||!note.trim()" @click="submit('publish')">发布版本</button>

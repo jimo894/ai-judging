@@ -45,6 +45,15 @@ class ReleaseGateIntegrationTest {
             store.save(run.put("status","COMPLETED"));
         }
     }
+    @Test void snapshotWithoutStatisticsIsNotRewritten() {
+        var legacy=gates.preview(body,admin);
+        legacy.remove("statistics");
+        store.insert("release_gate",project,legacy);
+        var loaded=gates.get(str(legacy,"id"),admin);
+        assertThat(loaded.has("statistics")).isFalse();
+        assertThat(loaded.path("updated").asBoolean()).isFalse();
+        assertThat(store.get(str(legacy,"id"),"release_gate")).isEqualTo(parse(legacy.toString()));
+    }
     @Test void roleChecksAndReadOnlyPreview() throws Exception {
         int before=store.list("release_gate",project).size();
         var preview=post(url+"/preview").contentType("application/json").content(body.toString());

@@ -1,7 +1,12 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const policies='/release-policies', drafts=policies+'/{id}/drafts', draft=drafts+'/{draftId}', version=policies+'/{id}/versions/{version}'
+const repeat='/repeat-experiments', group=repeat+'/{id}'
 const routes=[
+ ['post',repeat+'/plan','只读核验多轮计划与预算'],['post',repeat,'确认启动多轮实验'],['get',repeat,'项目多轮实验摘要'],
+ ['get',group,'实验和逐轮批次进度'],['post',group+'/cancel','取消实验及在途批次'],
+ ['post',group+'/preview','按生效策略预览全轮验收'],['post',group+'/gates','保存多轮验收快照'],
+ ['get',group+'/gates','多轮验收历史'],['get',group+'/gates/{gateId}','历史评分引用和稳定性矩阵'],
  ['get',policies+'/templates','策略示例模板'],['get',policies,'项目策略列表'],['get',policies+'/effective','当前生效策略'],
  ['post',policies,'新建策略或复制已发布版本'],['get',policies+'/{id}','策略详情与发布历史'],['post',drafts,'恢复为新草稿'],
  ['put',draft,'按修订号保存草稿'],['post',draft+'/validate','只读校验与范围解析'],['post',draft+'/simulate','只读对比试算'],
@@ -34,6 +39,12 @@ const bodies={
  [draft+'/publish']:object({revision}),
  [version+'/activate']:object({binding_revision:count})
 }
+const snapshots={project_id:text,dataset_id:text,baseline_agent_id:text,candidate_agent_id:text}
+const plan={...snapshots,rounds:{type:'integer',enum:[3,5],default:3},max_requests:{...count,maximum:20000},max_retries:{...count,maximum:1,default:0}}
+const statistics=object({version:text,method:text,n:count,net:{type:'integer'},delta_pp:{type:'number',nullable:true},
+ p_value:{type:'number',minimum:0,maximum:1,nullable:true},table:object(Object.fromEntries(['BOTH_PASS','REGRESSED','IMPROVED','BOTH_FAIL'].map(k=>[k,{type:'array',items:text}]))),
+ excluded:rows({case_id:text,reason:text}),thresholds:{type:'object'},interval:{type:'object'},limitations:{type:'array',items:text},
+ sufficient:{type:'boolean'},status:{type:'string',enum:['INSUFFICIENT_DATA','NO_OBSERVED_CHANGE','IMPROVEMENT','REGRESSION','INCONCLUSIVE']}})
 const paths={}
 for(const [method,path,summary]of routes){
  const op={summary,operationId:method+'_'+path.replaceAll(/[^a-zA-Z0-9]/g,'_'),responses:{[method==='post'&&path==='/runs'?'202':'200']:{description:'成功'},'400':{description:'格式或字段错误'},'401':{description:'未认证'},'403':{description:'无项目权限'},'409':{description:'状态或幂等冲突'},'422':{description:'不可比较或连接失败'}},parameters:[]}
@@ -42,11 +53,24 @@ for(const [method,path,summary]of routes){
  if(path==='/comparisons')for(const name of ['baseline_run_id','candidate_run_id'])op.parameters.push({name,in:'query',required:true,schema:{type:'string'}})
  if(method==='post'&&['/runs','/release-gates'].includes(path))op.parameters.push({name:'Idempotency-Key',in:'header',required:true,schema:{type:'string',maxLength:100}})
  if(path==='/health')op.security=[]
+ if(path.startsWith('/release-gates')&&(method==='post'||path.endsWith('/{id}')))
+   op.responses['200'].content={'application/json':{schema:{type:'object',properties:{statistics}}}}
  if(method==='post'&&!/\/(publish|test|cancel)$/.test(path))op.requestBody={required:true,content:{'application/json':{schema:{type:'object',description:'字段定义见 API与数据契约.md'}}}}
  if(method==='post'&&path.startsWith('/release-gates')){
    const required=['baseline_run_id','candidate_run_id']
    if(path==='/release-gates')required.push('preview_token')
    op.requestBody.content['application/json'].schema={type:'object',required,properties:Object.fromEntries(required.map(k=>[k,{type:'string'}]))}
+ }
+ if(path.startsWith(repeat)){
+   if(path.includes('{gateId}'))op.parameters.push({name:'gateId',in:'path',required:true,schema:text})
+   if(method==='get'&&path===repeat)op.parameters.push({name:'project_id',in:'query',required:true,schema:text})
+   if(method==='post'){
+     if(path===repeat){op.responses['202']=op.responses['200'];delete op.responses['200']}
+     if(!/\/(plan|preview)$/.test(path))op.parameters.push({name:'Idempotency-Key',in:'header',required:true,schema:{...text,maxLength:100}})
+     const schema=path===repeat?object({...plan,plan_token:text},[...Object.keys(snapshots),'plan_token']):
+       path.endsWith('/plan')?object(plan,Object.keys(snapshots)):path.endsWith('/gates')?object({preview_token:text}):{type:'object',additionalProperties:false}
+     op.requestBody={required:!/(cancel|preview)$/.test(path),content:{'application/json':{schema}}}
+   }
  }
  if(path.startsWith(policies)){
    for(const name of ['draftId','version'])if(path.includes('{'+name+'}'))op.parameters.push({name,in:'path',required:true,schema:name==='version'?positive:text})

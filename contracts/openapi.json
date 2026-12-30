@@ -263,6 +263,504 @@
     }
   },
   "paths": {
+    "/repeat-experiments/plan": {
+      "post": {
+        "summary": "只读核验多轮计划与预算",
+        "operationId": "post__repeat_experiments_plan",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "project_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dataset_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "baseline_agent_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "candidate_agent_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rounds": {
+                    "type": "integer",
+                    "enum": [
+                      3,
+                      5
+                    ],
+                    "default": 3
+                  },
+                  "max_requests": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "max_retries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "default": 0
+                  }
+                },
+                "required": [
+                  "project_id",
+                  "dataset_id",
+                  "baseline_agent_id",
+                  "candidate_agent_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/repeat-experiments": {
+      "post": {
+        "summary": "确认启动多轮实验",
+        "operationId": "post__repeat_experiments",
+        "responses": {
+          "202": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "project_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dataset_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "baseline_agent_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "candidate_agent_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rounds": {
+                    "type": "integer",
+                    "enum": [
+                      3,
+                      5
+                    ],
+                    "default": 3
+                  },
+                  "max_requests": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "max_retries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "default": 0
+                  },
+                  "plan_token": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "project_id",
+                  "dataset_id",
+                  "baseline_agent_id",
+                  "candidate_agent_id",
+                  "plan_token"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "项目多轮实验摘要",
+        "operationId": "get__repeat_experiments",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/repeat-experiments/{id}": {
+      "get": {
+        "summary": "实验和逐轮批次进度",
+        "operationId": "get__repeat_experiments__id_",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/repeat-experiments/{id}/cancel": {
+      "post": {
+        "summary": "取消实验及在途批次",
+        "operationId": "post__repeat_experiments__id__cancel",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/repeat-experiments/{id}/preview": {
+      "post": {
+        "summary": "按生效策略预览全轮验收",
+        "operationId": "post__repeat_experiments__id__preview",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/repeat-experiments/{id}/gates": {
+      "post": {
+        "summary": "保存多轮验收快照",
+        "operationId": "post__repeat_experiments__id__gates",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "preview_token": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "preview_token"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "多轮验收历史",
+        "operationId": "get__repeat_experiments__id__gates",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/repeat-experiments/{id}/gates/{gateId}": {
+      "get": {
+        "summary": "历史评分引用和稳定性矩阵",
+        "operationId": "get__repeat_experiments__id__gates__gateId_",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "description": "格式或字段错误"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无项目权限"
+          },
+          "409": {
+            "description": "状态或幂等冲突"
+          },
+          "422": {
+            "description": "不可比较或连接失败"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
     "/release-policies/templates": {
       "get": {
         "summary": "策略示例模板",
@@ -1018,7 +1516,150 @@
         "operationId": "post__release_gates_preview",
         "responses": {
           "200": {
-            "description": "成功"
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statistics": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "method": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "n": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "net": {
+                          "type": "integer"
+                        },
+                        "delta_pp": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "p_value": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "nullable": true
+                        },
+                        "table": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "BOTH_PASS": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "REGRESSED": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "IMPROVED": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "BOTH_FAIL": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            }
+                          },
+                          "required": [
+                            "BOTH_PASS",
+                            "REGRESSED",
+                            "IMPROVED",
+                            "BOTH_FAIL"
+                          ]
+                        },
+                        "excluded": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "case_id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "reason": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "case_id",
+                              "reason"
+                            ]
+                          },
+                          "uniqueItems": true
+                        },
+                        "thresholds": {
+                          "type": "object"
+                        },
+                        "interval": {
+                          "type": "object"
+                        },
+                        "limitations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "sufficient": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "INSUFFICIENT_DATA",
+                            "NO_OBSERVED_CHANGE",
+                            "IMPROVEMENT",
+                            "REGRESSION",
+                            "INCONCLUSIVE"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "method",
+                        "n",
+                        "net",
+                        "delta_pp",
+                        "p_value",
+                        "table",
+                        "excluded",
+                        "thresholds",
+                        "interval",
+                        "limitations",
+                        "sufficient",
+                        "status"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "格式或字段错误"
@@ -1067,7 +1708,150 @@
         "operationId": "post__release_gates",
         "responses": {
           "200": {
-            "description": "成功"
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statistics": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "method": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "n": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "net": {
+                          "type": "integer"
+                        },
+                        "delta_pp": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "p_value": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "nullable": true
+                        },
+                        "table": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "BOTH_PASS": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "REGRESSED": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "IMPROVED": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "BOTH_FAIL": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            }
+                          },
+                          "required": [
+                            "BOTH_PASS",
+                            "REGRESSED",
+                            "IMPROVED",
+                            "BOTH_FAIL"
+                          ]
+                        },
+                        "excluded": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "case_id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "reason": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "case_id",
+                              "reason"
+                            ]
+                          },
+                          "uniqueItems": true
+                        },
+                        "thresholds": {
+                          "type": "object"
+                        },
+                        "interval": {
+                          "type": "object"
+                        },
+                        "limitations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "sufficient": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "INSUFFICIENT_DATA",
+                            "NO_OBSERVED_CHANGE",
+                            "IMPROVEMENT",
+                            "REGRESSION",
+                            "INCONCLUSIVE"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "method",
+                        "n",
+                        "net",
+                        "delta_pp",
+                        "p_value",
+                        "table",
+                        "excluded",
+                        "thresholds",
+                        "interval",
+                        "limitations",
+                        "sufficient",
+                        "status"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "格式或字段错误"
@@ -1164,7 +1948,150 @@
         "operationId": "get__release_gates__id_",
         "responses": {
           "200": {
-            "description": "成功"
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statistics": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "method": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "n": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "net": {
+                          "type": "integer"
+                        },
+                        "delta_pp": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "p_value": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "nullable": true
+                        },
+                        "table": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "BOTH_PASS": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "REGRESSED": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "IMPROVED": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "BOTH_FAIL": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            }
+                          },
+                          "required": [
+                            "BOTH_PASS",
+                            "REGRESSED",
+                            "IMPROVED",
+                            "BOTH_FAIL"
+                          ]
+                        },
+                        "excluded": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "case_id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "reason": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "case_id",
+                              "reason"
+                            ]
+                          },
+                          "uniqueItems": true
+                        },
+                        "thresholds": {
+                          "type": "object"
+                        },
+                        "interval": {
+                          "type": "object"
+                        },
+                        "limitations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "sufficient": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "INSUFFICIENT_DATA",
+                            "NO_OBSERVED_CHANGE",
+                            "IMPROVEMENT",
+                            "REGRESSION",
+                            "INCONCLUSIVE"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "method",
+                        "n",
+                        "net",
+                        "delta_pp",
+                        "p_value",
+                        "table",
+                        "excluded",
+                        "thresholds",
+                        "interval",
+                        "limitations",
+                        "sufficient",
+                        "status"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "格式或字段错误"

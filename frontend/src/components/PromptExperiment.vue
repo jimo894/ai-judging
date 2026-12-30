@@ -45,7 +45,7 @@ const history = computed(()=>{
   const byId = new Map<string,R>()
   for(const run of props.runs) {
     const link=run.manifest?.experiment
-    if(!link) continue
+    if(!link || link.mode==='REPEAT') continue
     const group=byId.get(link.id) || {id:link.id,mode:link.mode,created:run.created_at}
     group[link.side]=run
     byId.set(group.id,group)

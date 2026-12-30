@@ -56,6 +56,9 @@ function text(value: unknown, missing: string) {
             <dt>结果编号</dt><dd>{{side.result.id}}</dd>
           </dl>
           <template v-if="gate">
+            <details><summary>调用尝试 · {{side.result.attempts?.length||0}} 次</summary>
+              <p v-for="(attempt,i) in side.result.attempts" :key="i">第 {{Number(i)+1}} 次 · {{attempt.started_at}} · {{attempt.status}} {{attempt.error_code}} · {{attempt.duration_ms?.toFixed(1)??'—'}} ms · {{attempt.cost??'费用未知'}} {{attempt.currency}}</p>
+            </details>
             <small>评分 {{side.result.score?.id}} · {{side.result.score?.created_at}}</small>
             <p v-for="s in side.result.score_history" :key="s.id">{{s.source==='HUMAN'?s.reviewer:'规则原判'}} · {{s.passed==null?'未知':s.passed?'通过':'失败'}} · {{s.reason}} · {{s.id}}</p>
           </template>

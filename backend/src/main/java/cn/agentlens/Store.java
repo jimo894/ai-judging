@@ -31,6 +31,12 @@ public class Store {
     public List<ObjectNode> all(String kind) {
         return jdbc.query("SELECT body FROM documents WHERE kind=? ORDER BY created_at,id",(rs,i)->(ObjectNode)parse(rs.getString(1)),kind);
     }
+    // Restrict deserialization to this run. Still check the parsed field, never trust a text match alone.
+    List<ObjectNode> results(String project,String runId) {
+        return jdbc.query("SELECT body FROM documents WHERE kind='result' AND project_id=? AND body LIKE ? ORDER BY created_at,id",
+            (rs,i)->(ObjectNode)parse(rs.getString(1)),project,"%"+runId+"%").stream()
+            .filter(r->runId.equals(str(r,"run_id"))).toList();
+    }
     public ObjectNode insert(String kind,String project,ObjectNode n) {
         if(!n.has("id")) n.put("id",id(kind));
         n.put("kind",kind).put("project_id",project);

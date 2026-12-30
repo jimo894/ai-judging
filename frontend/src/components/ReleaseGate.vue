@@ -5,9 +5,17 @@ import { api, ApiError, type RecordData as R } from '../api'
 import PolicyManager from './PolicyManager.vue'
 import PolicyDiff from './PolicyDiff.vue'
 import CompareDetail from './CompareDetail.vue'
+import PairedEvidence from './PairedEvidence.vue'
+import RepeatExperiments from './RepeatExperiments.vue'
 
-const props=defineProps<{project:string;baseline:string;candidate:string;role:string;revision:number;datasets:R[];runs:R[]}>()
-const emit=defineEmits<{open:[result:R];supplement:[run:R];select:[a:string,b:string]}>()
+const props=defineProps<{project:string;baseline:string;candidate:string;role:string;revision:number;datasets:R[];runs:R[];agents:R[]}>()
+const emit=defineEmits<{open:[result:R];supplement:[run:R];select:[a:string,b:string];refresh:[]}>()
+const repeat=ref(false), repeatPanel=ref<HTMLElement>()
+async function planRepeat(){
+  repeat.value=true
+  await nextTick()
+  repeatPanel.value?.scrollIntoView({block:'start'})
+}
 const writable=computed(()=>['ADMIN','DEVELOPER'].includes(props.role))
 const canReview=computed(()=>['ADMIN','REVIEWER'].includes(props.role))
 const valid=computed(()=>props.baseline && props.candidate && props.baseline!==props.candidate)
@@ -125,13 +133,19 @@ async function inspect(id:string) {
         <p v-if="!dataset">请先发布题集。</p>
       </div>
       <div class="button-group">
+        <button class="button secondary" @click="repeat=!repeat">{{repeat?'收起多轮评测':'多轮评测'}}</button>
         <button class="button secondary" @click="manager=!manager">{{manager?'收起策略':role==='ADMIN'?'管理策略':'策略版本'}}{{dirty?' · 未保存':''}}</button>
         <button class="button secondary" :disabled="!!busy" @click="history"><History :size="15"/>{{historyOpen?'收起历史':'验收历史'}}</button>
         <button v-if="writable" class="button secondary" :disabled="!!busy||!valid" @click="preview">预览验收</button>
         <button v-if="writable&&gate&&!gate.id" class="button primary" :disabled="!!busy" @click="save">保存结论</button>
       </div>
     </div>
-    <PolicyDiff v-if="policy&&!manager" :right="policy"/>
+    <div ref="repeatPanel" v-if="repeat">
+      <RepeatExperiments :project="project" :datasets="published" :agents="agents" :writable="writable" :can-review="canReview"
+        :a="gate?.baseline||runs.find(r=>r.id===baseline)" :b="gate?.candidate||runs.find(r=>r.id===candidate)"
+        :revision="revision" :policy-revision="refresh" @open="emit('open',$event)" @refresh="emit('refresh')"/>
+    </div>
+    <PolicyDiff v-if="policy&&!manager&&!repeat" :right="policy"/>
     <PolicyManager v-if="manager||dirty" v-show="manager" :project="project" :admin="role==='ADMIN'" :datasets="published"
       :runs="runs" :initial="dataset?.id||''" :baseline="baseline" :candidate="candidate" :revision="revision" @activated="activated" @dirty="dirty=$event"/>
     <p v-if="!writable">你可以查看本项目的验收历史。预览与保存需要管理员或开发者权限。</p>
@@ -155,7 +169,11 @@ async function inspect(id:string) {
           <b v-if="gate.id">历史快照 · {{gate.actor}} · {{when(gate.created_at)}}</b>
           <b v-else>当前预览 · 尚未保存</b>
           <p>{{gate.baseline.name}}（{{gate.baseline_run_id}}）→ {{gate.candidate.name}}（{{gate.candidate_run_id}}）</p>
-          <p>{{gate.dataset.name}} · {{title(gate.policy)}} · 仅评估风险，不执行部署</p>
+          <p>单轮业务验收 · {{gate.dataset.name}} · {{title(gate.policy)}} · 仅评估风险，不执行部署</p>
+          <p v-if="gate.summary.paired&&gate.policy?.config">候选通过 {{gate.summary.candidate_pass}}/{{gate.summary.paired}}（{{fmt(gate.summary.candidate_rate,'ratio')}}） · 策略要求 ≥ {{fmt(gate.policy.config.pass_rate,'ratio')}}</p>
+          <p v-for="rule in rules.filter((r:R)=>['critical_review','critical_failure'].includes(r.id)&&r.case_ids.length)" :key="rule.id">
+            {{rule.name}} · <button class="text-button" v-for="id in rule.case_ids" :key="id" @click="inspect(id)">{{id}}</button>
+          </p>
           <p v-if="gate.policy_updated" class="warning-text">策略已有更新，以下为历史版本和当时的判断依据。</p>
           <p v-if="gate.updated" class="warning-text">评分已有更新，以下保留保存时的结论与证据。请重新验收。</p>
         </div>
@@ -165,6 +183,9 @@ async function inspect(id:string) {
           <button class="text-button" @click="emit('supplement',gate.candidate)">补测 B</button>
         </div>
       </div>
+      <PairedEvidence v-if="gate.statistics" :key="gate.preview_token" :stats="gate.statistics" :summary="gate.summary" @inspect="inspect"/>
+      <p v-else>评测可信度 · 历史记录未保存此项</p>
+      <p>重复评测 · 单轮记录无法估计跨轮稳定性。<button class="text-button" @click="planRepeat">{{writable?'规划多轮评测':'查看多轮评测'}}</button></p>
       <PolicyDiff v-if="gate.policy?.config" :right="gate.policy"/>
       <div class="figures">
         <div><small>有效配对</small><strong>{{gate.summary.paired}}/{{gate.summary.total}}</strong></div>

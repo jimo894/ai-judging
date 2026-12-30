@@ -117,6 +117,7 @@ public class ReleasePolicyService {
             }
             var refs=new HashMap<String,Integer>();
             for(var gate:store.list("release_gate",project)) refs.merge(gate.at("/policy/id").asText(),1,Integer::sum);
+            for(var gate:store.list("repeat_gate",project)) refs.merge(gate.at("/policy/id").asText(),1,Integer::sum);
             var versions=f.putArray("versions");
             for(int i=f.path("latest").asInt();i>0;i--) {
                 var v=published(f,i);

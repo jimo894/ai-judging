@@ -143,7 +143,10 @@ public class Platform {
             audit(project,auth.getName(),"RUN_CREATED",str(run,"id"));return run;
         });
     }
-    public List<ObjectNode> results(String runId) {ObjectNode r=store.get(runId,"run");return store.list("result",str(r,"project_id")).stream().filter(n->str(n,"run_id").equals(runId)).toList();}
+    public List<ObjectNode> results(String runId) {
+        var run=store.get(runId,"run");
+        return store.results(str(run,"project_id"),runId);
+    }
     private static ObjectNode metrics(ObjectNode run, List<ObjectNode> results) {
         return Evaluation.metrics(results).put("currency",run.at("/manifest/currency").asText("CNY"));
     }
@@ -181,7 +184,10 @@ public class Platform {
         check(str(a,"project_id").equals(str(b,"project_id")),422,"NOT_COMPARABLE","不能比较不同项目的运行");
         check(a.path("manifest").path("dataset_hash").equals(b.path("manifest").path("dataset_hash"))&&a.path("manifest").path("evaluator_version").equals(b.path("manifest").path("evaluator_version")),422,"NOT_COMPARABLE","数据集内容或评分版本不同，不能生成正式差值");
         check(!Set.of("QUEUED","RUNNING").contains(str(a,"status"))&&!Set.of("QUEUED","RUNNING").contains(str(b,"status")),409,"RUNNING","请等待两个批次结束再比较");
-        List<ObjectNode> ar=results(baseline),br=results(candidate);Map<String,ObjectNode> bm=new HashMap<>();br.forEach(r->bm.put(str(r,"case_id"),r));
+        return compareEvidence(a,b,results(baseline),results(candidate),forGate);
+    }
+    ObjectNode compareEvidence(ObjectNode a,ObjectNode b,List<ObjectNode> ar,List<ObjectNode> br,boolean forGate) {
+        Map<String,ObjectNode> bm=new HashMap<>();br.forEach(r->bm.put(str(r,"case_id"),r));
         ArrayNode rows=arr();int improved=0,regressed=0,same=0,incomparable=0,ap=0,bp=0;
         int bothPass=0, bothFail=0;
         var experiment = a.at("/manifest/experiment");
